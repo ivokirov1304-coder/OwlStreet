@@ -76,6 +76,31 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 .rail .st.Medium{border-color:var(--md)}.rail .st.Medium.h{background:var(--md)}
 .rail .st.Low{border-color:var(--lo)}.rail .st.Low.h{background:var(--lo)}
 select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;font-size:16px}
+html{accent-color:var(--amber);scrollbar-color:var(--line) transparent}
+::selection{background:var(--amber);color:var(--on)}
+.dd{position:relative;display:inline-block;max-width:100%;vertical-align:middle}
+.sg .dd{display:block}
+.dd-native{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;pointer-events:none;margin:0}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:9px 13px 9px 14px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.dd-btn:hover{border-color:var(--mute)}
+.dd-btn[aria-expanded=true],.dd-btn:focus-visible{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 28%,transparent);outline:none}
+.dd-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dd-c{width:12px;height:8px;flex:none;color:var(--amber);transition:transform .15s}
+.dd-btn[aria-expanded=true] .dd-c{transform:rotate(180deg)}
+.dd-pop{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:6px;padding:6px;background:var(--panel);color:var(--ink);border:1px solid color-mix(in srgb,var(--amber) 35%,var(--line));border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.45);max-width:min(400px,calc(100vw - 16px))}
+@media(prefers-reduced-motion:no-preference){.dd-pop{animation:ddin .12s ease-out}@keyframes ddin{from{opacity:0;translate:0 -4px}}}
+.dd-pop.up{animation-name:ddup}@keyframes ddup{from{opacity:0;translate:0 4px}}
+.dd-q{width:100%;min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;flex:none}
+.dd-q::placeholder{color:var(--mute)}
+.dd-q:focus{outline:none;border-color:var(--amber)}
+.dd-list{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;outline:none;min-height:0}
+.dd-g{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:10px 10px 5px;background:var(--panel);color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.dd-g::before{content:"";width:12px;height:2px;border-radius:2px;background:var(--silver);flex:none}
+.dd-o{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:15px}
+.dd-o.act{background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
+.dd-o[aria-selected=true]{background:var(--silver);color:var(--on);font-weight:600;box-shadow:none}
+.dd-o[aria-selected=true]::after{content:"";width:6px;height:11px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);flex:none}
+.dd-e{padding:12px 10px;color:var(--mute);font-size:14px}
 .chart{height:380px;width:100%}
 .chart.sm{height:260px}
 .tvbox{height:560px;border-radius:10px;overflow:hidden}
@@ -589,7 +614,7 @@ function filRow(f, tk) {
 // ---------- calendar ----------
 const cal = {imp:new Set(['High','Medium','Low','Holiday']), cur:'All', hidePast:false};
 function calendar() {
-  const curs = ['All', ...new Set(events.map(e=>e.cur))].sort((a,b)=>a==='All'?-1:b==='All'?1:a.localeCompare(b));
+  const curs = [...new Set(['All', ...events.map(e=>e.cur)])].sort((a,b)=>a==='All'?-1:b==='All'?1:a.localeCompare(b));
   if (!$('curPick').options.length) $('curPick').innerHTML = curs.map(c=>`<option>${esc(c)}</option>`).join('');
   $('impPick').innerHTML = ['High','Medium','Low','Holiday'].map(i=>`<button data-i="${i}" aria-pressed="${cal.imp.has(i)}"><span class="dot ${i}" style="display:inline-block;margin-right:6px"></span>${i}</button>`).join('');
   const now = new Date();
@@ -777,6 +802,116 @@ $('sMotion').onchange = e => { S.motion = e.target.checked; changed(); };
 $('sReset').onclick = () => { S = {...DEF}; changed(); };
 applyDisplay(); applyTheme();
 function footer(){ $('srcs').innerHTML = `Data: Forex Factory calendar (${esc(ago(D.at?.calendar))}) · ECB reference rates (${esc(ago(D.at?.fx))}) · CoinGecko (${esc(ago(D.at?.crypto))}) · SEC EDGAR (${esc(ago(D.at?.companies))}). Times in ${esc(tzLabel())}.`; }
+/* Themed dropdowns: each <select> stays in the page as the source of truth; the visible menu follows the colour theme. */
+const VAL = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+const COARSE = matchMedia('(pointer: coarse)').matches;
+let ddOpen = null;
+function enhance(sel){
+  if (!sel.id || sel.closest('.dd')) return;
+  const id = 'dd-' + sel.id, name = sel.getAttribute('aria-label') || '';
+  const wrap = document.createElement('div'); wrap.className = 'dd';
+  sel.before(wrap); wrap.append(sel);
+  sel.classList.add('dd-native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden','true');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'dd-btn'; btn.id = id + '-btn';
+  btn.setAttribute('aria-haspopup','listbox'); btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-controls', id);
+  btn.innerHTML = '<span class="dd-l"></span><svg class="dd-c" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const pop = document.createElement('div'); pop.className = 'dd-pop'; pop.hidden = true;
+  pop.innerHTML = `<input class="dd-q" type="search" placeholder="Search" aria-label="Search ${esc(name.toLowerCase())}" autocomplete="off" spellcheck="false"><div class="dd-list" role="listbox" tabindex="-1" id="${id}" aria-label="${esc(name)}"></div><div class="dd-e" hidden>No matches</div>`;
+  wrap.append(btn, pop);
+  const q = pop.querySelector('.dd-q'), list = pop.querySelector('.dd-list'), none = pop.querySelector('.dd-e'), lab = btn.firstChild;
+  let dirty = true, act = -1;
+  const label = () => { const o = sel.options[sel.selectedIndex]; lab.textContent = o ? o.textContent : ''; btn.setAttribute('aria-label', `${name}: ${lab.textContent}`); };
+  const opt = o => `<div class="dd-o" role="option" id="${id}-${o.index}" data-i="${o.index}" aria-selected="${o.selected}">${esc(o.textContent)}</div>`;
+  const build = () => {
+    list.innerHTML = [...sel.children].map(n => n.tagName === 'OPTGROUP'
+      ? `<div class="dd-g" role="presentation">${esc(n.label)}</div>` + [...n.children].map(opt).join('') : opt(n)).join('');
+    q.hidden = sel.options.length <= 12; dirty = false;
+  };
+  const items = () => [...list.querySelectorAll('.dd-o:not([hidden])')];
+  const mark = (el, scroll) => {
+    list.querySelectorAll('.dd-o.act').forEach(x => x.classList.remove('act'));
+    act = el ? +el.dataset.i : -1;
+    if (el) { el.classList.add('act'); if (scroll) el.scrollIntoView({block:'nearest'}); }
+    [list, q].forEach(x => el ? x.setAttribute('aria-activedescendant', el.id) : x.removeAttribute('aria-activedescendant'));
+  };
+  const filter = () => {
+    const t = q.value.trim().toLowerCase(); let head = null, any = false, shown = 0;
+    for (const n of list.children) {
+      if (n.classList.contains('dd-g')) { if (head) head.hidden = !any; head = n; any = false; continue; }
+      n.hidden = !!t && !n.textContent.toLowerCase().includes(t);
+      if (!n.hidden) { any = true; shown++; }
+    }
+    if (head) head.hidden = !any;
+    none.hidden = shown > 0;
+    mark(items()[0] || null, true);
+  };
+  const place = () => {
+    const r = btn.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, m = 8;
+    pop.style.minWidth = r.width + 'px'; list.style.maxHeight = '';
+    const below = vh - r.bottom - m - 6, above = r.top - m - 6, up = below < 260 && above > below;
+    const extra = pop.offsetHeight - list.offsetHeight;
+    list.style.maxHeight = Math.max(120, Math.min(360, (up ? above : below) - extra)) + 'px';
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(m, Math.min(r.left, vw - w - m)) + 'px';
+    pop.style.top = (up ? Math.max(m, r.top - 6 - h) : r.bottom + 6) + 'px';
+    pop.classList.toggle('up', up);
+  };
+  const open = () => {
+    if (ddOpen && ddOpen !== close) ddOpen();
+    if (dirty) build();
+    q.value = ''; filter();
+    pop.hidden = false; btn.setAttribute('aria-expanded','true'); place();
+    const cur = list.querySelector(`.dd-o[data-i="${sel.selectedIndex}"]`);
+    mark(cur, false);
+    if (cur) list.scrollTop = Math.max(0, cur.offsetTop - list.clientHeight / 2 + cur.offsetHeight / 2);
+    (!q.hidden && !COARSE ? q : list).focus({preventScroll:true});
+    ddOpen = close;
+  };
+  close.place = place;
+  function close(refocus){
+    if (pop.hidden) return;
+    pop.hidden = true; btn.setAttribute('aria-expanded','false');
+    if (ddOpen === close) ddOpen = null;
+    if (refocus) btn.focus({preventScroll:true});
+  }
+  const choose = i => {
+    if (i < 0) return;
+    const changed = sel.selectedIndex !== i;
+    sel.selectedIndex = i; label(); dirty = true; close(true);
+    if (changed) sel.dispatchEvent(new Event('change', {bubbles:true}));
+  };
+  const step = d => { const a = items(); if (!a.length) return; const k = a.findIndex(x => +x.dataset.i === act);
+    mark(a[d === 'home' ? 0 : d === 'end' ? a.length - 1 : Math.max(0, Math.min(a.length - 1, k < 0 ? 0 : k + d))], true); };
+  btn.addEventListener('click', () => pop.hidden ? open() : close(true));
+  btn.addEventListener('keydown', e => { if (['ArrowDown','ArrowUp','Enter',' '].includes(e.key) && pop.hidden) { e.preventDefault(); open(); } });
+  pop.addEventListener('keydown', e => {
+    const k = e.key;
+    if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); step(k === 'ArrowDown' ? 1 : -1); }
+    else if (k === 'PageDown' || k === 'PageUp') { e.preventDefault(); step(k === 'PageDown' ? 8 : -8); }
+    else if ((k === 'Home' || k === 'End') && e.target !== q) { e.preventDefault(); step(k.toLowerCase()); }
+    else if (k === 'Enter') { e.preventDefault(); choose(act); }
+    else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+    else if (k === 'Tab') close(false);
+    else if (k === ' ' && e.target !== q) { e.preventDefault(); choose(act); }
+    else if (q.hidden && k.length === 1 && /\S/.test(k)) {
+      const a = items(), from = a.findIndex(x => +x.dataset.i === act);
+      const hit = [...a.slice(from + 1), ...a.slice(0, from + 1)].find(x => x.textContent.trim().toLowerCase().startsWith(k.toLowerCase()));
+      if (hit) mark(hit, true);
+    }
+  });
+  q.addEventListener('input', filter);
+  list.addEventListener('pointermove', e => { const o = e.target.closest('.dd-o'); if (o && +o.dataset.i !== act) mark(o, false); });
+  list.addEventListener('click', e => { const o = e.target.closest('.dd-o'); if (o) choose(+o.dataset.i); });
+  Object.defineProperty(sel, 'value', {configurable:true, get(){ return VAL.get.call(this); }, set(v){ VAL.set.call(this, v); label(); dirty = true; }});
+  new MutationObserver(() => { dirty = true; label(); if (!pop.hidden) { build(); filter(); } }).observe(sel, {childList:true, subtree:true, characterData:true});
+  label();
+}
+document.addEventListener('pointerdown', e => { if (ddOpen && !e.target.closest('.dd')) ddOpen(false); }, true);
+document.addEventListener('scroll', e => { if (ddOpen && !(e.target.closest && e.target.closest('.dd-pop'))) COARSE ? ddOpen.place() : ddOpen(false); }, true);
+addEventListener('resize', () => { if (ddOpen) COARSE ? ddOpen.place() : ddOpen(false); });
+$('setDlg').addEventListener('close', () => ddOpen && ddOpen(false));
+document.querySelectorAll('select').forEach(enhance);
 footer();
 tape();
 route();
