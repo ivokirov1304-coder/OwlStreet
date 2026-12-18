@@ -57,12 +57,20 @@ input[type=checkbox]{accent-color:var(--amber);width:16px;height:16px;margin:0}
 .fbody{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:flex-end;flex:1;animation:fin .2s ease-out}
 @keyframes fin{from{opacity:0;transform:translateY(-4px)}}
 .fbar{display:flex;align-items:center;gap:12px}
-.fsum{display:none;flex:1;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fsum b{color:var(--ink);font-weight:500}
+.fsum{display:none;flex:1;min-width:0;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;cursor:pointer;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);padding-right:24px}
+.fsum::-webkit-scrollbar{display:none}
+.fsum>svg{flex:none;color:var(--mute);margin-right:2px}
+.fc{display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-size:12px;font-weight:500;color:var(--ink);white-space:nowrap}
+.fc.num{font-size:11px;font-weight:600}
+.fc .imp{width:12px;height:9px}.fc .imp::before{top:-2px;width:5px;height:2px}
+.fsep{flex:none;width:1px;height:16px;background:var(--line);margin:0 4px}
+.fsum:hover .fc{border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
 .ftog{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;border-radius:999px;min-height:32px;padding:4px 12px;font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap}
-.ftog:hover{color:var(--ink);border-color:var(--mute)}
+.ftog{transition:color .15s,border-color .15s,box-shadow .15s}
+.ftog:hover{color:var(--ink);border-color:color-mix(in srgb,var(--amber) 60%,var(--line));box-shadow:0 0 12px color-mix(in srgb,var(--amber) 30%,transparent)}
 .ftog svg{transition:transform .2s}
 /* folded: one slim row with what the filters show and a button to open them */
-.filt.fold{padding:8px 16px;align-items:center}.filt.fold .fbody{display:none}.filt.fold .fbar{flex:1}.filt.fold .fsum{display:block}.filt.fold .ftog svg{transform:rotate(180deg)}
+.filt.fold{padding:8px 16px;align-items:center}.filt.fold .fbody{display:none}.filt.fold .fbar{flex:1}.filt.fold .fsum{display:flex}.filt.fold .ftog svg{transform:rotate(180deg)}
 .qf{display:flex;flex-direction:column;gap:6px}.qf>span{font-size:12px;color:var(--mute)}
 .pill.sm button{min-height:32px;padding:4px 12px;font-size:13px;display:inline-flex;align-items:center;gap:7px}
 .pill button:hover{color:var(--ink);border-color:var(--mute)}
@@ -493,10 +501,14 @@ function filters() {
   $('filt').classList.toggle('fold', !!ST.fold);
   $('fTog').setAttribute('aria-expanded', !ST.fold);
   $('fTog').firstChild.textContent = ST.fold ? 'Show filters' : 'Hide filters';
-  const imp = ST.imp.length === 4 ? 'All impacts' : Object.keys(IMP).filter(k => ST.imp.includes(k)).map(k => k === 'Holiday' ? 'Bank holidays' : k).join(', ');
-  $('fSum').innerHTML = `Filters: <b>${esc(imp)}</b> · <b>${ST.cur.length ? esc(ST.cur.join(', ')) : 'All currencies'}</b>`;
+  // Folded, the bar shows what the filters are set to as small chips; a click on them opens the filters.
+  const imp = ST.imp.length === 4 ? ['<span class="fc">All impacts</span>'] : Object.keys(IMP).filter(k => ST.imp.includes(k)).map(k => `<span class="fc"><span class="imp ${k}"></span>${k === 'Holiday' ? 'Bank holidays' : k}</span>`);
+  const cur = ST.cur.length ? ST.cur.map(c => `<span class="fc num">${esc(c)}</span>`) : ['<span class="fc">All currencies</span>'];
+  $('fSum').innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${imp.join('')}<i class="fsep"></i>${cur.join('')}`;
+  $('fSum').setAttribute('aria-label', `Filters: ${ST.imp.length === 4 ? 'all impacts' : ST.imp.map(k => k === 'Holiday' ? 'bank holidays' : k).join(', ')}; ${ST.cur.length ? ST.cur.join(', ') : 'all currencies'}`);
 }
 $('fTog').onclick = () => { ST.fold = !ST.fold; save(); filters(); $('fTog').focus({preventScroll:true}); };
+$('fSum').onclick = () => { if (ST.fold) $('fTog').click(); };
 const fRedo = (id, sel) => { save(); filters(); calendar(); $(id).querySelector(sel)?.focus({preventScroll:true}); };
 $('fImp').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = b.dataset.i;
   ST.imp = ST.imp.includes(i) ? ST.imp.filter(x => x !== i) : [...ST.imp, i]; if (!ST.imp.length) ST.imp = [i]; fRedo('fImp', `[data-i="${i}"]`); };
