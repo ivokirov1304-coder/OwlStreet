@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owlstreet Classic: economic calendar</title>
-<meta name="description" content="Owlstreet Classic: a plain economic calendar for forex traders, with official release dates from central banks and statistics agencies, bank holidays, headlines and market prices.">
+<meta name="description" content="Owlstreet Classic: a plain, table-first economic calendar for forex traders, with official release dates from central banks and statistics agencies, bank holidays, headlines and market prices.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* Owlstreet Classic: a calendar-first version of the site in Owlstreet's own look: each day's events as cards along a timeline.
+/* Owlstreet Classic: the classic forex calendar layout (one dense table) in Owlstreet's own look.
    The colours come from the visitor's style on the main site (Settings, "Logo and colours"), shared through the same saved settings. */
 :root{color-scheme:dark;--bg:#0A0A0B;--panel:#141416;--line:#26272B;--ink:#ECEEF1;--mute:#8D929A;--amber:#C9CED6;--up:#2FBF71;--down:#F0524F;--hi:#F0524F;--md:#E0A030;--lo:#D8D06A;--chip:#1E1F23;--silver:linear-gradient(135deg,#F4F6F8 0%,#B9BFC8 45%,#DDE1E6 55%,#8A9099 100%);--on:#0A0A0B;--l1:#F4F6F8;--l2:#B9BFC8;--l3:#DDE1E6;--l4:#8A9099}
 [hidden]{display:none!important}
@@ -72,52 +72,42 @@ input[type=checkbox]{accent-color:var(--amber);width:16px;height:16px;margin:0}
 .srch input{border:0;background:none;padding:5px 0;outline:0;width:170px;font-size:13px;color:var(--ink)}
 .srch input::-webkit-search-cancel-button{cursor:pointer}
 .lnk{border:0;background:none;color:var(--amber);padding:0;cursor:pointer;font-size:13px}.lnk:hover{text-decoration:underline}
-/* the calendar */
-.cal{display:grid}
+/* the calendar table: a band for each day, then its events as rows */
+.cal{display:grid;padding-bottom:8px}
+.r{display:grid;grid-template-columns:70px 64px 58px minmax(0,1fr) 96px 96px 46px;align-items:center;min-height:48px;margin:0 8px;border-radius:10px}
+.r>div{padding:6px 8px}
+.r+.r{background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
+.r.h{margin:0;border-radius:0;min-height:34px;padding:0 8px;box-shadow:none;border-bottom:1px solid var(--line);font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
+.r.h .c-act,.r.h .c-prev{font:inherit;color:inherit}
+.dband{display:flex;align-items:baseline;gap:10px;padding:18px 16px 6px}
+.dband b{font:600 16px "Space Grotesk",sans-serif}.dband span{color:var(--mute);font-size:13px}.dband em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute)}
+.r.ev{cursor:pointer}.r.ev:hover,.r.open{background:var(--chip)}
+.r.ev:hover+.r,.r.open+.r,.dx+.r{background-image:none}
+.r.nx{background:color-mix(in srgb,var(--amber) 10%,transparent);box-shadow:inset 3px 0 var(--amber)}
+.c-time{white-space:nowrap;font-size:13px;color:var(--mute)}
+.cc{display:inline-block;font:600 11px "JetBrains Mono",monospace;padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.c-ev{line-height:1.3;min-width:0}.c-ev b{font-weight:500}.r.hi .c-ev b{font-weight:650}
+.c-ev small{display:block;margin-top:2px;color:var(--mute);font-size:12px}
+.r.past:not(.open) .c-ev b{color:color-mix(in srgb,var(--ink) 80%,var(--mute))}
 .nxb{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--silver);color:var(--on);font-size:11px;font-weight:600;white-space:nowrap;vertical-align:1px}
+.c-act,.c-prev{text-align:right;white-space:nowrap;font-size:13px}.c-act{color:var(--ink);font-weight:500}.c-prev{color:var(--mute)}
+.c-det{text-align:right}
+.det{width:32px;height:30px;border:0;border-radius:8px;background:transparent;cursor:pointer;padding:0;display:inline-grid;place-items:center;color:var(--mute)}
+.det:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.det svg{width:16px;height:16px;transition:transform .2s}.r.open .det svg{transform:rotate(180deg)}.r.open .det{color:var(--ink)}
 /* impact: a small folder in the impact's colour */
 .imp{display:inline-block;width:17px;height:13px;border-radius:2px;background:var(--mute);position:relative;vertical-align:middle;box-shadow:inset 0 -3px rgba(0,0,0,.18)}
 .imp::before{content:"";position:absolute;left:1px;top:-3px;width:7px;height:4px;border-radius:2px 2px 0 0;background:inherit}
 .imp.High{background:var(--hi)}.imp.Medium{background:var(--md)}.imp.Low{background:var(--lo)}.imp.Holiday{background:var(--mute)}
-.empty{padding:26px 14px;color:var(--mute);text-align:center;border-top:1px solid var(--line)}
+.empty{padding:26px 14px;color:var(--mute);text-align:center}
 /* details under an event */
-.dx{border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,var(--panel));padding:12px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 28px}
+.dx{margin:4px 8px 10px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 55%,var(--panel));padding:14px 16px 16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 28px}
 .dx h4{margin:0 0 8px;font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}
 .dx dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:5px 12px;font-size:13px}.dx dt{color:var(--mute)}.dx dd{margin:0}
 .dx table{border-collapse:collapse;width:100%;font-size:13px}.dx th,.dx td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
 .dx th:first-child,.dx td:first-child{text-align:left}.dx th{color:var(--mute);font-weight:500;font-size:12px}
 .dx .cr{grid-column:1/-1;color:var(--mute);font-size:12px}
 .dx a{text-decoration:underline;text-underline-offset:3px}
-/* the timeline layout: each day a column of cards along a line, the dot on the line shows the impact */
-.tday{display:flex;align-items:baseline;gap:10px;padding:18px 16px 6px;border-top:1px solid var(--line)}
-.tday:first-child{border-top:0}
-.tday b{font:600 17px "Space Grotesk",sans-serif}.tday span{color:var(--mute);font-size:13px}.tday em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute)}
-.tday.td b{color:var(--at)}
-.tli{display:grid;grid-template-columns:66px 28px minmax(0,1fr);padding:0 16px 0 10px;cursor:pointer}
-.tli:last-child{padding-bottom:10px}
-.tt{font-size:13px;color:var(--mute);text-align:right;padding-top:15px;white-space:nowrap}
-.rail{position:relative}
-.rail::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--line)}
-.dot{position:absolute;left:50%;top:17px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--lo);box-shadow:0 0 0 3px var(--panel)}
-.tli.Medium .dot{background:var(--md)}
-.tli.High .dot{top:16px;width:12px;height:12px;margin-left:-6px;background:var(--hi);box-shadow:0 0 0 3px var(--panel),0 0 0 6px color-mix(in srgb,var(--hi) 24%,transparent)}
-.tli.Holiday .dot{background:var(--panel);border:2px solid var(--mute)}
-.tli.past .dot{opacity:.5}
-.tc{position:relative;margin:5px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 35%,var(--panel));min-width:0;transition:border-color .15s}
-.tli:hover .tc{border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
-.tli.open .tc{border-color:var(--amber)}
-.tli.nx .tc{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 7%,var(--panel))}
-.tl1{padding-right:30px;line-height:1.55}
-.tl1>b{font-weight:500;font-size:14.5px}.tli.High .tl1>b{font-weight:650}
-.tli.past:not(.open) .tl1>b{color:color-mix(in srgb,var(--ink) 80%,var(--mute))}
-.tl1 .per{color:var(--mute);font-size:12px;white-space:nowrap;margin-left:8px}
-.cc{display:inline-block;margin-right:6px;line-height:1.5;vertical-align:1px;font:600 11px "JetBrains Mono",monospace;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:var(--chip)}
-.tgo{position:absolute;top:8px;right:8px;border:0;background:transparent;color:var(--mute);width:28px;height:26px;border-radius:8px;display:grid;place-items:center;cursor:pointer;flex:none}
-.tgo:hover{color:var(--ink);background:var(--chip)}
-.tgo svg{width:16px;height:16px;transition:transform .2s}.tli.open .tgo svg{transform:rotate(180deg)}
-.tl2{display:flex;gap:4px 16px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--mute)}
-.tl2 b{color:var(--ink);font-weight:500;margin-left:5px}
-.tli .dx{margin:10px -12px -10px;padding:12px;border-top:1px dashed var(--line);border-radius:0 0 12px 12px;cursor:auto}
 /* news: the latest central bank releases as cards, then every headline by day */
 .nfeat{padding:16px;border-bottom:1px solid var(--line)}
 .nfeat h2{font-size:15px;font-weight:500;color:var(--mute);margin:0 0 10px}
@@ -184,8 +174,14 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   nav a{flex:none;padding:11px 10px;white-space:nowrap}nav a.main{margin-left:auto}
   main{padding-top:14px}.wrap{padding:0 12px}
   .bhead{padding:12px}
+  .r{grid-template-columns:48px 46px 24px minmax(0,1fr) 34px;grid-template-areas:"t c i e d" ". . . f f";margin:0 4px}
+  .r>div{padding:5px 4px}
+  .c-time{grid-area:t;font-size:12px}.c-cur{grid-area:c}.c-imp{grid-area:i}.c-ev{grid-area:e}.c-det{grid-area:d}
+  .c-act,.c-prev{grid-area:f;text-align:left;font-size:12px;padding-top:0!important}
+  .c-act{justify-self:start}.c-prev{justify-self:end}
+  .c-act:not(:empty)::before{content:"Actual ";color:var(--mute);font:400 12px Inter,sans-serif}.c-prev:not(:empty)::before{content:"Previous ";font-family:Inter,sans-serif}
+  .r.h{display:none}.dband{padding:16px 12px 6px}.dx{margin:4px 4px 10px}
   .dx{padding:12px;grid-template-columns:1fr}
-  .tli{grid-template-columns:50px 22px minmax(0,1fr);padding:0 10px 0 4px}.tt{font-size:12px}.tday{padding:16px 12px 6px}
   .tools{margin-left:0}
   .ni{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:10px 12px}.ni .go{display:none}.av{width:40px;height:40px}
   .nfeat{padding:12px}.nfg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.nf{scroll-snap-align:start;min-height:140px}
@@ -201,7 +197,8 @@ nav a[aria-current]{box-shadow:inset 0 -2px var(--amber)}
 .brand small{border-color:color-mix(in srgb,var(--amber) 55%,var(--line));color:var(--at)}
 .box::before{content:"";display:block;height:2px;background:var(--silver)}
 .bhead h1,.dh h2{background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
-.dx{box-shadow:inset 3px 0 var(--amber)}
+.dband.td b{color:var(--at)}
+.dx{border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
 </style>
 </head>
 <body>
@@ -392,6 +389,7 @@ const step = n => { if (V.u === 'day') V.k = addDays(V.k, n); else if (V.u === '
 const QUICK = [['Yesterday', () => ({u:'day', k:addDays(today(), -1)})], ['Today', () => ({u:'day', k:today()})], ['Tomorrow', () => ({u:'day', k:addDays(today(), 1)})],
   ['This week', () => ({u:'week', k:sunOf(today())})], ['Next week', () => ({u:'week', k:addDays(sunOf(today()), 7)})], ['This month', () => ({u:'month', k:today().slice(0, 8) + '01'})]];
 const open = new Set();
+const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function calendar() {
   const [a, b] = span(), now = Date.now(), t0 = today();
   $('rangeT').textContent = V.u === 'day' ? kFmt(a, {weekday:'short', month:'short', day:'numeric', year:'numeric'})
@@ -403,45 +401,27 @@ function calendar() {
     .sort((x, y) => x.k.localeCompare(y.k) || (x.hol ? (y.hol ? x.cur.localeCompare(y.cur) : -1) : y.hol ? 1 : x.d - y.d));
   // The next release still to come (and any at the same moment) is marked "up next".
   const nx = EV.filter(pass).find(e => +e.d > now), nxT = nx ? +nx.d : null;
-  finish(rows.length ? timeline(rows, nxT, now, t0) : '');
-}
-// Puts the events on the page (with a note when nothing matches) and the time zone note under them.
-function finish(html) {
-  if (!html.includes('data-id=')) html += `<div class="empty">No events match your filters ${V.u === 'day' ? 'on this day' : V.u === 'week' ? 'this week' : 'this month'}.${ST.q || ST.cur.length || ST.imp.length < 4 ? ' <button class="lnk" id="clr">Clear the filters</button>' : ''}</div>`;
+  const n = {}, hd = {}; rows.forEach(e => e.hol ? hd[e.k] = 1 : n[e.k] = (n[e.k] || 0) + 1);
+  const cnt = k => [n[k] ? `${n[k]} ${n[k] === 1 ? 'event' : 'events'}` : '', hd[k] ? 'Bank holiday' : ''].filter(Boolean).join(' · ');
+  let html = '<div class="r h" role="row"><div>Time</div><div>Cur.</div><div>Impact</div><div>Event</div><div class="c-act">Actual</div><div class="c-prev">Previous</div><div></div></div>';
+  let lastK = '', lastT = '', nxShown = false;
+  for (const e of rows) {
+    const first = e.k !== lastK, tm = e.hol ? 'All day' : tFmt(e.d), showT = first || tm !== lastT, past = !e.hol && +e.d < now, isNx = !e.hol && +e.d === nxT;
+    if (first) html += `<div class="dband ${e.k === t0 ? 'td' : ''}" role="row"><b>${esc(kFmt(e.k, {weekday:'long'}))}</b><span>${esc(kFmt(e.k, {month:'long', day:'numeric'}))}${e.k === t0 ? ' · Today' : ''}</span><em>${cnt(e.k)}</em></div>`;
+    html += `<div class="r ev ${e.impact === 'High' ? 'hi' : ''} ${past ? 'past' : ''} ${isNx ? 'nx' : ''} ${open.has(e.id) ? 'open' : ''}" data-id="${e.id}" role="row">
+      <div class="c-time num">${showT ? esc(tm) : ''}</div><div class="c-cur"><span class="cc">${esc(e.cur)}</span></div>
+      <div class="c-imp"><span class="imp ${esc(e.impact)}" title="${IMP[e.impact]}" role="img" aria-label="${IMP[e.impact]}"></span></div>
+      <div class="c-ev"><b>${esc(e.title)}</b>${isNx && !nxShown ? `<span class="nxb" data-cd="${nxT}"></span>` : ''}${e.hol ? '<small>Bank holiday</small>' : e.per ? `<small>${esc(e.per)}</small>` : ''}</div>
+      <div class="c-act num">${past ? esc(e.act || '') : ''}</div><div class="c-prev num">${e.hol ? '' : esc(e.prev || '')}</div>
+      <div class="c-det"><button class="det" aria-expanded="${open.has(e.id)}" aria-label="Details: ${esc(e.title)}" title="Details">${ICON}</button></div></div>`;
+    if (open.has(e.id)) html += detail(e);
+    lastK = e.k; lastT = tm; nxShown ||= isNx;
+  }
+  if (!rows.length) html += `<div class="empty">No events match your filters ${V.u === 'day' ? 'on this day' : V.u === 'week' ? 'this week' : 'this month'}.${ST.q || ST.cur.length || ST.imp.length < 4 ? ' <button class="lnk" id="clr">Clear the filters</button>' : ''}</div>`;
   $('cal').innerHTML = html;
   $('calNote').innerHTML = `Times are ${esc(zName(TZ))} time (${esc(zOff(TZ))}). Release dates come from each central bank's and statistics agency's own published calendar, and Actual and Previous are the figures they published.
     There is no Forecast column: official sources don't publish forecasts. Bank holidays are the days banks close in each currency's country.`;
   tick();
-}
-// The events: a heading per day, then each event as a card on a line; the dot on the line is its impact.
-const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-// The same bank holiday in several currencies on one day is one card.
-function timeline(rows0, nxT, now, t0) {
-  const rows = [], n = {}, hd = {};
-  for (const e of rows0) { const g = e.hol && rows.find(x => x.hol && x.k === e.k && x.title === e.title); g ? g.grp.push(e) : rows.push(e.hol ? {...e, grp:[e]} : e); }
-  rows.forEach(e => e.hol ? hd[e.k] = 1 : n[e.k] = (n[e.k] || 0) + 1);
-  const cnt = k => [n[k] ? `${n[k]} ${n[k] === 1 ? 'event' : 'events'}` : '', hd[k] ? 'Bank holiday' : ''].filter(Boolean).join(' · ');
-  let html = '', lastK = '', nxShown = false;
-  for (const e of rows) {
-    const past = !e.hol && +e.d < now, isNx = !e.hol && +e.d === nxT, o = open.has(e.id);
-    if (e.k !== lastK) html += `<div class="tday ${e.k === t0 ? 'td' : ''}"><b>${esc(kFmt(e.k, {weekday:'long'}))}</b><span>${esc(kFmt(e.k, {month:'long', day:'numeric'}))}${e.k === t0 ? ' · Today' : ''}</span><em>${cnt(e.k)}</em></div>`;
-    html += `<div class="tli ev ${esc(e.impact)} ${past ? 'past' : ''} ${isNx ? 'nx' : ''} ${o ? 'open' : ''}" data-id="${e.id}">
-      <div class="tt num">${e.hol ? 'All day' : esc(tFmt(e.d))}</div>
-      <div class="rail"><i class="dot" title="${IMP[e.impact]}"></i></div>
-      <div class="tc"><div class="tl1">${(e.grp || [e]).map(h => `<span class="cc">${esc(h.cur)}</span>`).join('')}<b>${esc(e.title)}</b>${e.per ? `<span class="per">${esc(e.per)}</span>` : ''}${isNx && !nxShown ? `<span class="nxb" data-cd="${nxT}"></span>` : ''}<button class="tgo" aria-expanded="${o}" aria-label="Details: ${esc(e.title)}" title="Details">${CHEV}</button></div>
-        <div class="tl2"><span>${IMP[e.impact]}</span>${past && e.act ? `<span>Actual<b class="num">${esc(e.act)}</b></span>` : ''}${!e.hol && e.prev ? `<span>Previous<b class="num">${esc(e.prev)}</b></span>` : ''}</div>
-        ${o ? (e.grp?.length > 1 ? holGroup(e.grp) : detail(e)) : ''}</div></div>`;
-    lastK = e.k; nxShown ||= isNx;
-  }
-  return html;
-}
-const lnk = (url, t) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
-function holGroup(g) {
-  const cr = [...new Set(g.map(h => srcOf(h).credit).filter(Boolean))];
-  return `<div class="dx"><div><h4>Bank holiday</h4><dl><dt>Date</dt><dd>${esc(kFmt(g[0].k, {weekday:'long', month:'long', day:'numeric', year:'numeric'}))}</dd>
-    <dt>Currencies</dt><dd>${esc(g.map(h => h.cur).join(', '))}: banks in these countries are closed, so trading in them is usually thin.</dd></dl></div>
-    <div><h4>Sources</h4><dl>${g.map(h => { const s = srcOf(h); return `<dt>${esc(h.cur)}</dt><dd>${lnk(h.url || s.url, s.name || s.short || '–')}${h.obs ? ' (observed this day)' : ''}</dd>`; }).join('')}</dl></div>
-    ${cr.length ? `<div class="cr">${cr.map(esc).join(' ')}</div>` : ''}</div>`;
 }
 // The details under an event: where it comes from, and its earlier releases from our calendar.
 function detail(e) {
@@ -467,14 +447,14 @@ const cd = ms => { if (ms <= 0) return 'now'; const m = Math.floor(ms / 6e4), h 
 function tick() {
   $('clock').innerHTML = `<b>${esc(tFmt(new Date()))}</b><br><span>${esc(zName(TZ))} (${esc(zOff(TZ))})</span>`;
   document.querySelectorAll('[data-cd]').forEach(x => { const ms = +x.dataset.cd - Date.now(); x.textContent = `Up next · ${cd(ms)}`; });
-  const nx = document.querySelector('.ev.nx'); if (nx && +nx.querySelector('[data-cd]')?.dataset.cd < Date.now() && $('v-calendar').classList.contains('on')) calendar();
+  const nx = document.querySelector('.r.nx'); if (nx && +nx.querySelector('[data-cd]')?.dataset.cd < Date.now() && $('v-calendar').classList.contains('on')) calendar();
 }
 setInterval(tick, 20000);
 $('cal').addEventListener('click', e => {
   if (e.target.closest('#clr')) { ST.q = ''; ST.cur = []; ST.imp = ['High','Medium','Low','Holiday']; save(); filters(); return calendar(); }
-  const r = e.target.closest('.ev[data-id]'); if (!r || e.target.closest('a, .dx')) return;
+  const r = e.target.closest('.r.ev'); if (!r || e.target.closest('a')) return;
   open.has(r.dataset.id) ? open.delete(r.dataset.id) : open.add(r.dataset.id); calendar();
-  document.querySelector(`.ev[data-id="${r.dataset.id}"] .tgo`)?.focus({preventScroll:true});
+  document.querySelector(`.r.ev[data-id="${r.dataset.id}"] .det`)?.focus({preventScroll:true});
 });
 $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
 $('quick').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { V = QUICK[+b.dataset.q][1](); calendar(); } };
@@ -633,7 +613,7 @@ function route() {
 }
 addEventListener('hashchange', route);
 const used = [...new Set([...EV, ...HOL].map(e => e.src))].map(k => SRC[k]).filter(Boolean);
-$('foot').innerHTML = `<p>Owlstreet Classic is a plain, calendar-first version of <a href="index.html">Owlstreet</a>. Data built ${esc(ago(D.built))}. No forecasts, no broker data: release dates and figures come from the official sources below.</p>
+$('foot').innerHTML = `<p>Owlstreet Classic is a plain, table-first version of <a href="index.html">Owlstreet</a>. Data built ${esc(ago(D.built))}. No forecasts, no broker data: release dates and figures come from the official sources below.</p>
   <p>Calendar sources: ${used.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.short)}</a>`).join(', ')}. Currencies: <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">ECB reference rates</a>. Prices: <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED</a>, <a href="https://www.coingecko.com/" target="_blank" rel="noopener">Powered by CoinGecko</a>. Company filings: <a href="https://www.sec.gov/" target="_blank" rel="noopener">SEC EDGAR</a>.</p>`;
 filters(); route();
 }
