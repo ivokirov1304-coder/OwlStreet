@@ -6,126 +6,169 @@
 <title>Owlstreet Classic: economic calendar</title>
 <meta name="description" content="Owlstreet Classic: a plain, table-first economic calendar for forex traders, with official release dates from central banks and statistics agencies, bank holidays, headlines and market prices.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* Owlstreet Classic: a light, dense, table-first layout in the style of the classic forex calendar sites. */
-:root{--bg:#e8ecf1;--card:#fff;--ink:#1c2633;--mute:#687585;--line:#d5dde6;--line2:#a9b8c8;--head:#dfe6ee;--bar:#1b2a41;--bar2:#26395a;--link:#1d5fbf;
-  --hi:#d8342c;--md:#ef8a17;--lo:#e9c21b;--hol:#9aa6b2;--up:#14894a;--down:#c8302a;--next:#fff6d3;--sel:#f3f7fc}
-*{box-sizing:border-box}
+/* Owlstreet Classic: the classic forex calendar layout (one dense table) in Owlstreet's own look.
+   The colours come from the visitor's style on the main site (Settings, "Logo and colours"), shared through the same saved settings. */
+:root{color-scheme:dark;--bg:#0A0A0B;--panel:#141416;--line:#26272B;--ink:#ECEEF1;--mute:#8D929A;--amber:#C9CED6;--up:#2FBF71;--down:#F0524F;--hi:#F0524F;--md:#E0A030;--lo:#D8D06A;--chip:#1E1F23;--silver:linear-gradient(135deg,#F4F6F8 0%,#B9BFC8 45%,#DDE1E6 55%,#8A9099 100%);--on:#0A0A0B;--l1:#F4F6F8;--l2:#B9BFC8;--l3:#DDE1E6;--l4:#8A9099}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:13px/1.45 Verdana,Tahoma,"Segoe UI",system-ui,sans-serif}
-a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
-button{font:inherit;color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 12px}
-/* header */
-header{background:var(--bar);color:#fff}
-.top{display:flex;align-items:center;gap:14px;min-height:52px}
-.brand{display:flex;align-items:center;gap:8px;color:#fff;font:700 19px/1 Georgia,"Times New Roman",serif;letter-spacing:.2px}.brand:hover{text-decoration:none}
-.brand img{width:30px;height:30px}.brand small{font:400 11px Verdana,sans-serif;color:#aab8cc;margin-left:2px;align-self:flex-end;padding-bottom:3px}
-.clock{margin-left:auto;text-align:right;font-size:12px;color:#cfd9e6;line-height:1.3}.clock b{color:#fff;font-size:14px}
-nav{background:var(--bar2);border-top:1px solid #33496d}
-nav .wrap{display:flex;gap:2px;overflow-x:auto}
-nav a{display:block;padding:9px 16px;color:#dfe7f2;font-weight:700;white-space:nowrap;border-top:3px solid transparent}
-nav a:hover{background:#30476e;text-decoration:none}
-nav a[aria-current=page]{background:var(--bg);color:var(--ink);border-top-color:#e9a23b}
-nav a.main{margin-left:auto;font-weight:400;color:#aab8cc}
-main{padding:14px 0 30px}
-.box{background:var(--card);border:1px solid var(--line2);border-radius:3px}
-.bhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(#f6f8fb,#e6ecf2);border-bottom:1px solid var(--line2)}
-.bhead h1{font:700 16px Verdana,sans-serif;margin:0 6px 0 0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--amber);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.1;margin:0}
+.num{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.mute{color:var(--mute)}
+/* header, as on the main site */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:18px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 22px "Space Grotesk",sans-serif;color:var(--mute)}.brand:hover{text-decoration:none}
+.brand>svg{width:40px;height:40px;flex:none}
+.brand small{font:600 11px Inter,sans-serif;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-left:2px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav a{padding:10px 14px;border-radius:8px;text-decoration:none;color:var(--mute);font-weight:500}
+nav a:hover{color:var(--ink);text-decoration:none}
+nav a[aria-current]{color:var(--ink);background:var(--chip)}
+.clock{text-align:right;font-size:12px;color:var(--mute);line-height:1.3;background:none;border:0;padding:0;cursor:pointer}.clock b{color:var(--ink);font-size:15px;font-weight:500}
+#gear{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--mute)}
+#gear:hover{color:var(--ink);border-color:var(--mute)}
+main{padding:24px 0 40px}
+/* cards and controls */
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bhead{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.bhead h1{font-size:22px;margin-right:4px}
 .view{display:none}.view.on{display:block}
-.note{color:var(--mute);font-size:12px;margin:10px 2px 0}
-.tbtn{border:1px solid var(--line2);background:#fff;border-radius:3px;padding:4px 9px;cursor:pointer;white-space:nowrap}
-.tbtn:hover{background:var(--sel)}.tbtn[aria-pressed=true]{background:var(--bar2);border-color:var(--bar2);color:#fff}
-.range{display:flex;align-items:center;gap:4px;font-weight:700}
-.range .tbtn{padding:3px 8px;font-weight:700}
-.quick{display:flex;gap:4px;flex-wrap:wrap}
+.note{color:var(--mute);font-size:13px;margin:12px 2px 0}
+.tbtn{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;min-height:34px;cursor:pointer;white-space:nowrap;color:var(--mute);font-size:13px}
+.tbtn:hover{color:var(--ink);border-color:var(--mute)}
+.tbtn[aria-pressed=true]{background:var(--silver);color:var(--on);border-color:var(--amber);font-weight:600}
+.range{display:flex;align-items:center;gap:6px;font:500 15px "Space Grotesk",sans-serif}
+.range .tbtn{width:34px;padding:0;font-size:16px;line-height:1}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
 .tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-select{font:inherit;border:1px solid var(--line2);border-radius:3px;padding:3px 4px;background:#fff;max-width:230px}
+select,input[type=search]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--ink)}
+input[type=checkbox]{accent-color:var(--amber);width:16px;height:16px;margin:0}
 /* filter panel */
-.filt{display:none;padding:10px;border-bottom:1px solid var(--line2);background:#f8fafc}.filt.on{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:start}
-.filt h3{margin:3px 0 0;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
-.chk{display:flex;flex-wrap:wrap;gap:4px 14px}.chk label{display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
-.filt input[type=search]{font:inherit;border:1px solid var(--line2);border-radius:3px;padding:4px 7px;width:min(320px,100%)}
-.lnk{border:0;background:none;color:var(--link);padding:0;cursor:pointer}.lnk:hover{text-decoration:underline}
-/* calendar table */
+.filt{display:none;padding:14px 16px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 45%,var(--panel))}.filt.on{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:start}
+.filt h3{font:600 12px Inter,sans-serif;margin:2px 0 0;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px}.chk label{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.filt input[type=search]{width:min(340px,100%)}
+.lnk{border:0;background:none;color:var(--amber);padding:0;cursor:pointer;font-size:13px}.lnk:hover{text-decoration:underline}
+/* the calendar table */
 .cal{display:grid}
-.r{display:grid;grid-template-columns:86px 70px 46px 56px minmax(0,1fr) 52px 96px 96px;align-items:center;border-top:1px solid var(--line);min-height:30px}
-.r>div{padding:5px 6px}
-.r.h{background:var(--head);font-weight:700;font-size:11px;color:#3e4b5b;border-top:0;min-height:26px}
-.r.h>div{padding:4px 6px}.r.h .c-act,.r.h .c-prev{text-align:right}
-.r.first{border-top:2px solid var(--line2)}
-.r.ev{cursor:pointer}.r.ev:hover{background:var(--sel)}
-.r.nx{background:var(--next)}.r.nx:hover{background:#fff0b8}
-.r.open{background:var(--sel)}
-.c-date{align-self:start;line-height:1.25}.c-date span{display:block;font-size:11px;color:var(--mute)}.c-date b{white-space:nowrap}
-.c-time{white-space:nowrap}.c-cur{font-weight:700}
-.c-ev b{font-weight:400}.r.hi .c-ev b{font-weight:700}
-.c-ev .per{color:var(--mute);font-size:11px;margin-left:6px;white-space:nowrap}
-.c-ev .up{display:inline-block;margin-left:6px;padding:0 5px;border-radius:2px;background:#e9a23b;color:#fff;font-size:10px;font-weight:700;white-space:nowrap;vertical-align:1px}
-.c-act,.c-prev{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.c-act{font-weight:700}.c-prev{color:#3e4b5b}
+.r{display:grid;grid-template-columns:86px 74px 48px 58px minmax(0,1fr) 54px 100px 100px;align-items:center;border-top:1px solid var(--line);min-height:36px}
+.r>div{padding:6px 8px}
+.r.h{background:var(--chip);font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;border-top:0;min-height:30px}
+.r.h .c-act,.r.h .c-prev{text-align:right;font:inherit;color:inherit}
+.r.first{border-top:1px solid color-mix(in srgb,var(--mute) 45%,var(--line))}
+.r.ev{cursor:pointer}.r.ev:hover{background:color-mix(in srgb,var(--chip) 70%,transparent)}
+.r.nx{background:color-mix(in srgb,var(--amber) 11%,transparent);box-shadow:inset 3px 0 var(--amber)}
+.r.open{background:var(--chip)}
+.r.past:not(.open) .c-ev b{color:color-mix(in srgb,var(--ink) 80%,var(--mute))}
+.c-date{align-self:start;line-height:1.25;padding-top:9px!important}.c-date span{display:block;font-size:11px;color:var(--mute)}.c-date b{white-space:nowrap;font:500 14px "Space Grotesk",sans-serif}
+.c-time{white-space:nowrap;font-size:13px;color:var(--mute)}.c-cur{font-weight:600;font-size:13px}
+.c-ev b{font-weight:400}.r.hi .c-ev b{font-weight:600}
+.c-ev .per{color:var(--mute);font-size:12px;margin-left:8px;white-space:nowrap}
+.nxb{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--silver);color:var(--on);font-size:11px;font-weight:600;white-space:nowrap;vertical-align:1px}
+.c-act,.c-prev{text-align:right;white-space:nowrap;font-size:13px}.c-act{color:var(--ink)}.c-prev{color:var(--mute)}
 .c-det{text-align:center}
-.det{width:26px;height:22px;border:1px solid var(--line2);border-radius:3px;background:#fff;cursor:pointer;padding:0;display:inline-grid;place-items:center;color:#5b6a7c}
-.det:hover,.r.open .det{background:var(--bar2);border-color:var(--bar2);color:#fff}
-.det svg{width:14px;height:14px}
-/* impact marks: a small folder in the impact's colour */
-.imp{display:inline-block;width:17px;height:13px;border-radius:2px;background:var(--hol);position:relative;vertical-align:middle;box-shadow:inset 0 -3px rgba(0,0,0,.12)}
+.det{width:30px;height:26px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;padding:0;display:inline-grid;place-items:center;color:var(--mute)}
+.det:hover{color:var(--ink);border-color:var(--mute)}
+.r.open .det{background:var(--silver);border-color:var(--amber);color:var(--on)}
+.det svg{width:15px;height:15px}
+/* impact: a small folder in the impact's colour */
+.imp{display:inline-block;width:17px;height:13px;border-radius:2px;background:var(--mute);position:relative;vertical-align:middle;box-shadow:inset 0 -3px rgba(0,0,0,.18)}
 .imp::before{content:"";position:absolute;left:1px;top:-3px;width:7px;height:4px;border-radius:2px 2px 0 0;background:inherit}
-.imp.High{background:var(--hi)}.imp.Medium{background:var(--md)}.imp.Low{background:var(--lo)}.imp.Holiday{background:var(--hol)}
+.imp.High{background:var(--hi)}.imp.Medium{background:var(--md)}.imp.Low{background:var(--lo)}.imp.Holiday{background:var(--mute)}
 .daybar{display:none}
-.empty{padding:22px 12px;color:var(--mute);text-align:center;border-top:1px solid var(--line)}
+.empty{padding:26px 14px;color:var(--mute);text-align:center;border-top:1px solid var(--line)}
 /* details under an event */
-.dx{border-top:1px solid var(--line);background:#f4f7fb;padding:12px 14px 14px 140px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 26px}
-.dx h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--mute)}
-.dx dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:4px 10px}.dx dt{color:var(--mute)}.dx dd{margin:0}
-.dx table{border-collapse:collapse;width:100%;font-size:12px}.dx th,.dx td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right}
-.dx th:first-child,.dx td:first-child{text-align:left}.dx th{color:var(--mute);font-weight:400}
-.dx .cr{grid-column:1/-1;color:var(--mute);font-size:11px}
+.dx{border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,var(--panel));padding:14px 16px 16px 150px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 28px}
+.dx h4{margin:0 0 8px;font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}
+.dx dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:5px 12px;font-size:13px}.dx dt{color:var(--mute)}.dx dd{margin:0}
+.dx table{border-collapse:collapse;width:100%;font-size:13px}.dx th,.dx td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+.dx th:first-child,.dx td:first-child{text-align:left}.dx th{color:var(--mute);font-weight:500;font-size:12px}
+.dx .cr{grid-column:1/-1;color:var(--mute);font-size:12px}
+.dx a{text-decoration:underline;text-underline-offset:3px}
 /* news */
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.nday{padding:5px 10px;background:var(--head);font-weight:700;font-size:12px;border-top:1px solid var(--line2)}
-.ni{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:8px 10px;border-top:1px solid var(--line);align-items:baseline}
-.ni:hover{background:var(--sel)}
-.ni .src{font-size:11px;color:var(--mute)}.ni .src b{display:inline-block;padding:0 5px;border:1px solid var(--line2);border-radius:2px;color:#3e4b5b;font-weight:700;margin-bottom:2px}
-.ni a{font-weight:700}.ni .k{display:block;color:var(--mute);font-size:11px;margin-top:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.nday{padding:7px 16px;background:var(--chip);font:500 13px "Space Grotesk",sans-serif;color:var(--mute);border-top:1px solid var(--line)}
+.ni{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 16px;border-top:1px solid var(--line);align-items:baseline}
+.ni:hover{background:color-mix(in srgb,var(--chip) 70%,transparent)}
+.ni .src b{display:inline-block;padding:1px 7px;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:500 11px "JetBrains Mono",monospace}
+.ni a{color:var(--ink);font-weight:500}.ni a:hover{color:var(--amber)}.ni .k{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+#nQ{min-width:0;width:220px}
 /* market */
-.mk{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.mk th{background:var(--head);font-size:11px;color:#3e4b5b;text-align:right;padding:5px 8px;white-space:nowrap}.mk th:first-child{text-align:left}
-.mk td{padding:6px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.mk td:first-child{text-align:left;white-space:normal}
-.mk tr.g td{background:#eef2f7;font-weight:700;font-size:12px;text-align:left;border-top:2px solid var(--line2)}
-.mk tbody tr:not(.g):hover td{background:var(--sel)}
-.mk .nm b{display:block}.mk .nm span{font-size:11px;color:var(--mute)}
+.mk{width:100%;border-collapse:collapse}
+.mk th{background:var(--chip);font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;text-align:right;padding:8px 10px;white-space:nowrap}.mk th:first-child{text-align:left;padding-left:16px}
+.mk td{padding:8px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;font-size:13px}.mk td:first-child{text-align:left;white-space:normal;padding-left:16px}
+.mk tr.g td{background:color-mix(in srgb,var(--chip) 55%,transparent);font:500 14px "Space Grotesk",sans-serif;color:var(--ink);text-align:left;border-top:1px solid color-mix(in srgb,var(--mute) 45%,var(--line))}
+.mk tbody tr:not(.g):hover td{background:color-mix(in srgb,var(--chip) 70%,transparent)}
+.mk .nm b{display:block;font-weight:500;font-size:14px}.mk .nm span{font-size:12px;color:var(--mute)}
 .mk svg{display:block;margin-left:auto}
 .up{color:var(--up)}.down{color:var(--down)}
 .scroll{overflow-x:auto}
-footer{color:var(--mute);font-size:11px;padding:4px 0 26px}footer p{margin:6px 0}
-/* phones: the date moves to a bar above each day, and each event takes two lines */
+footer{color:var(--mute);font-size:12px;padding:0 0 30px}footer p{margin:6px 0}footer a{color:var(--mute);text-decoration:underline}
+/* settings, as on the main site */
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;width:min(580px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0}
+dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.dh h2{font-size:22px}
+.dh button,.df button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.df{display:flex;justify-content:space-between;gap:10px;padding:16px 22px;border-top:1px solid var(--line)}
+.df .pri{background:var(--silver);color:var(--on);border-color:var(--amber);font-weight:600}
+.sg{padding:18px 22px;border-bottom:1px solid var(--line)}.sg:last-of-type{border-bottom:0}
+.sg h3{font-size:17px;margin-bottom:4px}.sg p{margin:0 0 12px;font-size:13px;color:var(--mute)}
+.sg select{width:100%;min-height:44px;font-size:15px}
+.sr{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:6px 0}
+.pill{display:inline-flex;gap:6px;flex-wrap:wrap}
+.pill button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;color:var(--mute)}
+.pill button[aria-pressed=true]{background:var(--silver);color:var(--on);border-color:var(--amber);font-weight:600}
+.tl{font-size:13px;color:var(--mute);margin:10px 0 6px}
+.tb,.ta{display:flex;flex-wrap:wrap;gap:6px}
+.tb button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.ta button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);cursor:pointer;padding:0;display:grid;place-items:center}
+.ta button svg{width:30px;height:30px}
+.tb button[aria-pressed=true],.ta button[aria-pressed=true]{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+/* phones: logo and settings on one row, the menu under them; the date moves to a bar above each day, and each event takes two lines */
 @media(max-width:760px){
-  .top{min-height:46px}.brand{font-size:17px}.brand small{display:none}
-  .r{grid-template-columns:64px 38px 24px minmax(0,1fr) 30px;grid-template-areas:"t c i e d" ". . . f f";row-gap:0}
-  .r>div{padding:4px 5px}
-  .c-date{display:none}.c-time{grid-area:t;font-size:12px}.c-cur{grid-area:c}.c-imp{grid-area:i}.c-ev{grid-area:e}.c-det{grid-area:d}
+  .bar{gap:0 10px;min-height:0;padding-top:6px}
+  .brand{font-size:20px}.brand>svg{width:34px;height:34px}
+  .clock{order:2;margin-left:auto}#gear{order:2}
+  nav{order:3;flex:1 0 100%;margin:2px -10px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  nav a{flex:none;padding:11px 10px;white-space:nowrap}nav a.main{margin-left:auto}
+  main{padding-top:14px}.wrap{padding:0 12px}
+  .bhead{padding:12px}
+  .r{grid-template-columns:62px 38px 24px minmax(0,1fr) 38px;grid-template-areas:"t c i e d" ". . . f f";row-gap:0}
+  .r>div{padding:5px 5px}
+  .c-date{display:none}.c-time{grid-area:t;font-size:12px}.c-cur{grid-area:c}.c-imp{grid-area:i}.c-ev{grid-area:e}.c-det{grid-area:d;padding:5px 6px 5px 2px!important}
   .c-act,.c-prev{grid-area:f;text-align:left;font-size:12px;padding-top:0!important}
   .c-act{justify-self:start}.c-prev{justify-self:end}
-  .c-act:not(:empty)::before{content:"Actual ";font-weight:400;color:var(--mute)}.c-prev:not(:empty)::before{content:"Previous ";color:var(--mute)}
+  .c-act:not(:empty)::before{content:"Actual ";color:var(--mute);font-family:Inter,sans-serif}.c-prev:not(:empty)::before{content:"Previous ";font-family:Inter,sans-serif}
   .r.h{display:none}.r.first{border-top:1px solid var(--line)}
-  .daybar{display:block;padding:5px 8px;background:var(--head);font-weight:700;border-top:2px solid var(--line2)}
-  .dx{padding:10px;grid-template-columns:1fr}
+  .daybar{display:block;padding:7px 10px;background:var(--chip);font:500 14px "Space Grotesk",sans-serif;border-top:1px solid var(--line)}
+  .dx{padding:12px;grid-template-columns:1fr}
   .tools{margin-left:0}
-  .ni{grid-template-columns:1fr;gap:2px}
+  .ni{grid-template-columns:1fr;gap:4px;padding:10px 12px}
   .filt.on{grid-template-columns:1fr}
+  #nQ{width:100%}
 }
+@media(max-width:400px){nav a{padding:11px 7px;font-size:14px}.clock span{display:none}}
 </style>
 </head>
 <body>
 <header>
-  <div class="wrap top">
-    <a class="brand" href="#calendar"><img src="logo.svg" alt="" width="30" height="30">Owlstreet<small>Classic</small></a>
-    <div class="clock" id="clock"></div>
+  <div class="wrap bar">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="owl" viewBox="0 0 1024 1024"><g transform="translate(-272.09 138.54) scale(1.71012)"><path d="M260.971 92.081 L262.401 97.420 L263.807 102.415 L265.190 107.077 L265.911 109.408 L266.653 111.739 L268.093 116.068 L268.904 118.400 L269.620 120.398 L271.115 124.394 L271.895 126.392 L272.698 128.390 L273.525 130.388 L274.376 132.386 L275.253 134.384 L276.005 136.049 L276.931 138.047 L277.885 140.045 L278.868 142.043 L279.710 143.708 L280.749 145.706 L281.638 147.371 L282.734 149.369 L283.673 151.034 L284.830 153.033 L286.022 155.031 L287.457 157.362 L287.900 158.030 L328.010 172.215 L328.290 172.342 L328.553 172.503 L328.794 172.695 L328.969 172.869 L329.162 173.110 L329.294 173.318 L329.429 173.595 L329.512 173.828 L329.582 174.128 L329.616 174.434 L329.611 174.742 L329.568 175.048 L329.489 175.345 L329.373 175.631 L329.255 175.848 L329.079 176.101 L328.917 176.287 L328.737 176.455 L326.980 177.849 L325.425 179.153 L324.073 180.348 L322.915 181.420 L321.620 182.676 L320.356 183.963 L319.124 185.281 L317.925 186.628 L316.616 188.179 L315.489 189.588 L314.396 191.023 L313.340 192.485 L312.194 194.160 L311.215 195.675 L310.273 197.214 L309.370 198.775 L308.611 200.159 L307.780 201.760 L306.988 203.381 L306.237 205.021 L305.526 206.679 L304.856 208.354 L304.304 209.833 L303.712 211.537 L303.228 213.039 L302.715 214.769 L302.245 216.510 L301.817 218.263 L301.432 220.025 L301.091 221.797 L300.828 223.353 L300.569 225.138 L300.354 226.929 L300.164 228.950 L300.042 230.749 L299.965 232.552 L299.931 234.355 L299.942 236.159 L299.998 237.962 L300.097 239.763 L300.241 241.562 L300.428 243.356 L300.660 245.145 L300.936 246.927 L301.255 248.703 L301.666 250.690 L302.077 252.447 L302.532 254.192 L303.029 255.926 L303.639 257.862 L304.225 259.568 L304.854 261.259 L305.523 262.934 L306.234 264.592 L306.985 266.232 L307.776 267.853 L308.607 269.454 L309.477 271.035 L310.385 272.593 L311.331 274.129 L312.315 275.641 L313.335 277.129 L314.392 278.591 L315.484 280.027 L316.899 281.783 L318.366 283.495 L319.885 285.161 L321.455 286.780 L323.074 288.350 L324.740 289.869 L326.452 291.337 L328.030 292.612 L329.643 293.844 L331.475 295.159 L333.346 296.417 L335.254 297.618 L337.199 298.760 L338.978 299.735 L340.986 300.762 L343.024 301.726 L345.091 302.627 L347.185 303.464 L349.303 304.237 L351.229 304.877 L353.389 305.525 L355.567 306.106 L357.763 306.621 L359.973 307.068 L362.196 307.446 L364.429 307.757 L366.446 307.977 L368.694 308.157 L370.721 308.260 L372.975 308.309 L375.230 308.288 L377.483 308.198 L379.508 308.058 L381.752 307.837 L383.765 307.580 L385.992 307.229 L388.208 306.809 L390.190 306.374 L392.159 305.884 L394.330 305.276 L396.482 304.601 L398.400 303.938 L400.299 303.223 L402.178 302.455 L404.239 301.541 L406.070 300.665 L407.875 299.739 L409.851 298.652 L411.407 297.739 L412.940 296.788 L414.449 295.800 L416.117 294.644 L417.572 293.578 L419.178 292.337 L420.749 291.052 L422.115 289.874 L423.120 288.969 L424.109 288.045 L424.919 287.261 L425.876 286.304 L426.815 285.330 L427.736 284.339 L428.638 283.331 L429.376 282.479 L430.101 281.615 L430.953 280.564 L431.648 279.676 L432.464 278.597 L433.260 277.503 L434.035 276.394 L434.790 275.272 L435.543 274.112 L435.821 273.783 L436.102 273.543 L436.415 273.346 L436.753 273.198 L437.110 273.101 L437.538 273.056 L437.907 273.076 L438.269 273.151 L438.616 273.278 L438.835 273.391 L439.092 273.561 L439.281 273.719 L439.453 273.895 L439.608 274.087 L439.773 274.347 L439.881 274.568 L439.985 274.858 L458.500 344.999 L477.015 274.858 L477.095 274.625 L477.227 274.347 L477.357 274.137 L477.506 273.941 L477.675 273.761 L477.908 273.561 L478.112 273.422 L478.384 273.278 L478.731 273.151 L479.154 273.069 L479.524 273.058 L479.891 273.101 L480.247 273.198 L480.586 273.346 L480.898 273.543 L481.179 273.783 L481.457 274.112 L482.206 275.266 L482.961 276.388 L483.736 277.497 L484.532 278.591 L485.211 279.491 L486.043 280.558 L486.895 281.609 L487.619 282.473 L488.506 283.495 L489.411 284.500 L490.180 285.325 L491.119 286.299 L492.076 287.256 L492.886 288.040 L493.874 288.964 L494.880 289.869 L496.246 291.047 L497.640 292.192 L499.062 293.302 L500.694 294.508 L502.358 295.669 L503.864 296.662 L505.394 297.618 L507.143 298.648 L509.118 299.735 L510.924 300.662 L512.754 301.538 L514.608 302.363 L516.694 303.220 L518.593 303.936 L520.725 304.670 L522.662 305.274 L524.834 305.882 L526.803 306.372 L528.785 306.808 L531.001 307.227 L533.228 307.579 L535.241 307.837 L537.485 308.058 L539.509 308.198 L541.537 308.282 L543.792 308.310 L546.046 308.268 L548.298 308.158 L550.322 307.999 L552.564 307.758 L554.797 307.447 L557.020 307.069 L559.230 306.622 L561.425 306.108 L563.604 305.527 L565.764 304.879 L567.903 304.165 L570.019 303.386 L572.110 302.543 L573.969 301.729 L576.007 300.765 L578.015 299.739 L579.795 298.763 L581.739 297.622 L583.648 296.422 L585.519 295.163 L587.351 293.848 L588.964 292.617 L590.543 291.341 L592.255 289.874 L593.921 288.355 L595.540 286.785 L597.110 285.166 L598.629 283.500 L600.097 281.788 L601.511 280.032 L602.604 278.597 L603.660 277.135 L604.681 275.647 L605.665 274.135 L606.611 272.600 L607.630 270.845 L608.495 269.262 L609.321 267.658 L610.108 266.035 L610.854 264.392 L611.560 262.732 L612.224 261.055 L612.848 259.362 L613.430 257.655 L613.969 255.934 L614.466 254.200 L614.921 252.454 L615.332 250.697 L615.701 248.932 L616.025 247.157 L616.339 245.152 L616.571 243.363 L616.759 241.569 L616.902 239.771 L617.002 237.970 L617.057 236.167 L617.069 234.363 L617.036 232.559 L616.945 230.532 L616.818 228.732 L616.647 226.937 L616.432 225.145 L616.173 223.360 L615.870 221.582 L615.569 220.032 L615.185 218.270 L614.757 216.517 L614.287 214.776 L613.774 213.046 L613.290 211.544 L612.698 209.840 L612.146 208.361 L611.477 206.686 L610.766 205.028 L610.111 203.592 L609.325 201.968 L608.499 200.365 L607.634 198.782 L606.731 197.220 L605.669 195.491 L604.685 193.979 L603.665 192.491 L602.608 191.029 L601.516 189.593 L600.389 188.185 L599.080 186.634 L597.881 185.286 L596.649 183.968 L595.385 182.681 L594.090 181.425 L592.765 180.201 L591.581 179.158 L590.026 177.853 L588.263 176.455 L588.083 176.286 L587.920 176.101 L587.745 175.848 L587.601 175.575 L587.492 175.286 L587.420 174.987 L587.389 174.742 L587.384 174.434 L587.418 174.128 L587.488 173.828 L587.596 173.539 L587.737 173.265 L587.912 173.011 L588.073 172.824 L588.299 172.615 L588.498 172.468 L588.764 172.314 L588.990 172.215 L629.100 158.030 L629.540 157.366 L630.975 155.035 L632.167 153.037 L633.324 151.039 L634.263 149.374 L635.360 147.376 L636.249 145.711 L637.287 143.713 L638.129 142.047 L639.113 140.049 L640.067 138.051 L640.994 136.053 L641.745 134.388 L642.622 132.390 L643.474 130.392 L644.301 128.394 L645.104 126.395 L645.884 124.397 L646.642 122.399 L647.499 120.068 L648.212 118.070 L649.019 115.739 L650.453 111.409 L651.192 109.078 L651.911 106.747 L653.289 102.085 L654.781 96.756 L655.763 93.093 L656.023 92.105 L656.100 91.760 L649.503 95.958 L637.627 103.575 L632.019 107.130 L628.720 109.190 L625.422 111.222 L622.453 113.021 L619.484 114.790 L616.183 116.716 L612.887 118.596 L609.588 120.428 L606.619 122.035 L603.320 123.770 L600.351 125.286 L597.379 126.760 L594.413 128.186 L591.771 129.419 L588.802 130.763 L585.836 132.062 L582.867 133.320 L579.898 134.537 L576.929 135.714 L573.960 136.854 L570.991 137.958 L568.352 138.913 L565.713 139.845 L562.744 140.867 L559.775 141.868 L554.167 143.709 L541.631 147.754 L538.662 148.732 L535.694 149.732 L532.725 150.760 L530.086 151.703 L527.447 152.681 L524.809 153.698 L521.840 154.897 L518.871 156.163 L516.232 157.352 L513.594 158.608 L510.955 159.938 L508.646 161.168 L506.337 162.465 L504.028 163.834 L502.378 164.860 L501.059 165.710 L499.409 166.812 L498.090 167.726 L496.440 168.911 L495.121 169.895 L493.471 171.170 L492.152 172.228 L490.832 173.321 L489.513 174.450 L488.193 175.617 L486.874 176.822 L485.554 178.068 L484.234 179.354 L482.915 180.683 L481.595 182.055 L479.946 183.833 L478.626 185.308 L477.306 186.830 L475.987 188.401 L474.667 190.023 L473.348 191.697 L472.028 193.423 L470.708 195.204 L469.389 197.041 L468.069 198.935 L466.749 200.888 L465.760 202.393 L464.440 204.452 L463.450 206.037 L462.131 208.207 L460.631 210.751 L460.493 210.955 L460.293 211.188 L460.065 211.394 L459.814 211.572 L459.599 211.691 L459.315 211.808 L459.079 211.877 L458.776 211.930 L458.531 211.945 L458.224 211.930 L457.921 211.877 L457.627 211.788 L457.401 211.691 L457.134 211.539 L456.887 211.355 L456.707 211.188 L456.507 210.954 L456.368 210.751 L454.873 208.214 L453.554 206.044 L452.564 204.459 L451.245 202.400 L450.255 200.896 L448.936 198.943 L447.616 197.049 L446.297 195.212 L444.978 193.431 L443.658 191.704 L442.339 190.030 L441.019 188.409 L439.700 186.837 L438.380 185.315 L437.061 183.840 L435.412 182.062 L434.092 180.690 L432.773 179.361 L431.453 178.075 L430.134 176.829 L428.814 175.624 L427.495 174.457 L426.175 173.327 L424.526 171.966 L423.206 170.916 L421.557 169.651 L420.237 168.676 L418.588 167.500 L417.268 166.593 L415.619 165.500 L414.299 164.656 L412.650 163.639 L410.341 162.279 L408.031 160.992 L405.722 159.771 L403.083 158.450 L400.443 157.203 L397.804 156.021 L395.165 154.899 L392.196 153.700 L389.556 152.682 L386.917 151.704 L384.278 150.760 L381.308 149.732 L378.339 148.732 L375.370 147.754 L362.834 143.710 L357.227 141.868 L354.258 140.868 L351.289 139.845 L348.650 138.914 L346.011 137.959 L343.040 136.854 L340.071 135.714 L337.102 134.537 L334.136 133.321 L331.167 132.063 L328.524 130.908 L325.559 129.570 L322.916 128.342 L319.951 126.920 L316.982 125.453 L314.013 123.942 L311.044 122.387 L308.075 120.790 L305.103 119.151 L302.134 117.473 L298.838 115.566 L295.539 113.615 L292.240 111.625 L288.941 109.600 L285.312 107.338 L279.704 103.786 L267.498 95.959 L260.900 91.760 Z M417.429 235.080 L417.409 236.160 L417.363 237.239 L417.290 238.316 L417.191 239.391 L417.065 240.464 L416.913 241.533 L416.735 242.598 L416.531 243.659 L416.301 244.714 L416.045 245.763 L415.763 246.805 L415.456 247.841 L415.124 248.868 L414.766 249.887 L414.384 250.897 L413.977 251.897 L413.545 252.887 L413.089 253.866 L412.610 254.834 L412.107 255.789 L411.580 256.732 L411.031 257.662 L410.458 258.578 L409.864 259.479 L409.248 260.366 L408.610 261.237 L407.950 262.093 L407.271 262.931 L406.570 263.753 L405.850 264.558 L405.110 265.345 L404.351 266.113 L403.574 266.862 L402.778 267.593 L401.965 268.303 L401.134 268.993 L400.287 269.663 L399.423 270.311 L398.544 270.939 L397.650 271.544 L396.741 272.127 L395.819 272.688 L394.882 273.226 L393.933 273.741 L392.971 274.233 L391.998 274.700 L391.013 275.144 L390.018 275.563 L389.013 275.958 L387.999 276.328 L386.975 276.673 L385.944 276.993 L384.905 277.287 L383.859 277.556 L382.807 277.799 L381.749 278.016 L380.686 278.208 L379.619 278.373 L378.548 278.511 L377.474 278.624 L376.398 278.710 L375.319 278.769 L374.240 278.803 L373.160 278.809 L372.080 278.789 L371.001 278.743 L369.924 278.670 L368.849 278.571 L367.776 278.445 L366.707 278.293 L365.642 278.115 L364.581 277.911 L363.526 277.681 L362.477 277.425 L361.435 277.143 L360.399 276.836 L359.372 276.504 L358.353 276.146 L357.343 275.764 L356.343 275.357 L355.353 274.925 L354.374 274.469 L353.406 273.990 L352.451 273.487 L351.508 272.960 L350.578 272.411 L349.662 271.838 L348.761 271.244 L347.874 270.628 L347.003 269.990 L346.147 269.330 L345.309 268.651 L344.487 267.950 L343.682 267.230 L342.895 266.490 L342.127 265.731 L341.378 264.954 L340.647 264.158 L339.937 263.345 L339.247 262.514 L338.577 261.667 L337.929 260.803 L337.301 259.924 L336.696 259.030 L336.113 258.121 L335.552 257.199 L335.014 256.262 L334.499 255.313 L334.007 254.351 L333.540 253.378 L333.096 252.393 L332.677 251.398 L332.282 250.393 L331.912 249.379 L331.567 248.355 L331.247 247.324 L330.953 246.285 L330.684 245.239 L330.441 244.187 L330.224 243.129 L330.032 242.066 L329.867 240.999 L329.729 239.928 L329.616 238.854 L329.530 237.778 L329.471 236.699 L329.437 235.620 L329.431 234.540 L329.451 233.460 L329.497 232.381 L329.570 231.304 L329.669 230.229 L329.795 229.156 L329.947 228.087 L330.125 227.022 L330.329 225.961 L330.559 224.906 L330.815 223.857 L331.097 222.815 L331.404 221.779 L331.736 220.752 L332.094 219.733 L332.476 218.723 L332.883 217.723 L333.315 216.733 L333.771 215.754 L334.250 214.786 L334.753 213.831 L335.280 212.888 L335.829 211.958 L336.402 211.042 L336.996 210.141 L337.612 209.254 L338.250 208.383 L338.910 207.527 L339.589 206.689 L340.290 205.867 L341.010 205.062 L341.750 204.275 L342.509 203.507 L343.286 202.758 L344.082 202.027 L344.895 201.317 L345.726 200.627 L346.573 199.957 L347.437 199.309 L348.316 198.681 L349.210 198.076 L350.119 197.493 L351.041 196.932 L351.978 196.394 L352.927 195.879 L353.889 195.387 L354.862 194.920 L355.847 194.476 L356.842 194.057 L357.847 193.662 L358.861 193.292 L359.885 192.947 L360.916 192.627 L361.955 192.333 L363.001 192.064 L364.053 191.821 L365.111 191.604 L366.174 191.412 L367.241 191.247 L368.312 191.109 L369.386 190.996 L370.462 190.910 L371.541 190.851 L372.620 190.817 L373.700 190.811 L374.780 190.831 L375.859 190.877 L376.936 190.950 L378.011 191.049 L379.084 191.175 L380.153 191.327 L381.218 191.505 L382.279 191.709 L383.334 191.939 L384.383 192.195 L385.425 192.477 L386.461 192.784 L387.488 193.116 L388.507 193.474 L389.517 193.856 L390.517 194.263 L391.507 194.695 L392.486 195.151 L393.454 195.630 L394.409 196.133 L395.352 196.660 L396.282 197.209 L397.198 197.782 L398.099 198.376 L398.986 198.992 L399.857 199.630 L400.713 200.290 L401.551 200.969 L402.373 201.670 L403.178 202.390 L403.965 203.130 L404.733 203.889 L405.482 204.666 L406.213 205.462 L406.923 206.275 L407.613 207.106 L408.283 207.953 L408.931 208.817 L409.559 209.696 L410.164 210.590 L410.747 211.499 L411.308 212.421 L411.846 213.358 L412.361 214.307 L412.853 215.269 L413.320 216.242 L413.764 217.227 L414.183 218.222 L414.578 219.227 L414.948 220.241 L415.293 221.265 L415.613 222.296 L415.907 223.335 L416.176 224.381 L416.419 225.433 L416.636 226.491 L416.828 227.554 L416.993 228.621 L417.131 229.692 L417.244 230.766 L417.330 231.842 L417.389 232.921 L417.423 234.000 Z M587.570 234.945 L587.553 236.025 L587.510 237.104 L587.441 238.181 L587.345 239.257 L587.222 240.330 L587.074 241.400 L586.899 242.465 L586.698 243.526 L586.471 244.582 L586.218 245.632 L585.940 246.675 L585.636 247.712 L585.307 248.740 L584.952 249.760 L584.573 250.771 L584.169 251.773 L583.740 252.764 L583.288 253.744 L582.811 254.713 L582.311 255.670 L581.787 256.615 L581.240 257.546 L580.671 258.464 L580.079 259.367 L579.466 260.256 L578.831 261.129 L578.174 261.986 L577.497 262.828 L576.799 263.652 L576.081 264.458 L575.344 265.247 L574.587 266.018 L573.812 266.770 L573.018 267.502 L572.207 268.215 L571.379 268.908 L570.534 269.580 L569.672 270.231 L568.795 270.861 L567.903 271.469 L566.996 272.056 L566.075 272.619 L565.140 273.160 L564.192 273.678 L563.232 274.172 L562.260 274.643 L561.277 275.090 L560.283 275.512 L559.279 275.910 L558.266 276.283 L557.244 276.631 L556.213 276.954 L555.175 277.252 L554.130 277.524 L553.079 277.770 L552.022 277.991 L550.959 278.185 L549.893 278.353 L548.822 278.495 L547.748 278.611 L546.672 278.701 L545.594 278.763 L544.515 278.800 L543.435 278.810 L542.355 278.793 L541.276 278.750 L540.199 278.681 L539.123 278.585 L538.050 278.462 L536.980 278.314 L535.915 278.139 L534.854 277.938 L533.798 277.711 L532.748 277.458 L531.705 277.180 L530.668 276.876 L529.640 276.547 L528.620 276.192 L527.609 275.813 L526.607 275.409 L525.616 274.980 L524.636 274.528 L523.667 274.051 L522.710 273.551 L521.765 273.027 L520.834 272.480 L519.916 271.911 L519.013 271.319 L518.124 270.706 L517.251 270.071 L516.394 269.414 L515.552 268.737 L514.728 268.039 L513.922 267.321 L513.133 266.584 L512.362 265.827 L511.610 265.052 L510.878 264.258 L510.165 263.447 L509.472 262.619 L508.800 261.774 L508.149 260.912 L507.519 260.035 L506.911 259.143 L506.324 258.236 L505.761 257.315 L505.220 256.380 L504.702 255.432 L504.208 254.472 L503.737 253.500 L503.290 252.517 L502.868 251.523 L502.470 250.519 L502.097 249.506 L501.749 248.484 L501.426 247.453 L501.128 246.415 L500.856 245.370 L500.610 244.319 L500.389 243.262 L500.195 242.199 L500.027 241.133 L499.885 240.062 L499.769 238.988 L499.679 237.912 L499.617 236.834 L499.580 235.755 L499.570 234.675 L499.587 233.595 L499.630 232.516 L499.699 231.439 L499.795 230.363 L499.918 229.290 L500.066 228.220 L500.241 227.155 L500.442 226.094 L500.669 225.038 L500.922 223.988 L501.200 222.945 L501.504 221.908 L501.833 220.880 L502.188 219.860 L502.567 218.849 L502.971 217.847 L503.400 216.856 L503.852 215.876 L504.329 214.907 L504.829 213.950 L505.353 213.005 L505.900 212.074 L506.469 211.156 L507.061 210.253 L507.674 209.364 L508.309 208.491 L508.966 207.634 L509.643 206.792 L510.341 205.968 L511.059 205.162 L511.796 204.373 L512.553 203.602 L513.328 202.850 L514.122 202.118 L514.933 201.405 L515.761 200.712 L516.606 200.040 L517.468 199.389 L518.345 198.759 L519.237 198.151 L520.144 197.564 L521.065 197.001 L522.000 196.460 L522.948 195.942 L523.908 195.448 L524.880 194.977 L525.863 194.530 L526.857 194.108 L527.861 193.710 L528.874 193.337 L529.896 192.989 L530.927 192.666 L531.965 192.368 L533.010 192.096 L534.061 191.850 L535.118 191.629 L536.181 191.435 L537.247 191.267 L538.318 191.125 L539.392 191.009 L540.468 190.919 L541.546 190.857 L542.625 190.820 L543.705 190.810 L544.785 190.827 L545.864 190.870 L546.941 190.939 L548.017 191.035 L549.090 191.158 L550.160 191.306 L551.225 191.481 L552.286 191.682 L553.342 191.909 L554.392 192.162 L555.435 192.440 L556.472 192.744 L557.500 193.073 L558.520 193.428 L559.531 193.807 L560.533 194.211 L561.524 194.640 L562.504 195.092 L563.473 195.569 L564.430 196.069 L565.375 196.593 L566.306 197.140 L567.224 197.709 L568.127 198.301 L569.016 198.914 L569.889 199.549 L570.746 200.206 L571.588 200.883 L572.412 201.581 L573.218 202.299 L574.007 203.036 L574.778 203.793 L575.530 204.568 L576.262 205.362 L576.975 206.173 L577.668 207.001 L578.340 207.846 L578.991 208.708 L579.621 209.585 L580.229 210.477 L580.816 211.384 L581.379 212.305 L581.920 213.240 L582.438 214.188 L582.932 215.148 L583.403 216.120 L583.850 217.103 L584.272 218.097 L584.670 219.101 L585.043 220.114 L585.391 221.136 L585.714 222.167 L586.012 223.205 L586.284 224.250 L586.530 225.301 L586.751 226.358 L586.945 227.421 L587.113 228.487 L587.255 229.558 L587.371 230.632 L587.461 231.708 L587.523 232.786 L587.560 233.865 Z" fill-rule="evenodd"/></g></symbol></svg>
+    <a class="brand" href="#calendar"><svg width="38" height="38" viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="lgH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--l1)"/><stop offset=".45" style="stop-color:var(--l2)"/><stop offset=".55" style="stop-color:var(--l3)"/><stop offset="1" style="stop-color:var(--l4)"/></linearGradient></defs><use href="#owl" fill="url(#lgH)"/></svg><span><b style="color:var(--ink)">Owl</b>street</span><small>Classic</small></a>
+    <nav aria-label="Pages"><a href="#calendar">Calendar</a><a href="#news">News</a><a href="#market">Market</a><a class="main" href="index.html" title="The main Owlstreet site">Main site ›</a></nav>
+    <button class="clock num" id="clock" title="Time zone and clock (Settings)"></button>
+    <button id="gear" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
-  <nav aria-label="Pages"><div class="wrap">
-    <a href="#calendar">Calendar</a><a href="#news">News</a><a href="#market">Market</a>
-    <a class="main" href="index.html" title="The main Owlstreet site">Main site ›</a>
-  </div></nav>
 </header>
 
 <main class="wrap">
@@ -138,8 +181,6 @@ footer{color:var(--mute);font-size:11px;padding:4px 0 26px}footer p{margin:6px 0
         <div class="quick" id="quick"></div>
         <div class="tools">
           <button class="tbtn" id="filtB" aria-expanded="false" aria-controls="filt">Filter</button>
-          <select id="tz" aria-label="Time zone"></select>
-          <button class="tbtn" id="h24" aria-pressed="false" title="24-hour clock">24h</button>
         </div>
       </div>
       <div class="filt" id="filt">
@@ -156,7 +197,7 @@ footer{color:var(--mute);font-size:11px;padding:4px 0 26px}footer p{margin:6px 0
   <section class="view" id="v-news">
     <div class="box">
       <div class="bhead"><h1>News</h1><div class="tabs" id="nTabs"></div>
-        <div class="tools"><input type="search" id="nQ" placeholder="Search headlines" aria-label="Search headlines" style="font:inherit;border:1px solid var(--line2);border-radius:3px;padding:3px 7px"></div></div>
+        <div class="tools"><input type="search" id="nQ" placeholder="Search headlines" aria-label="Search headlines" ></div></div>
       <div id="nList"></div>
     </div>
     <p class="note">Headlines from the last 30 days, each linking to the release on its source's own site: central banks, statistics agencies, and the 8-K, 10-Q and 10-K filings of the companies on Owlstreet's earnings calendar (SEC EDGAR, public).</p>
@@ -173,6 +214,16 @@ footer{color:var(--mute);font-size:11px;padding:4px 0 26px}footer p{margin:6px 0
 </main>
 <footer class="wrap" id="foot"></footer>
 
+<dialog id="setDlg" aria-labelledby="setT">
+  <div class="dh"><h2 id="setT">Settings</h2><button id="setX">Close</button></div>
+  <div class="sg"><h3>Time</h3><p>All times on Owlstreet use this time zone.</p>
+    <select id="sTz" aria-label="Time zone"></select>
+    <div class="sr" style="margin-top:10px"><span>Clock</span><div class="pill" id="sClock"></div></div></div>
+  <div class="sg"><h3>Logo and colours <span class="mute" style="font:400 13px Inter,sans-serif" id="sCount"></span></h3><p>Pick a background, then a logo colour. It is the same style as on the main site: change it on either and both follow.</p>
+    <div id="sTheme"></div></div>
+  <div class="df"><button id="sReset">Reset to defaults</button><button class="pri" id="sDone">Done</button></div>
+</dialog>
+
 <script src="data.js"></script>
 <script>
 {
@@ -180,19 +231,99 @@ footer{color:var(--mute);font-size:11px;padding:4px 0 26px}footer p{margin:6px 0
 const D = window.OWL || {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ST = {tz:'', h24:false, imp:['High','Medium','Low','Holiday'], cur:[], q:''};
-try { Object.assign(ST, JSON.parse(localStorage.getItem('owl.classic') || '{}')); } catch {}
+// The calendar filters are Classic's own; the style, time zone and clock are shared with the main site ('owl.set').
+const ST = {imp:['High','Medium','Low','Holiday'], cur:[], q:''};
+try { const o = JSON.parse(localStorage.getItem('owl.classic') || '{}'); for (const k in ST) if (k in o) ST[k] = o[k]; } catch {}
 const save = () => { try { localStorage.setItem('owl.classic', JSON.stringify(ST)); } catch {} };
+const DEF = {theme:'silver-black', tz:'', h12:false};
+let S = {...DEF};
+try { Object.assign(S, JSON.parse(localStorage.getItem('owl.set') || '{}')); } catch {}
+const saveS = () => { try { const o = JSON.parse(localStorage.getItem('owl.set') || '{}'); localStorage.setItem('owl.set', JSON.stringify({...o, theme:S.theme, tz:S.tz, h12:S.h12})); } catch {} };
+const BASES = [
+  ['black','Black','#0A0A0B','#141416','#26272B','#1E1F23','#ECEEF1','#8D929A'],
+  ['charcoal','Charcoal','#17181B','#202226','#33363C','#2A2D32','#EDEEF0','#9A9EA6'],
+  ['ink','Ink','#0F1623','#151D2C','#243046','#1C2638','#E8ECF2','#8C97AA'],
+  ['midnight','Midnight blue','#0B1430','#111D3F','#24335E','#1A284E','#EEF2FB','#93A0C2'],
+  ['forest','Forest','#07110C','#0E1B14','#1E3428','#15261D','#E6F2EC','#89A496'],
+  ['plum','Plum','#0E0A19','#171126','#2E2444','#221A36','#EEE9F8','#9A8FB4'],
+  ['wine','Wine','#110709','#1C0E11','#3A1E24','#2A1519','#F4E6E8','#A88C91'],
+  ['espresso','Espresso','#120D0A','#1C1511','#352A22','#281F19','#F3ECE6','#A69587'],
+  ['white','White','#F6F6F4','#FFFFFF','#E3E3DF','#EFEFEC','#0F1623','#5F6672'],
+  ['cream','Cream','#F5F0E6','#FFFCF5','#E6DDCB','#EFE7D6','#1E1A14','#6E6658'],
+];
+const ACCENTS = [
+  ['silver','Silver','#C9CED6',['#F4F6F8','#B9BFC8','#DDE1E6','#8A9099']],
+  ['platinum','Platinum','#E5E4E2',['#FFFFFF','#D9D8D6','#F2F1EF','#A9A8A5']],
+  ['pearl','Pearl','#EDE6F0',['#FFFFFF','#E2D6E8','#F7F0FA','#B8A9C2']],
+  ['white','White','#F2F4F8',['#FFFFFF','#E3E7EE','#FFFFFF','#C5CCD8']],
+  ['titanium','Titanium','#AEB8C4',['#E4EAF0','#93A0AE','#C8D1DB','#5F6B78']],
+  ['gunmetal','Gunmetal','#8A939E',['#C9D0D8','#6E7782','#A4ACB6','#3F4650']],
+  ['champagne','Champagne','#E9D7B0',['#FFF6E0','#D8C08E','#F3E4C3','#A88E5C']],
+  ['gold','Gold','#E2B84E',['#FFF1B8','#D9A93A','#F2D27A','#9C7420']],
+  ['brass','Brass','#C9A646',['#F3E19A','#B8932E','#DEC26A','#7A5F14']],
+  ['rosegold','Rose gold','#E8A598',['#FBE1D9','#D98C7E','#F3C0B3','#A8625A']],
+  ['copper','Copper','#D9844A',['#FFC79A','#C8692E','#E9A06A','#8C4518']],
+  ['bronze','Bronze','#B98A52',['#E9C894','#A87A43','#CFA36A','#6F4E26']],
+  ['lemon','Lemon','#F2E35B',['#FFF9C4','#EAD52C','#F7EB86','#B09A0A']],
+  ['amber','Amber','#F5A524',['#FFC860','#F5A524','#F5A524','#D98A0C']],
+  ['orange','Orange','#FF9A3C',['#FFD3A1','#FF8A1F','#FFB766','#C25A00']],
+  ['peach','Peach','#FFB38A',['#FFE2D1','#FF9F6E','#FFC8A8','#D9714A']],
+  ['sunset','Sunset','#FF8A5B',['#FFD29A','#FF7A59','#FFB07A','#D9486B']],
+  ['coral','Coral','#FF7F7F',['#FFD0CF','#FF6B6B','#FF9F9E','#C94545']],
+  ['ruby','Ruby','#F2555F',['#FFB3B8','#E23A47','#FF7C85','#9E1C28']],
+  ['crimson','Crimson','#D7263D',['#FF8A97','#C81D34','#EE5468','#7A0E1D']],
+  ['pink','Pink','#F472B6',['#FBCFE8','#EC4899','#F9A8D4','#9D174D']],
+  ['magenta','Magenta','#E046D8',['#F9C2F5','#D12FC8','#EA7BE3','#86137F']],
+  ['lavender','Lavender','#C8B6FF',['#F0EAFF','#B39DFF','#D9CCFF','#7D66D6']],
+  ['amethyst','Amethyst','#B794F6',['#E9D8FD','#9F7AEA','#D6BCFA','#6B46C1']],
+  ['violet','Violet','#8B5CF6',['#D4C4FF','#7C3AED','#A98BFA','#4C1D95']],
+  ['cobalt','Cobalt','#3B6FE0',['#A9C2FF','#2F5BD0','#6F95F0','#173A8F']],
+  ['sapphire','Sapphire','#5B8DEF',['#BFD3FF','#3B6FE0','#8FB1FA','#1E3F99']],
+  ['sky','Sky blue','#5EC8F2',['#D2F1FF','#3DB6EA','#8CDAF7','#1A86B8']],
+  ['ice','Ice blue','#9BE7FF',['#E8FBFF','#7FD8F5','#C2F0FF','#4BA3C7']],
+  ['aqua','Aqua','#2EE6D6',['#C5FFF9','#14D6C5','#7AF0E5','#0A9488']],
+  ['teal','Teal','#3CCBB0',['#B2F5EA','#2CB8A0','#7DE3D1','#127A6A']],
+  ['jade','Jade','#3FB68B',['#BDEBD8','#2FA07A','#7FD1B0','#17684D']],
+  ['emerald','Emerald','#34D399',['#A7F3D0','#10B981','#6EE7B7','#047857']],
+  ['mint','Mint','#9FF5C8',['#E5FFF1','#7DEBB2','#C1F9DC','#3FB37A']],
+  ['lime','Lime','#A3E635',['#E6FCB0','#84CC16','#C3F06B','#4D7C0F']],
+  ['olive','Olive','#A3A65A',['#E1E3A6','#8F9343','#C2C47A','#5A5C22']],
+  ['holo','Holographic','#C9B6FF',['#FFC3F0','#9EC9FF','#B8FFE1','#C9A8FF']],
+  ['aurora','Aurora','#5CE0B8',['#7CF7C9','#43B3F5','#9B7BFF','#36D6A8']],
+  ['fire','Fire','#FF6A3D',['#FFE066','#FF8A3D','#FF4D4D','#C2185B']],
+  ['ocean','Ocean','#3AA8E8',['#9AF0FF','#2C8FE0','#2CC7C7','#1B4F9E']],
+  ['rainbow','Rainbow','#FF7AB6',['#FF6B6B','#FFD93D','#6BCB77','#4D96FF']],
+  ['ink','Ink','#1B2433',['#3A4558','#0F1623','#2A3344','#0F1623']],
+  ['chrome','Black chrome','#3A3F47',['#8C939C','#2A2E34','#5D636B','#14171B']],
+];
+const lum = h => { const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
+const contrast = (a,b) => { const x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+const THEMES = [];
+for (const [bid,bn,bg,panel,line,chip,ink,mute] of BASES)
+  for (const [aid,an,acc,g] of ACCENTS)
+  { const light = lum(bg) > .5, a = light ? g[3] : acc, gg = light ? [g[1],g[3],g[1],g[3]] : g;
+    if (contrast(a,bg) >= (light ? 2.6 : 3.2))
+      THEMES.push([`${aid}-${bid}`, `${an} on ${bn.toLowerCase()}`, bg,panel,line,chip,ink,mute,a,gg, lum(a)>.35?'#0A0A0B':'#FFFFFF', bid, an]); }
+const OLD = {silver:'silver-black',gold:'gold-ink',amber:'amber-ink',midnight:'white-midnight',emerald:'emerald-ink',teal:'teal-ink',crimson:'ruby-wine',purple:'amethyst-plum',sunset:'sunset-espresso',ink:'ink-white'};
+function applyTheme(){
+  const id = OLD[S.theme] || S.theme;
+  const t = THEMES.find(t=>t[0]===id) || THEMES[0], r = document.documentElement.style;
+  const [,,bg,panel,line,chip,ink,mute,acc,g,on] = t;
+  Object.entries({'--bg':bg,'--panel':panel,'--line':line,'--chip':chip,'--ink':ink,'--mute':mute,'--amber':acc,'--on':on,'--l1':g[0],'--l2':g[1],'--l3':g[2],'--l4':g[3],
+    '--silver':`linear-gradient(135deg,${g[0]} 0%,${g[1]} 45%,${g[2]} 55%,${g[3]} 100%)`}).forEach(([k,v])=>r.setProperty(k,v));
+  r.colorScheme = lum(bg) > .5 ? 'light' : 'dark';
+}
+applyTheme();
 const okTz = z => { try { new Intl.DateTimeFormat('en', {timeZone:z}); return true; } catch { return false; } };
 const AUTO = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-let TZ = ST.tz && okTz(ST.tz) ? ST.tz : AUTO;
+let TZ = S.tz && okTz(S.tz) ? S.tz : AUTO;
 const dayKey = d => new Intl.DateTimeFormat('en-CA', {timeZone:TZ}).format(d);          // YYYY-MM-DD in the chosen zone
 const kDate = k => new Date(k + 'T12:00:00Z');
 const kFmt = (k, o) => new Intl.DateTimeFormat('en-US', {timeZone:'UTC', ...o}).format(kDate(k));
 const addDays = (k, n) => new Date(Date.parse(k + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const sunOf = k => addDays(k, -kDate(k).getUTCDay());                                     // weeks run Sunday to Saturday
-const tFmt = d => { const s = new Intl.DateTimeFormat('en-US', {timeZone:TZ, hour:'numeric', minute:'2-digit', hourCycle: ST.h24 ? 'h23' : 'h12'}).format(d);
-  return ST.h24 ? s : s.replace(' AM', 'am').replace(' PM', 'pm'); };
+const tFmt = d => { const s = new Intl.DateTimeFormat('en-US', {timeZone:TZ, hour:'numeric', minute:'2-digit', hourCycle: S.h12 ? 'h12' : 'h23'}).format(d);
+  return S.h12 ? s.replace(' AM', 'am').replace(' PM', 'pm') : s; };
 const zName = z => z.replace(/_/g, ' ').split('/').pop();
 const zOff = z => { const p = new Intl.DateTimeFormat('en-US', {timeZone:z, timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x => x.type === 'timeZoneName'); return p ? p.value.replace('GMT', 'UTC') : ''; };
 const ZONES = ['Pacific/Honolulu','America/Los_Angeles','America/Chicago','America/New_York','America/Toronto','America/Sao_Paulo','UTC','Europe/London','Europe/Berlin','Europe/Paris','Europe/Zurich','Europe/Sofia','Europe/Kyiv','Europe/Istanbul','Europe/Moscow','Asia/Dubai','Asia/Kolkata','Asia/Singapore','Asia/Hong_Kong','Asia/Shanghai','Asia/Tokyo','Australia/Sydney','Pacific/Auckland'];
@@ -229,19 +360,19 @@ function calendar() {
   // The next release still to come (and any at the same moment) is marked "up next".
   const nx = EV.filter(pass).find(e => +e.d > now), nxT = nx ? +nx.d : null;
   let html = '<div class="r h" role="row"><div>Date</div><div>Time</div><div>Cur.</div><div>Impact</div><div>Event</div><div class="c-det">Detail</div><div class="c-act">Actual</div><div class="c-prev">Previous</div></div>';
-  let lastK = '', lastT = '';
+  let lastK = '', lastT = '', nxShown = false;
   for (const e of rows) {
     const first = e.k !== lastK, tm = e.hol ? 'All Day' : tFmt(e.d), showT = first || tm !== lastT, past = !e.hol && +e.d < now, isNx = !e.hol && +e.d === nxT;
     if (first) html += `<div class="daybar">${esc(kFmt(e.k, {weekday:'long', month:'short', day:'numeric'}))}${e.k === t0 ? ' · Today' : ''}</div>`;
-    html += `<div class="r ev ${e.impact === 'High' ? 'hi' : ''} ${first ? 'first' : ''} ${isNx ? 'nx' : ''} ${open.has(e.id) ? 'open' : ''}" data-id="${e.id}" role="row">
+    html += `<div class="r ev ${e.impact === 'High' ? 'hi' : ''} ${past ? 'past' : ''} ${first ? 'first' : ''} ${isNx ? 'nx' : ''} ${open.has(e.id) ? 'open' : ''}" data-id="${e.id}" role="row">
       <div class="c-date">${first ? `<span>${esc(kFmt(e.k, {weekday:'short'}))}${e.k === t0 ? ' · Today' : ''}</span><b>${esc(kFmt(e.k, {month:'short', day:'numeric'}))}</b>` : ''}</div>
-      <div class="c-time">${showT ? esc(tm) : ''}</div><div class="c-cur">${esc(e.cur)}</div>
+      <div class="c-time num">${showT ? esc(tm) : ''}</div><div class="c-cur">${esc(e.cur)}</div>
       <div class="c-imp"><span class="imp ${esc(e.impact)}" title="${IMP[e.impact]}" role="img" aria-label="${IMP[e.impact]}"></span></div>
-      <div class="c-ev"><b>${esc(e.title)}</b>${e.hol ? '<span class="per">Bank holiday</span>' : e.per ? `<span class="per">${esc(e.per)}</span>` : ''}${isNx ? `<span class="up" data-cd="${nxT}"></span>` : ''}</div>
+      <div class="c-ev"><b>${esc(e.title)}</b>${e.hol ? '<span class="per">Bank holiday</span>' : e.per ? `<span class="per">${esc(e.per)}</span>` : ''}${isNx && !nxShown ? `<span class="nxb" data-cd="${nxT}"></span>` : ''}</div>
       <div class="c-det"><button class="det" aria-expanded="${open.has(e.id)}" aria-label="Details: ${esc(e.title)}" title="Details">${ICON}</button></div>
-      <div class="c-act">${past ? esc(e.act || '') : ''}</div><div class="c-prev">${e.hol ? '' : esc(e.prev || '')}</div></div>`;
+      <div class="c-act num">${past ? esc(e.act || '') : ''}</div><div class="c-prev num">${e.hol ? '' : esc(e.prev || '')}</div></div>`;
     if (open.has(e.id)) html += detail(e);
-    lastK = e.k; lastT = tm;
+    lastK = e.k; lastT = tm; nxShown ||= isNx;
   }
   if (!rows.length) html += `<div class="empty">No events match your filters ${V.u === 'day' ? 'on this day' : V.u === 'week' ? 'this week' : 'this month'}.${ST.q || ST.cur.length || ST.imp.length < 4 ? ' <button class="lnk" id="clr">Clear the filters</button>' : ''}</div>`;
   $('cal').innerHTML = html;
@@ -271,7 +402,7 @@ function detail(e) {
 const cd = ms => { if (ms <= 0) return 'now'; const m = Math.floor(ms / 6e4), h = Math.floor(m / 60), d = Math.floor(h / 24);
   return d ? `in ${d}d ${h % 24}h` : h ? `in ${h}h ${m % 60}m` : `in ${m}m`; };
 function tick() {
-  $('clock').innerHTML = `<b>${esc(tFmt(new Date()))}</b><br>${esc(zName(TZ))} (${esc(zOff(TZ))})`;
+  $('clock').innerHTML = `<b>${esc(tFmt(new Date()))}</b><br><span>${esc(zName(TZ))} (${esc(zOff(TZ))})</span>`;
   document.querySelectorAll('[data-cd]').forEach(x => { const ms = +x.dataset.cd - Date.now(); x.textContent = `Up next · ${cd(ms)}`; });
   const nx = document.querySelector('.r.nx'); if (nx && +nx.querySelector('[data-cd]')?.dataset.cd < Date.now() && $('v-calendar').classList.contains('on')) calendar();
 }
@@ -297,11 +428,35 @@ $('fCur').onchange = () => { const on = [...$('fCur').querySelectorAll('input:ch
 $('fAll').onclick = () => { ST.cur = []; save(); filters(); calendar(); };
 $('fNone').onclick = () => { ST.cur = ['-']; save(); filters(); calendar(); };
 $('fQ').oninput = () => { ST.q = $('fQ').value.trim(); save(); filters(); calendar(); };
-$('tz').innerHTML = [...new Set([AUTO, ...ZONES])].map(z => `<option value="${esc(z)}">${esc(zName(z))} (${esc(zOff(z))})${z === AUTO ? ' · yours' : ''}</option>`).join('');
-$('tz').value = TZ;
-$('tz').onchange = () => { TZ = $('tz').value; ST.tz = TZ === AUTO ? '' : TZ; save(); V = {u:V.u, k:V.u === 'week' ? sunOf(today()) : V.u === 'day' ? today() : today().slice(0, 8) + '01'}; route(); };
-$('h24').onclick = () => { ST.h24 = !ST.h24; save(); $('h24').setAttribute('aria-pressed', ST.h24); route(); };
-$('h24').setAttribute('aria-pressed', ST.h24);
+// Settings: the same time zone, clock and style choices as the main site's Settings.
+const dlg = $('setDlg');
+function drawSettings() {
+  $('sTz').innerHTML = `<option value="">Local · ${esc(zName(AUTO))} (${esc(zOff(AUTO))})</option>` + [...new Set([AUTO, ...ZONES])].map(z => `<option value="${esc(z)}">${esc(zName(z))} (${esc(zOff(z))})</option>`).join('');
+  $('sTz').value = S.tz && okTz(S.tz) ? S.tz : '';
+  $('sClock').innerHTML = [[false, '24 hour'], [true, '12 hour']].map(([v, l]) => `<button data-v="${v}" aria-pressed="${S.h12 === v}">${l}</button>`).join('');
+  const cur = OLD[S.theme] || S.theme, ct = THEMES.find(t => t[0] === cur) || THEMES[0];
+  const owlSw = (id, g) => `<svg viewBox="0 0 1024 1024"><defs><linearGradient id="sw-${id}" x1="0" y1="0" x2="1" y2="1">${g.map((c, i) => `<stop offset="${[0, .45, .55, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient></defs><use href="#owl" fill="url(#sw-${id})"/></svg>`;
+  $('sTheme').innerHTML = `<div class="tl">Background</div><div class="tb">${BASES.map(([bid, bn, bg]) => `<button data-b="${bid}" aria-pressed="${ct[11] === bid}" title="${esc(bn)}" aria-label="${esc(bn)} background" style="background:${bg}"></button>`).join('')}</div>
+    <div class="tl">Logo colour</div><div class="ta">${THEMES.filter(t => t[11] === ct[11]).map(t => `<button data-t="${t[0]}" aria-pressed="${cur === t[0]}" title="${esc(t[12])}" aria-label="${esc(t[12])}" style="background:${t[2]}">${owlSw(t[0], t[9])}</button>`).join('')}</div>
+    <div class="mute" style="margin-top:8px;font-size:13px">Current: ${esc(ct[1])}</div>`;
+  $('sCount').textContent = `${THEMES.length} styles`;
+}
+function changed() { saveS(); applyTheme(); TZ = S.tz && okTz(S.tz) ? S.tz : AUTO; drawSettings(); route(); }
+const openSet = () => { drawSettings(); dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''); };
+const closeDlg = () => dlg.close ? dlg.close() : dlg.removeAttribute('open');
+$('gear').onclick = openSet; $('clock').onclick = openSet;
+$('setX').onclick = closeDlg; $('sDone').onclick = closeDlg;
+dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
+$('sTz').onchange = e => { S.tz = e.target.value; changed(); };
+$('sClock').onclick = e => { const b = e.target.closest('button'); if (b) { S.h12 = b.dataset.v === 'true'; changed(); } };
+$('sTheme').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.t) S.theme = b.dataset.t;
+  else { const c = THEMES.find(t => t[0] === (OLD[S.theme] || S.theme)) || THEMES[0], acc = c[0].split('-')[0];
+    S.theme = (THEMES.find(t => t[0] === `${acc}-${b.dataset.b}`) || THEMES.find(t => t[11] === b.dataset.b))[0]; }
+  changed(); };
+$('sReset').onclick = () => { S = {...S, ...DEF}; changed(); };
+// A style picked on the main site in another tab shows here too.
+addEventListener('storage', e => { if (e.key === 'owl.set') { try { S = {...DEF, ...JSON.parse(e.newValue || '{}')}; } catch {} applyTheme(); TZ = S.tz && okTz(S.tz) ? S.tz : AUTO; route(); } });
 
 // ---------- news ----------
 const ITEMS = {'2.02':'Earnings results','5.07':'Shareholder vote results','5.02':'Executive or board change','1.01':'Major agreement signed','7.01':'Investor update','8.01':'Company announcement','2.03':'New debt issued','5.03':'Bylaw changes','2.05':'Restructuring costs','1.02':'Agreement ended','3.02':'Share sale'};
