@@ -11,7 +11,7 @@ Sources (all free, no API key):
 Run:  python3 build_data.py   (writes site/data.js next to index.html)
 """
 import csv, io, json, os, subprocess, sys, time, zipfile, datetime as dt
-import urllib.error, urllib.request
+import urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 import calendar_sources
@@ -310,7 +310,7 @@ def companies():
         addr = sub.get("addresses", {}).get("business", {})
         out[tk] = {
             "name": sub["name"], "short": short, "cik": ciks[0], "sic": sub.get("sicDescription", ""),
-            "exchange": ", ".join(sub.get("exchanges", []) or []), "fy_end": sub.get("fiscalYearEnd", "") or "",
+            "exchange": ", ".join(dict.fromkeys(x for x in sub.get("exchanges", []) or [] if x)), "fy_end": sub.get("fiscalYearEnd", "") or "",
             "state": sub.get("stateOfIncorporation", ""),
             "hq": ", ".join(x for x in [addr.get("city"), addr.get("stateOrCountryDescription")] if x),
             "website": sub.get("website", ""),
@@ -422,6 +422,68 @@ def earnings():
     return out
 
 
+# IPOs from SEC EDGAR, no key. Registration statements (S-1, or F-1 for companies based abroad) whose text says
+# the company has applied, or will apply, to list on a stock exchange; the SEC declaring the registration
+# effective (EFFECT), after which the shares can be sold; and the final prospectus (424B4) filed once the price is
+# set. Companies that already file annual or quarterly reports are left out, as their offerings aren't IPOs.
+# EDGAR filings are public, and the full-text search is the SEC's own (efts.sec.gov).
+EFTS = "https://efts.sec.gov/LATEST/search-index?"
+IPO_DAYS = 180
+PERIODIC = {"10-K", "10-Q", "20-F", "40-F", "10-KT", "10-QT"}
+
+
+def ipos():
+    today = dt.date.today()
+    start = (today - dt.timedelta(days=IPO_DAYS)).isoformat()
+    ciks = {}
+    for frm in range(0, 3000, 100):
+        j = sec(EFTS + urllib.parse.urlencode({"q": '"applied to list" OR "apply to list" OR "approved for listing"',
+                                                "forms": "S-1,F-1", "startdt": start, "enddt": today.isoformat(), "from": frm}))
+        hits = j["hits"]["hits"]
+        for h in hits:
+            ciks.setdefault(h["_source"]["ciks"][0], 1)
+        if not hits or frm + 100 >= j["hits"]["total"]["value"]:
+            break
+    link = lambda cik, acc: f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-', '')}/{acc}-index.htm"
+    out = []
+    for cik in ciks:
+        sub = sec(f"https://data.sec.gov/submissions/CIK{cik}.json")
+        if not sub:
+            continue
+        r = sub["filings"]["recent"]
+        fs = sorted(zip(r["filingDate"], r["form"], r["accessionNumber"]))  # oldest first
+        # Commodity and crypto trusts (no industry code, or 6221) register shares the same way but aren't companies.
+        if (sub.get("sic") or "") in ("", "6221"):
+            continue
+        # The registration this IPO runs on: the first S-1 or F-1 after any earlier offering was priced or withdrawn.
+        base, closed = None, False
+        for f in fs:
+            if f[1] in ("S-1", "F-1") and (not base or closed):
+                base, closed = f, False
+            elif base and f[1] in ("424B4", "424B1", "RW"):
+                closed = True
+        if not base or any(f[1] in PERIODIC and f[0] < base[0] for f in fs):
+            continue
+        after = [f for f in fs if f[0] >= base[0]]
+        first = lambda forms: next((f for f in after if f[1] in forms), None)
+        amend = [f for f in after if f[1] in ("S-1/A", "F-1/A")]
+        effect, priced, rw = first({"EFFECT"}), first({"424B4", "424B1"}), first({"RW"})
+        if rw and not priced:
+            continue
+        last = max(f[0] for f in [base, *amend[-1:], *([effect] if effect else [])])
+        if (priced and priced[0] < start) or (not priced and last < start):
+            continue
+        addr = (sub.get("addresses") or {}).get("business") or {}
+        out.append({"cik": cik, "name": sub["name"], "tk": (sub.get("tickers") or [""])[0], "exch": (sub.get("exchanges") or [""])[0] or "",
+                    "ind": sub.get("sicDescription") or "", "spac": sub.get("sic") == "6770",
+                    "loc": ", ".join(x for x in [(addr.get("city") or "").title(), addr.get("stateOrCountryDescription") or addr.get("stateOrCountry") or ""] if x),
+                    "form": base[1], "filed": base[0], "filed_url": link(cik, base[2]),
+                    "amended": amend[-1][0] if amend else "",
+                    "effect": effect[0] if effect else "", "effect_url": link(cik, effect[2]) if effect else "",
+                    "priced": priced[0] if priced else "", "priced_url": link(cik, priced[2]) if priced else ""})
+    return sorted(out, key=lambda x: x["priced"] or x["effect"] or x["amended"] or x["filed"], reverse=True)
+
+
 CACHE = os.path.join(HERE, "cache")
 
 
@@ -452,7 +514,7 @@ def main():
     data = {"built": dt.datetime.now(SOFIA).isoformat(timespec="minutes"), "at": {},
             "calendar_src": {**CALENDAR_SRC, "sources": calendar_sources.SOURCES}}
     for name, fn, *age in [("economic", economic), ("fx", ecb), ("fred", fred), ("crypto", crypto), ("profiles", companies, 12),
-                           ("earnings", earnings, 5)]:
+                           ("earnings", earnings, 5), ("ipos", ipos, 6)]:
         r = section(name, fn, *age)
         data["at"][name] = r["at"]
         if name == "crypto":
