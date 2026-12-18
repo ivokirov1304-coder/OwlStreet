@@ -1666,7 +1666,8 @@ function route() {
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v));
   document.querySelectorAll('#nav a').forEach(a=>{a.getAttribute('href').slice(1).split('-')[0]===v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current');});
   ({home, calendar, markets:marketsView, company, news:newsView})[v]();
-  window.scrollTo(0,0);
+  // Back to the top only when the page changes, not when a setting or filter redraws it.
+  if (location.hash !== route.last) { route.last = location.hash; window.scrollTo(0,0); }
 }
 addEventListener('hashchange', () => { calLink(); route(); });
 new MutationObserver(route).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
@@ -1695,10 +1696,12 @@ $('setX').onclick = closeDlg; $('sDone').onclick = closeDlg;
 dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
 $('sTz').onchange = e => { S.tz = e.target.value; changed(); };
 $('sClock').onclick = e => { const b=e.target.closest('button'); if(b){ S.h12 = b.dataset.v==='true'; changed(); } };
-$('qImp').onclick = e => { const b=e.target.closest('button'); if(!b) return; const i=b.dataset.i; S.wkImp = S.wkImp.includes(i) ? S.wkImp.filter(x=>x!==i) : [...S.wkImp, i]; if(!S.wkImp.length) S.wkImp=['High']; changed(); };
+// The Home filters only change the events part, so they redraw just that and leave the page where it is.
+const qRedo = (id, sel) => { saveS(); renderQueue(); $(id).querySelector(sel)?.focus({preventScroll:true}); };
+$('qImp').onclick = e => { const b=e.target.closest('button'); if(!b) return; const i=b.dataset.i; S.wkImp = S.wkImp.includes(i) ? S.wkImp.filter(x=>x!==i) : [...S.wkImp, i]; if(!S.wkImp.length) S.wkImp=['High']; qRedo('qImp', `[data-i="${i}"]`); };
 $('wkP').onclick = () => { wkOff--; renderQueue(); };
 $('wkN').onclick = () => { wkOff++; renderQueue(); };
-$('qCur').onclick = e => { const b=e.target.closest('button'); if(!b) return; const c=b.dataset.c; if(!c){ S.cur=[]; changed(); return; } S.cur = S.cur.includes(c) ? S.cur.filter(x=>x!==c) : [...S.cur, c]; changed(); };
+$('qCur').onclick = e => { const b=e.target.closest('button'); if(!b) return; const c=b.dataset.c; S.cur = !c ? [] : S.cur.includes(c) ? S.cur.filter(x=>x!==c) : [...S.cur, c]; qRedo('qCur', `[data-c="${CSS.escape(c)}"]`); };
 $('sTheme').onclick = e => { const b=e.target.closest('button'); if(!b) return;
   if (b.dataset.t) S.theme = b.dataset.t;
   else { const cur = THEMES.find(t=>t[0]===(OLD[S.theme]||S.theme)) || THEMES[0]; const acc = cur[0].split('-')[0];
