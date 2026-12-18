@@ -259,13 +259,27 @@ th:first-child,td:first-child{text-align:left}
 .fil a:hover span:last-child{color:var(--amber)}
 .form{font:600 12px "JetBrains Mono",monospace;background:var(--chip);border-radius:6px;padding:3px 6px;text-align:center;align-self:start}
 
-.chain{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);gap:16px;align-items:center}
-.chain .c{background:var(--silver);color:var(--on);border-radius:50%;aspect-ratio:1;display:grid;place-items:center;text-align:center;font:700 20px "Space Grotesk",sans-serif;padding:10px}
-.chain ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.chain li{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
-.chain li b{display:block;font-size:15px}
-.chain .l li{border-right:3px solid var(--up)}.chain .r li{border-left:3px solid var(--amber)}
-@media(max-width:700px){.chain{grid-template-columns:minmax(0,1fr)}.chain .c{width:130px;margin:auto}}
+.sc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 170px minmax(0,1.1fr);gap:18px 64px;align-items:center}
+.sc h3,.sc2 h3{font:600 13px/1.2 inherit;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px}
+.sc ul,.sc2 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sc-l li,.who li,.sc-r li{position:relative;z-index:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.sc-l li{border-right:3px solid var(--up)}.who li,.sc-r li{border-left:3px solid var(--amber)}
+.sc-l b,.who b,.sc-r b{font-size:15px}
+.sc .d,.who .d{display:block;color:var(--mute)}
+.tkl{display:inline-block;font-size:12px;line-height:18px;margin-left:6px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px;text-decoration:none;vertical-align:1px}
+a.tkl:hover{color:var(--ink);border-color:var(--amber)}
+.src{font-size:12px;color:var(--mute)}a.src{text-decoration:underline dotted;text-underline-offset:3px}a.src:hover{color:var(--ink)}
+.sc-c{position:relative;z-index:1;text-align:center}
+.sc-c .c{background:var(--silver);color:var(--on);border-radius:50%;width:150px;aspect-ratio:1;margin:0 auto 10px;display:grid;place-items:center;font:700 22px "Space Grotesk",sans-serif}
+.sc-c .num{font:700 22px "Space Grotesk",sans-serif}
+.sc-r li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline}
+.sc-r .sbar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--chip);overflow:hidden}.sc-r .sbar i{display:block;height:100%;background:var(--amber)}
+.sc-flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}.sc-flow path{fill:none}
+.sc2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px 64px;margin-top:26px}
+.stack{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;margin-bottom:12px}.stack i{display:block;height:100%;min-width:2px}
+.leg li{display:grid;grid-template-columns:10px minmax(0,1fr) auto 56px;gap:10px;align-items:center;font-size:14px}.leg li>i{width:10px;height:10px;border-radius:3px}.leg li>span:last-child{text-align:right}
+.sc-warn{color:var(--md)}
+@media(max-width:860px){.sc{grid-template-columns:minmax(0,1fr)}.sc-flow{display:none}.sc-c{order:-1}.sc-l{order:1}.sc-c .c{width:120px}}
 
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:13px}
 footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
@@ -381,7 +395,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
       </div>
     </div>
     <div class="card">
-      <div class="head"><h2>Supply chain</h2><span class="small mute">Who it buys from, who buys from it</span></div>
+      <div class="head"><h2>Supply chain</h2><span class="small mute">Who it buys from, and where its money comes from</span></div>
       <div id="coChain"></div>
     </div>
   </section>
@@ -913,21 +927,122 @@ $('modePick').onclick = e => { const b=e.target.closest('button'); if(b && !b.di
 $('stylePick').onclick = e => { const b=e.target.closest('button'); if(b){mk.style=b.dataset.s; marketsView();} };
 
 // ---------- company ----------
-// Prototype supply chain notes from widely reported public information; to be replaced by sourced data (10-K customer concentration, supplier lists).
+// Supply chain, from each company's latest annual report (10-K) and its own news releases. Typed in by hand:
+// update a company when its next 10-K is out (the page says so when a newer one is listed in its filings).
+// rev and reg: [name, this year, the year before] in $ millions, from the 10-K's revenue notes.
+// buy and sell: n = name, tk = US ticker if any, d = what the filing says, s = which source in docs.
+const SEC = 'https://www.sec.gov/Archives/edgar/data/';
 const CHAIN = {
-  AAPL:{buy:[['TSMC','Makes the A-series and M-series chips'],['Foxconn (Hon Hai)','Assembles most iPhones'],['Samsung Display, LG Display','OLED screens'],['Sony','Camera image sensors'],['Broadcom','Wireless and RF parts']],
-        sell:[['Consumers worldwide','iPhone, Mac, iPad, wearables'],['Mobile carriers and retailers','Resell devices'],['App developers','Pay App Store commission'],['Google','Pays to be the default search engine in Safari']]},
-  NVDA:{buy:[['TSMC','Makes the GPUs and does advanced packaging'],['SK hynix, Micron, Samsung','High bandwidth memory (HBM)'],['Foxconn, Wistron, Quanta','Build servers and boards']],
-        sell:[['Microsoft, Meta, Amazon, Alphabet, Oracle','Cloud and AI data centres'],['PC makers and gamers','GeForce graphics cards'],['Carmakers','DRIVE self-driving platform']]},
-  TSLA:{buy:[['Panasonic','Battery cells'],['LG Energy Solution','Battery cells'],['CATL','LFP battery cells'],['NVIDIA','AI training chips']],
-        sell:[['Car buyers','Model 3, Y, S, X, Cybertruck'],['Homes and utilities','Powerwall and Megapack storage'],['Other carmakers','Regulatory credits and Supercharger access']]},
-  MSFT:{buy:[['NVIDIA, AMD','AI accelerators for Azure'],['OpenAI','AI models used across products']],
-        sell:[['Businesses and governments','Azure cloud, Microsoft 365'],['Consumers','Windows, Xbox, Office'],['OpenAI','Azure computing capacity']]},
-  AMZN:{buy:[['NVIDIA','AI chips for AWS'],['Anthropic','AI models on AWS Bedrock'],['Third-party sellers','Products sold on Amazon']],
-        sell:[['Shoppers','Online store, Prime'],['Businesses','AWS cloud services'],['Advertisers','Sponsored listings and ads']]},
-  GOOGL:{buy:[['Broadcom','Helps design TPU AI chips'],['TSMC','Makes Tensor and TPU chips'],['Apple','Paid for default search in Safari']],
-        sell:[['Advertisers','Search and YouTube ads'],['Businesses','Google Cloud'],['Consumers','Pixel, YouTube Premium, Google One']]},
+  AAPL:{fy:'year to 26 Sep 2026', filed:'2026-11-03', total:[478834,416161],
+    docs:{k:["Apple's 10-K, filed 3 Nov 2026", SEC+'320193/000032019326000026/aapl-20260926.htm'],
+          n8:['Apple Newsroom, Aug 2025','https://www.apple.com/newsroom/2025/08/apple-increases-us-commitment-to-600-billion-usd-announces-ambitious-program/'],
+          n10:['Apple Newsroom, Oct 2026','https://www.apple.com/newsroom/2026/10/apple-announces-american-manufacturing-program-partners-for-latest-iphone-lineup/'],
+          n12:['Apple Newsroom, Dec 2026','https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/']},
+    rev:[['iPhone',254098,209586],['Services',123301,109158],['Mac',37929,33708],['Wearables, Home and Accessories',35577,35686],['iPad',27929,28023]],
+    reg:[['Americas',198083,178353],['Europe',127604,111032],['Greater China',82378,64377],['Rest of Asia Pacific',39861,33696],['Japan',30908,28703]],
+    regNote:"Apple's own sales regions. Europe also covers India, the Middle East and Africa.",
+    buy:[{n:'TSMC',tk:'TSM',d:'Makes chips for iPhone, iPad and Apple Watch, over 100 million of them in Arizona in 2026',s:'n10'},
+         {n:'Broadcom',tk:'AVGO',d:'Radio frequency parts, in a multiyear deal for over 15 billion US-made chips',s:'n10'},
+         {n:'Micron',tk:'MU',d:"Memory for Apple's own 5G modems, about $8.5 billion of purchases",s:'n12'},
+         {n:'Corning',tk:'GLW',d:'All the cover glass for iPhone and Apple Watch from the end of 2026',s:'n10'},
+         {n:'Coherent',tk:'COHR',d:'Lasers that make Face ID work',s:'n8'},
+         {n:'Assembly partners',d:"Do most of the manufacturing, mainly in China mainland, India, Japan, South Korea, Taiwan and Vietnam. Apple doesn't name them",s:'k'}],
+    sell:[{n:'Carriers and resellers',d:'About 60% of sales go through carriers, resellers and other indirect channels',s:'k'},
+          {n:'Google',tk:'GOOGL',d:"Pays Apple licensing fees to offer its search on Apple's devices and apps",s:'k'},
+          {n:'Cellular carriers',d:'Owe 33% of the money customers owe Apple, and one customer alone 13%',s:'k'}]},
+  NVDA:{fy:'year to 25 Jan 2026', filed:'2026-02-25', total:[215938,130497],
+    docs:{k:["NVIDIA's 10-K, filed 25 Feb 2026", SEC+'1045810/000104581026000021/nvda-20260125.htm']},
+    rev:[['Data centre: compute',162361,102196],['Data centre: networking',31376,12990],['Gaming',16042,11350],['Professional visualization',3191,1878],['Automotive',2349,1694],['OEM and other',619,389]],
+    reg:[['United States',149617,77482],['Taiwan',42345,23600],['China and Hong Kong',19677,25048],['Other countries',4299,4367]],
+    regNote:'By where each direct customer has its head office, not where the chips end up.',
+    buy:[{n:'TSMC',tk:'TSM',d:'Makes the chip wafers',s:'k'},
+         {n:'Samsung',d:'Makes chip wafers and supplies memory',s:'k'},
+         {n:'SK hynix',d:'Memory',s:'k'},
+         {n:'Micron',tk:'MU',d:'Memory',s:'k'},
+         {n:'Hon Hai (Foxconn), Wistron, Fabrinet',d:'Assemble, test and package the finished products',s:'k'}],
+    sell:[{n:'Two direct customers',d:"22% and 14% of revenue, mostly for data centres. NVIDIA doesn't name them",s:'k'},
+          {n:'Indirect customers',d:'Cloud providers, AI model makers, companies and governments, buying through system builders and distributors',s:'k'}]},
+  TSLA:{fy:'year 2025', filed:'2026-01-29', total:[94827,97690],
+    docs:{k:["Tesla's 10-K, filed 29 Jan 2026", SEC+'1318605/000162828026003952/tsla-20251231.htm']},
+    rev:[['Car sales',65821,72480],['Energy generation and storage',12771,10086],['Services and other',12530,10534],['Regulatory credits',1993,2763],['Car leasing',1712,1827]],
+    reg:[['United States',47627,47725],['China',20962,20944],['Other countries',26238,29021]],
+    buy:[{n:'Panasonic',d:'Battery cells',s:'k'},
+         {n:'CATL',d:'Battery cells',s:'k'},
+         {n:'Samsung',d:'Advanced AI chips, made in the US under a collaboration announced in 2025',s:'k'},
+         {n:'Single-source suppliers',d:'Many parts come from just one supplier each, a risk Tesla points out',s:'k'}],
+    sell:[{n:'Other carmakers',d:'Buy regulatory credits from Tesla: $2.0 B in 2025',s:'k'},
+          {n:'No big customer',d:'No one owed Tesla 10% or more of its receivables at the end of 2025',s:'k'}]},
+  MSFT:{fy:'year to 30 Jun 2026', filed:'2026-07-29', total:[331839,281724],
+    docs:{k:["Microsoft's 10-K, filed 29 Jul 2026", SEC+'789019/000119312526323660/msft-20260630.htm']},
+    rev:[['Server products and cloud (Azure)',129425,98435],['Microsoft 365 commercial',101997,87767],['Gaming (Xbox)',21790,23455],['LinkedIn',19817,17812],['Windows and devices',17084,17314],['Search and news ads',15176,13878],['Microsoft 365 consumer, Dynamics and other',26550,23063]],
+    reg:[['United States',170794,144546],['Other countries',161045,137178]],
+    buy:[{n:'OpenAI',d:'Long-term partner. Microsoft holds rights to its models and infrastructure for use in its own products',s:'k'},
+         {n:'Contract manufacturers',d:'Make Xbox consoles, Surface and other devices',s:'k'},
+         {n:'Data centre suppliers',d:"Land, power, networking gear, servers and GPUs for Azure. Microsoft doesn't name them",s:'k'}],
+    sell:[{n:'OpenAI',d:'Paid Microsoft $24.1 B in the year, including revenue sharing, about 7% of revenue',s:'k'}]},
+  AMZN:{fy:'year 2025', filed:'2026-02-06', total:[716924,637959],
+    docs:{k:["Amazon's 10-K, filed 6 Feb 2026", SEC+'1018724/000101872426000004/amzn-20251231.htm']},
+    rev:[['Online stores',269287,247029],['Third-party seller services',172162,156146],['AWS cloud',128725,107556],['Advertising',68635,56214],['Subscriptions (Prime and others)',49619,44374],['Physical stores',22561,21215],['Other',5935,5425]],
+    reg:[['United States',489657,438015],['Germany',45900,40856],['United Kingdom',43212,37855],['Japan',30688,27401],['Rest of the world',107467,93832]],
+    buy:[{n:'Vendors',d:'Goods Amazon buys and resells in its online and physical stores',s:'k'},
+         {n:'Third-party sellers',d:"Sell their own goods in Amazon's stores and pay Amazon fees to do it",s:'k'},
+         {n:'Contract manufacturers',d:"Make Amazon's own electronic devices",s:'k'},
+         {n:'Content and technology licensors',d:'Some from limited or single sources',s:'k'}]},
+  GOOGL:{fy:'year 2025', filed:'2026-02-05', total:[402836,350018],
+    docs:{k:["Alphabet's 10-K, filed 5 Feb 2026", SEC+'1652044/000165204426000018/goog-20251231.htm'],
+          a:["Apple's 10-K, filed 3 Nov 2026", SEC+'320193/000032019326000026/aapl-20260926.htm']},
+    rev:[['Google Search and other',224532,198084],['Google Cloud',58705,43229],['Subscriptions, platforms and devices',48030,40340],['YouTube ads',40367,36147],['Google Network',29792,30359],['Other Bets',1537,1648]],
+    reg:[['United States',194229,170447],['Europe, Middle East and Africa',117152,102127],['Asia Pacific',67680,56815],['Other Americas',23902,20418]],
+    buy:[{n:'Distribution partners and network sites',d:'Paid $59.9 B in 2025 to carry Google search and ads (traffic acquisition costs), 20.3% of ad revenue',s:'k'},
+         {n:'Apple',tk:'AAPL',d:'One of those partners: Apple says it earns licensing revenue from Google for offering its search',s:'a'},
+         {n:'Contract manufacturers',d:"Build Google's devices, and servers and networking gear for its data centres",s:'k'},
+         {n:'Content',d:"Mostly for YouTube; this cost grew in 2025",s:'k'}],
+    sell:[{n:'Advertisers',d:'Search, YouTube and Google Network ads: 73% of revenue',s:'k'}]},
 };
+function chainView() {
+  const k = CHAIN[co.tk], el = $('coChain');
+  if (!k) { el.innerHTML = '<p class="mute">Supply chain not mapped yet.</p>'; return; }
+  const C = D.companies||{}, E = D.earnings||{}, T = k.total[0];
+  const p1 = v => (v>0?'+':'')+v.toFixed(1)+'%', usd = v => '$'+big(v*1e6), sh = v => (v/T*100).toFixed(0)+'%';
+  const tkl = t => !t ? '' : C[t] ? `<a class="tkl" href="#company-${t.toLowerCase()}">${t}</a>`
+    : E[t]?.next ? `<a class="tkl" href="#calendar-earnings-${esc(E[t].next.date)}" title="Next earnings report around ${esc(dateF(E[t].next.date,{day:'numeric',month:'long'}))}">${t} · reports ${esc(dateF(E[t].next.date,{day:'numeric',month:'short'}))}</a>`
+    : `<span class="tkl">${t}</span>`;
+  const src = s => `<a class="src" href="${esc(k.docs[s][1])}" target="_blank" rel="noopener">${esc(k.docs[s][0])}</a>`;
+  const card = x => `<li><b>${esc(x.n)}</b>${tkl(x.tk)}<span class="d">${esc(x.d)}</span>${src(x.s)}</li>`;
+  const shade = i => `color-mix(in srgb,var(--amber) ${[100,68,46,30,18][i]??12}%,transparent)`;
+  const rows = [...k.rev].sort((a,b)=>b[1]-a[1]), reg = [...k.reg].sort((a,b)=>b[1]-a[1]);
+  const k10 = (C[co.tk]?.filings||[]).find(f=>f.form==='10-K'), stale = k10 && k10.date > k.filed;
+  el.innerHTML = `<div class="sc">
+    <div class="sc-l"><h3>Buys from</h3><ul>${k.buy.map(card).join('')}</ul></div>
+    <div class="sc-c"><div class="c">${esc(co.tk)}</div><div class="num">${usd(T)}</div><div class="small mute">revenue, ${esc(k.fy)}</div>
+      <div class="small ${cls(T-k.total[1])}">${p1((T/k.total[1]-1)*100)} on the year before</div></div>
+    <div class="sc-r"><h3>Where the money comes from</h3><ul>${rows.map(([n,v,p])=>`<li data-s="${(v/T).toFixed(4)}"><b>${esc(n)}</b><span class="num">${usd(v)}</span>
+      <span class="sbar"><i style="width:${(v/T*100).toFixed(1)}%"></i></span><span class="small mute">${sh(v)} of revenue</span><span class="small ${cls(v-p)}">${p1((v/p-1)*100)}</span></li>`).join('')}</ul></div>
+    <svg class="sc-flow" aria-hidden="true"></svg></div>
+  <div class="sc2">
+    <div><h3>By region</h3><div class="stack">${reg.map(([n,v],i)=>`<i style="flex:${v} 1 0;background:${shade(i)}" title="${esc(n)}"></i>`).join('')}</div>
+      <ul class="leg">${reg.map(([n,v,p],i)=>`<li><i style="background:${shade(i)}"></i><span>${esc(n)}</span><span class="num">${usd(v)} · ${sh(v)}</span><span class="small ${cls(v-p)}">${p1((v/p-1)*100)}</span></li>`).join('')}</ul>
+      ${k.regNote?`<p class="note">${esc(k.regNote)}</p>`:''}</div>
+    ${k.sell?.length?`<div class="who"><h3>Who buys</h3><ul>${k.sell.map(card).join('')}</ul></div>`:''}
+  </div>
+  <p class="note">Revenue figures: ${src('k')}, for the ${esc(k.fy)}, with the change on the year before. Suppliers and customers are the ones the company names in its filings or news releases, which rarely name all of them.${stale?` <span class="sc-warn">A newer annual report came out on ${esc(dateF(k10.date,{day:'numeric',month:'long',year:'numeric'}))}; these figures are from the one before.</span>`:''}</p>`;
+  requestAnimationFrame(drawFlow);
+}
+// Lines from each supplier into the company, and bands out to each revenue line, as thick as its share.
+function drawFlow() {
+  const box = document.querySelector('#coChain .sc'), svg = box?.querySelector('.sc-flow');
+  if (!svg || getComputedStyle(svg).display==='none') return;
+  const B = box.getBoundingClientRect(); if (!B.width) return;
+  const c = box.querySelector('.sc-c .c').getBoundingClientRect(), mx = c.left-B.left+c.width/2, my = c.top-B.top+c.height/2, d = c.height;
+  const path = (x0,y0,x1,y1,st) => { const m=(x0+x1)/2; return `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} C${m.toFixed(1)},${y0.toFixed(1)} ${m.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}" style="${st}"/>`; };
+  const mid = r => r.top-B.top+r.height/2;
+  const L = [...box.querySelectorAll('.sc-l li')], R = [...box.querySelectorAll('.sc-r li')];
+  let out = L.map((li,i) => { const r = li.getBoundingClientRect(); return path(r.right-B.left, mid(r), mx, my+(L.length>1?(i/(L.length-1)-.5)*d*.5:0), 'stroke:var(--up);stroke-opacity:.45;stroke-width:1.5'); }).join('');
+  const H = d*.72; let y = my-H/2;
+  out += R.map(li => { const r = li.getBoundingClientRect(), w = Math.max(1.5, +li.dataset.s*H), y0 = y+w/2; y += w; return path(mx, y0, r.left-B.left+2, mid(r), `stroke:var(--amber);stroke-opacity:.2;stroke-width:${w.toFixed(1)}`); }).join('');
+  svg.setAttribute('viewBox', `0 0 ${B.width.toFixed(0)} ${B.height.toFixed(0)}`); svg.innerHTML = out;
+}
+new ResizeObserver(() => drawFlow()).observe($('coChain'));
 const co = {tk:'AAPL', metric:'rev'};
 function company() {
   const C = D.companies||{};
@@ -961,10 +1076,7 @@ function company() {
   const ins = c.filings.filter(f=>f.form==='4');
   $('coFilings').innerHTML = c.filings.filter(f=>f.form!=='4').slice(0,8).map(f=>filRow(f)).join('') +
     (ins.length ? `<p class="note">Plus ${ins.length} insider trade reports (Form 4) since ${esc(ins.at(-1).date)}, latest on ${esc(ins[0].date)}.</p>` : '');
-  const k = CHAIN[co.tk];
-  $('coChain').innerHTML = k ? `<div class="chain"><ul class="l">${k.buy.map(([n,d])=>`<li><b>${esc(n)}</b><span class="mute">${esc(d)}</span></li>`).join('')}</ul>
-    <div class="c">${esc(co.tk)}</div><ul class="r">${k.sell.map(([n,d])=>`<li><b>${esc(n)}</b><span class="mute">${esc(d)}</span></li>`).join('')}</ul></div>
-    <p class="note">Left: suppliers. Right: customers. Prototype notes from widely reported public information, not yet linked to sources or checked against the latest filings.</p>` : '<p class="mute">Supply chain not mapped yet.</p>';
+  chainView();
 }
 $('coPick').onchange = e => { location.hash = 'company-' + e.target.value.toLowerCase(); };
 $('coMetric').onclick = e => { const b=e.target.closest('button'); if(b){co.metric=b.dataset.m; company();} };
