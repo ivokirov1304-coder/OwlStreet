@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Owlstreet</title>
-<meta name="claude:search" content="Owlstreet is a market information website prototype for everyday traders. It has a home dashboard with a watchlist where visitors pick the stocks they follow, a month calendar of economic events from central banks and statistics agencies and company earnings dates, with actual figures, impact filters and search, our own price charts for currencies, commodities, rates and crypto (crypto down to 5-minute prices), and company profiles with quarterly results, supply chain links and SEC filings. It looks like a dark trading terminal with amber highlights, similar to a simplified financial terminal.">
+<meta name="claude:search" content="Owlstreet is a market information website prototype for everyday traders. It has an IPO calendar from SEC filings inside the month calendar, a home dashboard with a watchlist where visitors pick the stocks they follow, a month calendar of economic events from central banks and statistics agencies and company earnings dates, with actual figures, impact filters and search, our own price charts for currencies, commodities, rates and crypto (crypto down to 5-minute prices), and company profiles with quarterly results, supply chain links and SEC filings. It looks like a dark trading terminal with amber highlights, similar to a simplified financial terminal.">
 <link rel="icon" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -239,6 +239,10 @@ button.ev .fp{grid-column:3}button.ev:hover{color:var(--amber)}
 .dl b{font:500 11px "JetBrains Mono",monospace;margin-right:5px}
 .mo{color:var(--mute);font-size:11px;padding-left:4px}
 .tks{display:flex;flex-wrap:wrap;gap:3px}
+.tk.ipo{border-radius:999px;color:var(--amber);border-color:color-mix(in srgb,var(--amber) 70%,transparent)}.tk.ipo.filed{border-style:dashed;color:var(--mute);border-color:var(--mute)}
+.tk.ipo.priced{background:var(--amber);color:var(--on);border-color:var(--amber)}.tn.ipo{border-color:var(--amber);color:var(--amber)}
+.er .spac{display:inline-block;margin-left:6px;font-size:11px;padding:0 5px;border:1px solid var(--line);border-radius:5px;color:var(--mute);vertical-align:1px}
+details.pipe>summary{cursor:pointer;margin-top:14px;font-size:14px;color:var(--mute)}
 .tn{display:none}
 .tk{display:inline-block;font:500 11px/17px "JetBrains Mono",monospace;padding:0 4px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:5px;white-space:nowrap}
 .tk.exp{border-style:dashed}
@@ -797,12 +801,23 @@ $('wlCard').addEventListener('click', e => { const b = e.target.closest('[data-a
 // Economic events sit on their day in the visitor's time zone, earnings on their US date.
 // Coming earnings dates are estimates from build_data.py, never confirmed ones, so they always look different.
 const cal = {tab:'all', imp:new Set(['High','Medium','Low']), cur:'All', day:'', q:'', low:false, wl:false};
-const TABS = {all:'All', economic:'Economic', earnings:'Earnings'}, RANK = {High:0, Medium:1, Low:2};
+const TABS = {all:'All', economic:'Economic', earnings:'Earnings', ipos:'IPOs'}, RANK = {High:0, Medium:1, Low:2};
 const dateF = (k, o) => new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...o}).format(new Date(k+'T12:00Z'));
 const addDays = (k, n) => new Date(Date.parse(k+'T12:00Z')+n*864e5).toISOString().slice(0,10);
 const todayUS = () => new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());
 const usd = v => (v<0?'-':'')+'$'+Math.abs(v).toFixed(2);
 const count = (n, one, many) => `${n} ${n===1?one:many}`;
+// IPOs from the companies' own SEC filings (build_data.py): the day a company filed to go public (S-1, or F-1
+// when based abroad), the day the SEC declared its registration effective, and the day it filed the final
+// prospectus once priced. On US dates, like earnings. The SEC doesn't publish planned IPO dates, so none are guessed.
+const IPO_ST = {priced:'Priced', effect:'Cleared by the SEC', filed:'Filed to go public'};
+const ipos = (D.ipos||[]).map(c => ({...c, last: c.priced || c.effect || c.amended || c.filed}));
+// Only steps in the last 180 days, the window the build looks at: an older filing stays in the waiting list and in search.
+const IPO_FROM = new Date(Date.now() - 180*864e5).toISOString().slice(0,10);
+const ipoEv = ipos.flatMap(c => ['filed','effect','priced'].filter(k => c[k] >= IPO_FROM).map(k => ({...c, st:k, date:c[k], url:c[k+'_url']})));
+const ipoTag = c => c.tk || c.name.replace(/[^A-Za-z0-9 ].*$/,'').split(' ')[0].slice(0,6).toUpperCase() || 'IPO';
+const ipoChip = e => `<span class="tk ipo ${e.st}" title="${esc(c2n(e))}: ${IPO_ST[e.st].toLowerCase()}">${esc(ipoTag(e))}</span>`;
+const c2n = c => c.name + (c.tk ? ` (${c.tk})` : '');
 const reports = Object.entries(D.earnings||{}).flatMap(([tk,c]) => [...c.past.map(r=>({...r,done:true})), ...(c.next?[c.next]:[])].map(r=>({...r,tk,name:c.name})));
 const byDay = (list, day) => { const m = new Map(); for (const x of list) { const k = day(x); m.has(k) ? m.get(k).push(x) : m.set(k,[x]); } return m; };
 // Each event's day, and the first and last month with something in it. Worked out once per time zone.
@@ -810,7 +825,7 @@ function calDays() {
   if (calDays.tz === TZ) return;
   const f = new Intl.DateTimeFormat('en-CA',{timeZone:TZ}), today = f.format(new Date());
   for (const e of events) e.k = f.format(e.d);
-  const ks = [today, ...events.map(e=>e.k), ...reports.map(r=>r.date)].sort();
+  const ks = [today, ...events.map(e=>e.k), ...reports.map(r=>r.date), ...ipoEv.map(e=>e.date)].sort();
   cal.lo = ks[0].slice(0,7); cal.hi = ks.at(-1).slice(0,7); calDays.tz = TZ;
 }
 const inCal = k => k.slice(0,7) >= cal.lo && k.slice(0,7) <= cal.hi;
@@ -823,68 +838,85 @@ function calendar() {
   if (!curs.includes(cal.cur)) cal.cur = 'All';
   // The tab and filters decide what is shown, or the search text when there is one.
   const evs = events.filter(e => follow(e) && (t ? e.title.toLowerCase().includes(t) || e.cur.toLowerCase()===t
-    : cal.tab!=='earnings' && cal.imp.has(e.impact) && (cal.cur==='All'||e.cur===cal.cur)));
-  const cos = reports.filter(r => t ? r.name.toLowerCase().includes(t) || r.tk.toLowerCase().startsWith(t) : cal.tab!=='economic' && (!cal.wl || watched(r.tk)));
+    : (cal.tab==='all'||cal.tab==='economic') && cal.imp.has(e.impact) && (cal.cur==='All'||e.cur===cal.cur)));
+  const cos = reports.filter(r => t ? r.name.toLowerCase().includes(t) || r.tk.toLowerCase().startsWith(t) : (cal.tab==='all'||cal.tab==='earnings') && (!cal.wl || watched(r.tk)));
+  // In All, only the IPO steps that matter for trading (cleared and priced); the IPOs tab also shows filings.
+  const ips = t ? ipos.filter(c => c.name.toLowerCase().includes(t) || c.tk.toLowerCase().startsWith(t))
+    : ipoEv.filter(e => cal.tab==='ipos' || cal.tab==='all' && e.st!=='filed');
   // An expected report whose date has passed moves to today, until the company reports.
-  const ev = cal.ev = byDay(evs, e=>e.k), er = cal.er = byDay(cos, r => !r.done && r.date<us ? today : r.date);
+  const ev = cal.ev = byDay(evs, e=>e.k), er = cal.er = byDay(cos, r => !r.done && r.date<us ? today : r.date), ei = cal.ei = t ? new Map() : byDay(ips, e=>e.date);
 
   if (!$('curPick').options.length) $('curPick').innerHTML = '<option value="All">All currencies</option>' + curs.map(c=>`<option>${esc(c)}</option>`).join('');
   $('curPick').value = cal.cur;
   $('calTab').innerHTML = Object.entries(TABS).map(([k,l])=>`<button data-t="${k}" aria-pressed="${cal.tab===k}">${l}</button>`).join('');
   $('impPick').innerHTML = Object.keys(RANK).map(i=>`<button data-i="${i}" aria-pressed="${cal.imp.has(i)}"><span class="dot ${i}" style="display:inline-block;margin-right:6px"></span>${i}</button>`).join('');
-  $('calFil').hidden = cal.tab==='earnings';
-  $('calWl').hidden = cal.tab==='economic' || !reports.length;
+  $('calFil').hidden = cal.tab==='earnings' || cal.tab==='ipos';
+  $('calWl').hidden = cal.tab==='economic' || cal.tab==='ipos' || !reports.length;
   $('calWl').firstChild.setAttribute('aria-pressed', cal.wl);
   $('calWl').firstChild.innerHTML = `${STAR} Watchlist${watch.length?` (${watch.length})`:''}`;
-  $('calSub').textContent = `Economic events and ${reports.length?`the earnings reports of ${Object.keys(D.earnings).length} large US companies`:'company earnings'}. Times are ${tzLabel()}.${S.cur.length?` Events only for ${S.cur.join(', ')}, as chosen on Home.`:''}`;
+  $('calSub').textContent = `Economic events, ${reports.length?`the earnings reports of ${Object.keys(D.earnings).length} large US companies`:'company earnings'} and IPOs from SEC filings. Times are ${tzLabel()}.${S.cur.length?` Events only for ${S.cur.join(', ')}, as chosen on Home.`:''}`;
 
   const label = new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'});
   const box = k => {
-    const es = ev.get(k)||[], cs = er.get(k)||[], lines = [];
+    const es = ev.get(k)||[], cs = er.get(k)||[], is = ei.get(k)||[], lines = [];
     for (const e of [...es].sort((a,b)=>RANK[a.impact]-RANK[b.impact]||a.d-b.d)) if (!lines.some(x=>+x.d===+e.d&&x.cur===e.cur)) lines.push(e);
     const top = lines.slice(0, cs.length?3:5), max = es.length?6:12, chips = cs.slice(0, cs.length>max?max-1:max), high = es.filter(e=>e.impact==='High').length;
-    const say = [es.length&&count(es.length,'economic event','economic events')+(high?`, ${high} high impact`:''), cs.length&&count(cs.length,'company','companies')+' reporting'].filter(Boolean).join(', ');
+    const say = [es.length&&count(es.length,'economic event','economic events')+(high?`, ${high} high impact`:''), cs.length&&count(cs.length,'company','companies')+' reporting', is.length&&count(is.length,'IPO step','IPO steps')].filter(Boolean).join(', ');
     return `<button class="db ${k.startsWith(month)?'':'out'} ${k<today?'past':k===today?'today':''}" data-d="${k}" tabindex="${k===cal.day?0:-1}" aria-pressed="${k===cal.day}" aria-label="${label.format(new Date(k+'T12:00Z'))}${k===today?', today':''}: ${say||'nothing'}">
       <span class="no">${+k.slice(8)}</span>
       ${top.length?`<span class="dls">${top.map(e=>`<span class="dl ${esc(e.impact)} ${k===today&&e.d<now?'gone':''}" title="${evTime(e)} ${esc(e.title)}"><b>${esc(e.cur)}</b>${esc(e.title)}</span>`).join('')}</span>${es.length>top.length?`<span class="mo">+${es.length-top.length} more</span>`:''}`:''}
-      ${cs.length?`<span class="tks"><i class="tn">${cs.length}</i>${chips.map(ticker).join('')}${cs.length>chips.length?`<span class="mo">+${cs.length-chips.length}</span>`:''}</span>`:''}</button>`;
+      ${cs.length?`<span class="tks"><i class="tn">${cs.length}</i>${chips.map(ticker).join('')}${cs.length>chips.length?`<span class="mo">+${cs.length-chips.length}</span>`:''}</span>`:''}
+      ${is.length?`<span class="tks"><i class="tn ipo">${is.length}</i>${is.slice(0, is.length>4?3:4).map(ipoChip).join('')}${is.length>4?`<span class="mo">+${is.length-3}</span>`:''}</span>`:''}</button>`;
   };
   const first = month+'-01'; let k = addDays(first, -((new Date(first+'T12:00Z').getUTCDay()+6)%7)), boxes = '';
   do { for (let i=0; i<7; i++, k=addDays(k,1)) boxes += box(k); } while (k.startsWith(month));
   $('mT').textContent = dateF(first,{month:'long',year:'numeric'});
   $('mPrev').disabled = month<=cal.lo; $('mNext').disabled = month>=cal.hi;
   $('mg').innerHTML = 'Mon Tue Wed Thu Fri Sat Sun'.split(' ').map(d=>`<span class="wd">${d}</span>`).join('') + boxes;
-  $('calNote').innerHTML = ['<span class="ph">In each day, dots are economic events and the number is how many companies report.</span>',
-    cal.tab!=='economic' && reports.length && `<span class="tk w">ABC</span> on your watchlist, <span class="tk exp">ABC</span> next report expected, <span class="tk up">ABC</span> reported with higher EPS (profit per share) than a year ago, <span class="tk down">ABC</span> lower. Expected dates are our estimate from last year's date, not confirmed by the company. On 1,216 past reports it was the exact day 55% of the time and within a week 97% of the time. Results come from the companies' SEC filings, updated ${ago(D.at?.earnings)}. Fourth-quarter EPS is the full year minus the first three quarters.`,
-    cal.tab!=='earnings' && `Economic events come from ${esc(SRC.name)}, checked ${ago(D.at?.calendar)}. ${esc(SRC.note)} The impact ratings are ours. ≈ marks a time that is the source's usual one, where it fixes only the day.`].filter(Boolean).map(x=>`<p style="margin:0 0 8px">${x}</p>`).join('')
-    + (cal.tab!=='earnings' && SRC.sources ? `<details class="srcl"><summary>Sources and licences</summary><ul>${Object.values(SRC.sources).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a> (${esc(s.short)}). ${esc(s.credit)} <a href="${esc(s.lic)}" target="_blank" rel="noopener">Terms</a></li>`).join('')}</ul></details>` : '');
+  $('calNote').innerHTML = [`<span class="ph">In each day, ${{all:'dots are economic events, the plain number is how many companies report and the outlined number counts IPO steps', economic:'dots are economic events', earnings:'the number is how many companies report', ipos:'the number counts IPO steps'}[cal.tab]}.</span>`,
+    (cal.tab==='all'||cal.tab==='earnings') && reports.length && `<span class="tk w">ABC</span> on your watchlist, <span class="tk exp">ABC</span> next report expected, <span class="tk up">ABC</span> reported with higher EPS (profit per share) than a year ago, <span class="tk down">ABC</span> lower. Expected dates are our estimate from last year's date, not confirmed by the company. On 1,216 past reports it was the exact day 55% of the time and within a week 97% of the time. Results come from the companies' SEC filings, updated ${ago(D.at?.earnings)}. Fourth-quarter EPS is the full year minus the first three quarters.`,
+    (cal.tab==='all'||cal.tab==='ipos') && ipos.length && `IPOs come from the companies' own SEC filings, checked ${ago(D.at?.ipos)}: <span class="tk ipo filed">ABC</span> filed to go public (S-1, or F-1 for a company based abroad) and applied to list on an exchange, <span class="tk ipo effect">ABC</span> cleared by the SEC, after which pricing usually follows within days, <span class="tk ipo priced">ABC</span> priced, with the final prospectus filed around the first trading day.${cal.tab==='all'?' All shows the last two; the IPOs tab also shows filings.':''} The SEC doesn't publish planned IPO dates, so none are shown. SPAC means a blank-check company that raises money to buy a business later.`,
+    (cal.tab==='all'||cal.tab==='economic') && `Economic events come from ${esc(SRC.name)}, checked ${ago(D.at?.calendar)}. ${esc(SRC.note)} The impact ratings are ours. ≈ marks a time that is the source's usual one, where it fixes only the day.`].filter(Boolean).map(x=>`<p style="margin:0 0 8px">${x}</p>`).join('')
+    + ((cal.tab==='all'||cal.tab==='economic') && SRC.sources ? `<details class="srcl"><summary>Sources and licences</summary><ul>${Object.values(SRC.sources).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a> (${esc(s.short)}). ${esc(s.credit)} <a href="${esc(s.lic)}" target="_blank" rel="noopener">Terms</a></li>`).join('')}</ul></details>` : '');
 
   $('v-calendar').classList.toggle('find', !!t); $('dayNav').hidden = !!t;
   $('dayT').textContent = t ? 'Search results' : dateF(cal.day,{weekday:'long',day:'numeric',month:'long'});
   $('dPrev').disabled = !inCal(addDays(cal.day,-1)); $('dNext').disabled = !inCal(addDays(cal.day,1));
   $('dayList').style.setProperty('--tw', S.h12?'66px':'46px');
-  $('dayList').innerHTML = t ? findList(evs, cos, today, us) : dayList(cal.day, ev.get(cal.day)||[], er.get(cal.day)||[], today, us);
+  $('dayList').innerHTML = t ? findList(evs, cos, today, us, ips) : dayList(cal.day, ev.get(cal.day)||[], er.get(cal.day)||[], today, us, ei.get(cal.day)||[]);
 }
 // A New York clock time on a US date, as a Date. New York is 4 or 5 hours behind UTC.
 const nyHM = new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'});
 const nyTime = (k, hm) => [4,5].map(h=>new Date(Date.parse(`${k}T${hm}Z`)+h*36e5)).find(d=>nyHM.format(d)===hm);
-function dayList(k, es, cs, today, us) {
+function dayList(k, es, cs, today, us, is = []) {
   const part = (title, n, body) => `<h3 class="sh"><span>${title}</span><span class="small mute">${n}</span></h3>${body}`;
   let html = '';
-  if (cal.tab!=='earnings') {
+  if (cal.tab==='all'||cal.tab==='economic') {
     const low = es.filter(e=>e.impact==='Low'), main = es.filter(e=>e.impact!=='Low'), hid = events.filter(e=>e.k===k).length-es.length;
     const body = !main.length ? low.map(e=>evRow(e)).join('') : main.map(e=>evRow(e)).join('') + (low.length ? `<details class="low" ${cal.low?'open':''}><summary>${count(low.length,'low impact event','low impact events')}</summary>${low.map(e=>evRow(e)).join('')}</details>` : '');
     const none = es.length||hid ? '' : !events.length ? 'Economic events have not loaded yet.' : k>events.at(-1).k ? 'The official calendars don’t reach this day yet.' : k<events[0].k ? `Economic events here go back to ${dateF(events[0].k,{day:'numeric',month:'long',year:'numeric'})}.` : 'No economic events.';
     html += part('Economic events', es.some(e=>e.act||e.prev) ? 'A = actual, P = previous' : '', body + (none||hid ? `<p class="note">${none || count(hid,'event','events')+' hidden by your filters.'}</p>` : ''));
   }
-  if (cal.tab!=='economic') {
+  if (cal.tab==='all'||cal.tab==='earnings') {
     const late = cs.filter(r=>!r.done&&r.date<us), rest = cs.filter(r=>!late.includes(r));
     const at = (hm) => { const d = nyTime(k,hm); return d ? `, ${fmtT(d)}${dayKey(d)>k?' the next day':''}` : ''; };
     const groups = [['Before the US market opens'+at('09:30'), rest.filter(r=>r.when==='pre')], ['After the US market closes'+at('16:00'), rest.filter(r=>r.when==='post')], ['Time not known', rest.filter(r=>r.when==='mid')], ['Expected earlier, not reported yet', late]];
     html += part('Company earnings', cs.length ? 'EPS = profit per share' : '', groups.filter(g=>g[1].length).map(([h,rs])=>`<div class="wh">${h}</div>${rs.map(coRow).join('')}`).join('')
       || `<p class="note">${!reports.length ? 'Earnings dates have not loaded yet.' : cal.wl && !watch.length ? 'Your watchlist is empty. Add stocks on Home, or turn off Watchlist to star them here.' : `No company ${cal.wl?'on your watchlist':'on our list'} ${k<us?'reported':'has its next report expected'} on this day.`}</p>`);
   }
+  if (cal.tab==='all'||cal.tab==='ipos') {
+    const body = Object.keys(IPO_ST).map(st => [st, is.filter(e=>e.st===st)]).filter(g=>g[1].length).map(([st,g]) => `<div class="wh">${IPO_ST[st]}</div>${g.map(ipoRow).join('')}`).join('');
+    const wait = ipos.filter(c => !c.priced).sort((a,b) => b.last.localeCompare(a.last));
+    html += part('IPOs', is.length ? 'From SEC filings' : '', (body || `<p class="note">${!ipos.length ? 'IPO filings have not loaded yet.' : `No IPO step${cal.tab==='all'?' (cleared or priced)':''} on this day.`}</p>`)
+      + (cal.tab==='ipos' && wait.length ? `<details class="pipe"><summary>Waiting to price: ${count(wait.length,'company','companies')}, latest filing first</summary>${wait.map(c=>ipoRow({...c, st:c.effect?'effect':'filed', url:c.effect?c.effect_url:c.filed_url}, true)).join('')}</details>` : ''));
+  }
   return html;
+}
+// One IPO step. With pipe, the row says the company's latest filing date instead.
+function ipoRow(e, pipe) {
+  const where = [e.ind, e.loc].filter(Boolean).join(' · '), on = e.exch && e.tk ? `${e.exch}: ${e.tk}` : '';
+  return `<div class="er"><span>${ipoChip(e)}</span><span><b>${esc(e.name)}</b>${e.spac?'<span class="spac">SPAC</span>':''}<span class="small mute">${esc(where)}</span></span>
+    <span><a href="${esc(e.url)}" target="_blank" rel="noopener">${pipe ? esc(dateF(e.last,{day:'numeric',month:'short'})) : e.st==='filed' ? esc(e.form) : e.st==='effect' ? 'Notice' : 'Prospectus'}</a><span class="small mute">${pipe ? IPO_ST[e.st].replace(' by the SEC','') : esc(on)}</span></span></div>`;
 }
 function coRow(r) {
   const ya = r.eps_ya==null ? '' : `<span class="small mute">${usd(r.eps_ya)} a year ago</span>`;
@@ -892,16 +924,20 @@ function coRow(r) {
   return `<div class="er"><span>${ticker(r)}</span><span><b>${name}</b>${star(r.tk, r.name, true)}<span class="small mute">Quarter to ${dateF(r.end,{month:'short',year:'numeric'})}${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">Report</a>`:''}</span></span>
     <span>${!r.done ? `<span class="mute">${r.date===cal.day?'Expected':'≈ '+esc(dateF(r.date,{day:'numeric',month:'short'}))}</span>${ya}` : r.eps==null ? '<span class="small mute">No EPS figure</span>' : `<b class="num ${r.eps_ya==null?'':cls(r.eps-r.eps_ya)}">${usd(r.eps)}</b>${ya}`}</span></div>`;
 }
-function findList(evs, cos, today, us) {
+function findList(evs, cos, today, us, ips = []) {
   const tks = [...new Set(cos.map(r=>r.tk))], d = k => esc(dateF(k,{weekday:'short',day:'numeric',month:'short',year:'numeric'})), now = new Date(), MAX = 40;
   const co = tks.slice(0,MAX).map(tk => { const c = D.earnings[tk], l = c.past.at(-1), n = c.next;
     return `<div class="er" style="display:block"><span class="tk${watched(tk)?' w':''}">${esc(tk)}</span> <b>${esc(c.name)}</b>${star(tk, c.name, true)}
       ${n?`<button class="go" data-go="${n.date<us?today:n.date}"><span>Next report</span><span class="num">≈ ${d(n.date)}</span></button>`:''}${l?`<button class="go" data-go="${l.date}"><span>Last report</span><span class="num">${d(l.date)}</span></button>`:''}</div>`; }).join('');
   const list = [...evs.filter(e=>e.d>=now), ...evs.filter(e=>e.d<now).reverse()];
+  const ip = ips.slice(0,MAX).map(c => { const st = c.priced?'priced':c.effect?'effect':'filed';
+    return `<div class="er" style="display:block">${ipoChip({...c, st})} <b>${esc(c.name)}</b>${c.spac?'<span class="spac">SPAC</span>':''}
+      ${['priced','effect','filed'].filter(k=>c[k]).map(k=>`<button class="go" data-go="${c[k]}" data-ipo="1"><span>${IPO_ST[k]}</span><span class="num">${d(c[k])}</span></button>`).join('')}</div>`; }).join('');
   return (co ? `<h3 class="sh"><span>Companies</span><span class="small mute">${tks.length}</span></h3>${co}` : '')
+    + (ip ? `<h3 class="sh"><span>IPOs</span><span class="small mute">${ips.length}</span></h3>${ip}` : '')
     + (list.length ? `<h3 class="sh"><span>Economic events</span><span class="small mute">${list.length}</span></h3>${list.slice(0,MAX).map(e=>evRow(e,true)).join('')}` : '')
     + (tks.length>MAX||list.length>MAX ? `<p class="note">Showing the first ${MAX}. Type more to narrow it down.</p>` : '')
-    || '<p class="note">Nothing found. Search covers the economic events and companies on this calendar.</p>';
+    || '<p class="note">Nothing found. Search covers the economic events, companies and IPOs on this calendar.</p>';
 }
 function pickDay(k, from) {
   if (!inCal(k)) return;
@@ -913,7 +949,7 @@ function pickDay(k, from) {
 }
 function goMonth(n) {
   const m = addDays(cal.day.slice(0,8)+(n>0?'28':'01'), n>0?4:-1).slice(0,7), today = dayKey(new Date());
-  let k = m+'-01'; while (k.startsWith(m) && !cal.ev.has(k) && !cal.er.has(k)) k = addDays(k,1);
+  let k = m+'-01'; while (k.startsWith(m) && !cal.ev.has(k) && !cal.er.has(k) && !cal.ei.has(k)) k = addDays(k,1);
   pickDay(today.startsWith(m) ? today : k.startsWith(m) ? k : m+'-01');
 }
 $('calTab').onclick = e => { const b=e.target.closest('button'); if(b){ cal.tab=b.dataset.t; save(); calendar(); } };
@@ -929,14 +965,14 @@ $('mg').onclick = e => { const b=e.target.closest('button'); if(b) pickDay(b.dat
 $('mg').onkeydown = e => { const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key]; if(n){ e.preventDefault(); pickDay(addDays(cal.day,n), 'key'); } };
 $('dayList').addEventListener('toggle', e => { cal.low = e.target.open; }, true);
 $('dayList').onclick = e => { const b=e.target.closest('[data-go]'); if(!b) return;
-  const {imp, cur, go} = b.dataset;  // open the tab and filters that would hide what was picked
-  if (cal.tab!=='all' && cal.tab!==(imp?'economic':'earnings')) cal.tab = 'all';
+  const {imp, cur, go, ipo} = b.dataset;  // open the tab and filters that would hide what was picked
+  if (cal.tab!=='all' && cal.tab!==(imp?'economic':ipo?'ipos':'earnings') || ipo && cal.tab==='all') cal.tab = ipo ? 'ipos' : 'all';
   if (imp) { cal.imp.add(imp); if (cal.cur!==cur) cal.cur = 'All'; }
   pickDay(go, 'find'); };
 function save(){ try{localStorage.setItem('owl.cal', JSON.stringify({imp:[...cal.imp],cur:cal.cur,tab:cal.tab,wl:cal.wl}))}catch{} }
 try{ const s=JSON.parse(localStorage.getItem('owl.cal')); if(s){cal.imp=new Set(s.imp);cal.cur=s.cur;if(TABS[s.tab])cal.tab=s.tab;cal.wl=!!s.wl;} }catch{}
 // Links can open a tab or a day: #calendar-earnings, #calendar-2027-01-28, #calendar-earnings-2027-01-28
-function calLink() { const m = /^#calendar(?:-(all|economic|earnings))?(?:-(\d{4}-\d\d-\d\d))?$/.exec(location.hash); if (!m) return; if (m[1]) cal.tab = m[1]; if (Date.parse(m[2]+'T12:00Z')) cal.day = addDays(m[2],0); }
+function calLink() { const m = /^#calendar(?:-(all|economic|earnings|ipos))?(?:-(\d{4}-\d\d-\d\d))?$/.exec(location.hash); if (!m) return; if (m[1]) cal.tab = m[1]; if (Date.parse(m[2]+'T12:00Z')) cal.day = addDays(m[2],0); }
 
 // ---------- markets ----------
 const mk = {sel:'EUR/USD', range:'1Y', style:'area'};
