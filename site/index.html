@@ -130,18 +130,37 @@ html{accent-color:var(--amber);scrollbar-color:var(--line) transparent}
 h1 .star{width:40px;height:40px;margin-left:6px}h1 .star svg{width:26px;height:26px}
 .tk.w{outline:1.5px solid var(--amber);outline-offset:1px}
 #calWl button,#nwTab button{display:inline-flex;align-items:center;gap:6px}#calWl svg,#nwTab svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#calWl [aria-pressed=true] svg,#nwTab [aria-pressed=true] svg{fill:currentColor}
-.wladd{position:relative;margin-bottom:6px}
-.wlsug{display:flex;flex-direction:column;gap:4px;margin-top:6px}.wlsug:empty{display:none}
-.wlsug button,.wlpop button{display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:15px;text-align:left;cursor:pointer}
-.wlsug button:hover,.wlsug button:focus-visible,.wlpop button:hover{border-color:var(--amber)}
-.wlsug .a{margin-left:auto;color:var(--mute);font-size:13px}.wlsug button[disabled]{cursor:default;opacity:.6}
-.wlpop{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.wlpop button{min-height:36px;font-size:14px}
-.wr{display:grid;grid-template-columns:58px minmax(0,1fr) 170px 150px 34px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
-.wr .small{display:block}.wr a:hover{color:var(--amber)}.wr .tk{font-size:12px;line-height:20px}.wr>.nx,.wr>.ep{text-align:right}
-.wr.h{font-size:12px;color:var(--mute);padding:4px 0;border-top:0}
-.wr .lb{display:none;color:var(--mute);font-size:12px}
-@media(max-width:600px){.wr{grid-template-columns:52px minmax(0,1fr) auto 30px;row-gap:6px}.wr>:nth-child(2){grid-column:2/4}.wr>.star{grid-column:4;grid-row:1}
- .wr>.nx{grid-column:2;grid-row:2;text-align:left}.wr>.ep{grid-column:3/5;grid-row:2;text-align:right}.wr.h{display:none}.wr .lb{display:block}}
+/* Watchlist, laid out like TradingView's. The --tv-widget-* values style TradingView's ticker list in the site's colours. */
+#wlCard{padding:16px 0 14px;--tv-widget-font-family:Inter,system-ui,sans-serif;--tv-widget-background-color:transparent;--tv-widget-text-color:var(--ink);--tv-widget-price-text-color:var(--ink);--tv-widget-positive-color:var(--up);--tv-widget-negative-color:var(--down);--tv-widget-accent-color:var(--amber);--tv-widget-popup-background-color:var(--panel);--tv-widget-tooltip-background-color:var(--panel);--tv-widget-tooltip-text-color:var(--ink)}
+.wlh{display:flex;align-items:center;gap:10px;padding:0 16px 12px}.wlh h2{margin:0}.wlh .small{margin-right:auto}
+.wlb{display:flex;gap:6px}.wlb button{min-width:36px;height:34px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--mute);font-size:14px;cursor:pointer}
+.wlb button:hover{color:var(--ink);border-color:var(--mute)}.wlb button[aria-pressed=true]{background:var(--silver);color:var(--on);border-color:var(--amber);font-weight:600}#wlAdd{font-size:21px;line-height:1}
+#wlList tv-tickers{display:block;padding:0 4px}
+.wlr{display:grid;grid-template-columns:28px minmax(0,1fr) 86px 66px;gap:8px;align-items:center;width:100%;padding:7px 16px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.wlr>.num{text-align:right}.wlr:hover{background:var(--chip)}.wlr.on{background:var(--chip);box-shadow:inset 3px 0 var(--amber)}
+.wlr.h{cursor:default;font-size:12px;color:var(--mute);padding-block:2px 6px;border-top:0}.wlr.h:hover{background:none}.wlr.h>:first-child{grid-column:1/3}.wlr.h>:not(:first-child){text-align:right}
+.wlc{display:flex;flex-direction:column;min-width:0;line-height:1.3}.wlc b{font:600 13px "JetBrains Mono",monospace}.wlc span{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wlg{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--chip);border:1px solid var(--line);font:600 9.5px "JetBrains Mono",monospace;color:var(--ink);flex:none}
+.wlhint{margin:0;padding:0 16px 8px}
+.wle{display:grid;grid-template-columns:30px 28px minmax(0,1fr) 34px;gap:8px;align-items:center;padding:4px 10px 4px 6px;border-top:1px solid var(--line);background:var(--panel);cursor:grab;user-select:none}
+.wle.drag{position:relative;z-index:2;border-radius:8px;outline:1px solid var(--amber);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.grip{touch-action:none;cursor:grab;width:30px;height:36px;border:0;border-radius:6px;background:transparent;color:var(--mute);font-size:15px;letter-spacing:-3px}.grip:hover,.grip:focus-visible{color:var(--ink);background:var(--chip)}.wle.drag .grip{cursor:grabbing}
+.wlx{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-size:20px;cursor:pointer}.wlx:hover,.wlx:focus-visible{color:var(--down);background:var(--chip)}
+.wlfoot{padding:10px 16px 0;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.wlempty{padding:0 16px}.wlempty p{margin:0 0 12px}
+.wlbtn{min-height:38px;padding:0 14px;margin:0 6px 6px 0;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.wlbtn:first-of-type{background:var(--silver);color:var(--on);border-color:var(--amber);font-weight:600}
+.wlinfo{margin:12px 16px 0;padding-top:12px;border-top:1px solid var(--line)}.wlinfo:empty{display:none}
+.wli-h{display:flex;gap:10px;align-items:center;margin-bottom:8px;line-height:1.35}.wli-h b{font:600 15px "JetBrains Mono",monospace}
+.wli-r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px;line-height:1.4}.wli-r>:first-child{color:var(--mute)}.wli-r>:last-child{text-align:right}.wli-r a:hover{color:var(--amber)}
+.perf{display:grid;grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:6px;margin:6px 0 4px}.perf div{border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center}.perf b{display:block;font-size:13px}
+.wli-s{margin:6px 0 0}
+.wli-l{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px}.wli-l a,.wli-l button{padding:0;border:0;background:none;color:var(--amber);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#wlNote{margin:12px 16px 0}
+.wlds{display:flex;flex-direction:column;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.wlres{max-height:min(58vh,520px);overflow:auto;padding:6px 0 10px}
+.wlres button{display:grid;grid-template-columns:28px minmax(0,1fr) auto 30px;gap:10px;align-items:center;width:100%;padding:8px 22px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.wlres button:hover,.wlres button:focus-visible{background:var(--chip);outline:none}.wla{font-size:19px;color:var(--mute);text-align:center}.wlres button[aria-pressed=true] .wla{color:var(--amber)}
+.wlnone{padding:0 22px}
 .lnk{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lnk:hover{color:var(--ink)}
 
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:stretch;margin-bottom:22px}
@@ -158,7 +177,7 @@ h1 .star{width:40px;height:40px;margin-left:6px}h1 .star svg{width:26px;height:2
 .ev:first-child{border-top:0}
 
 td.nm{white-space:normal}
-.homeg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.homeg{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
 .hmain{display:flex;flex-direction:column;gap:18px}.hmain .hero{margin:0}
 .hmain .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
 .hmain .next h1{font-size:clamp(24px,2.6vw,36px)}.hmain .next .cd{font-size:clamp(32px,4vw,48px)}
@@ -175,7 +194,7 @@ td.nm{white-space:normal}
 .days{display:grid;grid-template-columns:repeat(5,minmax(104px,1fr)) repeat(2,minmax(84px,.7fr));gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:4px}
 .day{border:1px solid var(--line);border-radius:14px;padding:10px;min-height:180px;display:flex;flex-direction:column;gap:10px;scroll-snap-align:start;min-width:0}
 .day.today{border-color:transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--silver) border-box}.day.past>:not(.dh){opacity:.5}
-.dh{display:flex;flex-direction:column;gap:1px;color:var(--ink);text-decoration:none;padding-bottom:8px;border-bottom:1px solid var(--line)}.dh b{font:600 15px "Space Grotesk",sans-serif}.dh span{font-size:12px;color:var(--mute);white-space:nowrap}.dh:hover b{color:var(--amber)}.day.today .dh b{color:var(--amber)}
+.day>.dh{display:flex;flex-direction:column;gap:1px;color:var(--ink);text-decoration:none;padding:0 0 8px;border-bottom:1px solid var(--line);position:static;background:none}.day>.dh b{font:600 15px "Space Grotesk",sans-serif}.day>.dh span{font-size:12px;color:var(--mute);white-space:nowrap}.day>.dh:hover b{color:var(--amber)}.day.today>.dh b{color:var(--amber)}
 .de .dt{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.de .dt .cur{padding:1px 5px;font-size:11px}.de .dn{font-size:13px;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}.de.High .dn{font-weight:600}.de .fp{font-size:11px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}.day:not(.past) .de.out{opacity:.5}
 .dhol{font-size:12px;padding:7px 8px;border-radius:9px;background:var(--chip)}.dhol b{display:block;font-size:13px;margin-bottom:4px}.dhol .hcs{margin:0}.dhol .hcs a{background:var(--panel)}
 .day .none{font-size:12px;color:var(--mute);margin:0}
@@ -405,9 +424,10 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
     </div>
     <aside class="hside">
       <div class="card" id="wlCard">
-        <div class="head"><h2>Your watchlist</h2><span class="small mute" id="wlSub"></span></div>
-        <div class="wladd"><input type="search" class="dd-q" id="wlQ" placeholder="Add a stock: name or ticker" aria-label="Add a stock to your watchlist" autocomplete="off" spellcheck="false"><div class="wlsug" id="wlSug" role="list"></div></div>
+        <div class="wlh"><h2>Watchlist</h2><span class="small mute" id="wlSub"></span>
+          <div class="wlb"><button id="wlAdd" title="Add symbol" aria-label="Add symbol">+</button><button id="wlEdit" aria-pressed="false" title="Remove symbols or change their order">Edit</button></div></div>
         <div id="wlList"></div>
+        <div class="wlinfo" id="wlInfo" aria-live="polite"></div>
         <p class="note" id="wlNote"></p>
       </div>
     </aside>
@@ -504,6 +524,12 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
     <label class="sr"><span>Price ticker under the menu</span><input type="checkbox" class="sw" id="sTape"></label>
     <label class="sr"><span>Animations (pulsing dots, blinking badge)</span><input type="checkbox" class="sw" id="sMotion"></label></div>
   <div class="df"><button id="sReset">Reset to defaults</button><button class="pri" id="sDone">Done</button></div>
+</dialog>
+<dialog id="wlDlg" aria-labelledby="wlDT">
+  <div class="dh"><h2 id="wlDT">Add symbol</h2><button id="wlX">Close</button></div>
+  <div class="wlds"><input type="search" class="dd-q" id="wlQ" placeholder="Search: name or symbol, like Apple, EURUSD or gold" aria-label="Search symbols" autocomplete="off" spellcheck="false">
+    <div class="pill sm" id="wlTabs"></div></div>
+  <div class="wlres" id="wlRes" role="list"></div>
 </dialog>
 
 <footer>
@@ -795,18 +821,25 @@ function home() {
 
   homeTiles();
 
-  // Featured chart: our own chart, or TradingView's for the indexes only it can show (hosted site only).
-  const opts = [...(LIVE_OK ? Object.keys(tvOnly) : []), ...Object.keys(markets)];
+  // Featured chart: our own chart, or TradingView's for the indexes and shares only it can show (hosted site only).
+  // Shares come from the watchlist: picking one there shows it here.
+  const wlStocks = () => LIVE_OK ? watch.filter(tk => WL[tk]?.tv) : [];
+  const opts = [...(LIVE_OK ? Object.keys(tvOnly) : []), ...Object.keys(markets), ...wlStocks()];
   let sel = opts.includes(S.chart) ? S.chart : opts.includes('EUR/USD') ? 'EUR/USD' : opts[0];
   const draw = () => {
+    const st = wlStocks();
+    $('homePick').innerHTML = mOptions(LIVE_OK) + (st.length ? `<optgroup label="Shares on your watchlist">${st.map(tk => `<option value="${esc(tk)}">${esc(tk)} · ${esc(WL[tk].name)}</option>`).join('')}</optgroup>` : '');
+    if (!markets[sel] && !(LIVE_OK && tvOnly[sel]) && !st.includes(sel)) sel = 'EUR/USD';
     $('homePick').value = sel;
-    const t = tvOnly[sel], m = markets[sel] || t; if(!m) return;
-    $('homeChartTitle').textContent = sel;
+    const sk = !markets[sel] && !tvOnly[sel] ? WL[sel] : null;
+    const t = tvOnly[sel] || sk, m = markets[sel] || t; if(!m) return;
+    $('homeChartTitle').textContent = sk ? `${sk.code} · ${sk.name}` : sel;
     $('homeChart').hidden = $('homeRange').hidden = $('homeVal').hidden = !!t; $('homeLive').hidden = !t;
     if (t) {
       charts.splice(0).forEach(c=>{try{c.remove()}catch{}});
-      $('homeChartNote').textContent = `${t.tv.startsWith('NASDAQ:') ? 'The ONEQ fund, whose price follows the index (delayed)' : t.by + "'s price that follows the index"}, by TradingView. The index's own values can only be shown on TradingView's site.`;
-      return tvOverview($('homeLive'), sel, t.tv);
+      $('homeChartNote').textContent = sk ? `${sk.name}'s share price on ${(D.companies||{})[sel]?.exchange || 'its exchange'}, by TradingView (delayed).`
+        : `${t.tv.startsWith('NASDAQ:') ? 'The ONEQ fund, whose price follows the index (delayed)' : t.by + "'s price that follows the index"}, by TradingView. The index's own values can only be shown on TradingView's site.`;
+      return tvOverview($('homeLive'), sk ? sk.code : sel, t.tv);
     }
     tvOff($('homeLive'));
     const rs = ['1M','3M','6M','1Y','3Y'], r = rs.includes(home.range) ? home.range : '1Y';
@@ -818,8 +851,8 @@ function home() {
     $('homeVal').innerHTML = `<span class="p num">${esc(px(s.at(-1)[1]))}</span><span class="c num ${cls(day)}">${pct(day)} ${m.monthly?'month':'day'}</span><span class="c num ${cls(ch)}">${pct(ch)} ${r}</span>`;
     $('homeChartNote').textContent = `Last value ${s.at(-1)[0]}. Source: ${m.src}.`;
   };
-  $('homePick').innerHTML = mOptions(LIVE_OK);
-  $('homePick').onchange = e => { sel = S.chart = e.target.value; saveS(); draw(); };
+  $('homePick').onchange = e => { sel = S.chart = e.target.value; saveS(); draw(); if (wl.includes(sel)) { wlSel = sel; watchView(); } };
+  home.pick = id => { sel = S.chart = id; saveS(); draw(); };
   $('homeRange').onclick = e => { const b=e.target.closest('button'); if(b){ home.range=b.dataset.r; draw(); } };
   home.draw = draw; draw();
 }
@@ -943,61 +976,186 @@ function filRow(f, tk) {
 }
 
 // ---------- calendar ----------
-// Watchlist: the stocks each visitor picks to follow, from the companies on the earnings calendar.
-// Saved in this browser only (no accounts yet), apart from Settings so "Reset to defaults" keeps it.
-let watch = (() => { try { const a = JSON.parse(localStorage.getItem('owl.watch')); return Array.isArray(a) ? a.filter(t => D.earnings?.[t]) : []; } catch { return []; } })();
+// Watchlist, laid out like TradingView's: each visitor's own list of stocks, indexes, forex, commodities and crypto,
+// saved in this browser only (no accounts yet), apart from Settings so "Reset to defaults" keeps it.
+// On the hosted site TradingView's ticker list shows each symbol's price and day's change (shares delayed): no free source
+// lets a public website show share or index prices itself. Inside the Claude preview, where TradingView can't load, our
+// own daily prices fill in for the markets we have.
+const WL_KINDS = ['Stocks','Indexes','Forex','Commodities','Crypto'];
+const WL_ONE = {Stocks:'Stock', Indexes:'Index', Forex:'Forex', Commodities:'Commodity', Crypto:'Crypto'};
+const WL_KIND = {Indexes:'Indexes', Volatility:'Indexes', Metals:'Commodities', Energy:'Commodities', Agriculture:'Commodities', Crypto:'Crypto'};
+const WL = {};  // every symbol a visitor can add: id -> {id, kind, code, name, tv}
+for (const [tk, c] of Object.entries(D.earnings||{})) { const co = (D.companies||{})[tk];
+  WL[tk] = {id:tk, kind:'Stocks', code:tk, name:c.name || co?.name, tv: co ? tvShare(tk, co) : null}; }
+for (const t of Object.values(tvOnly)) WL[t.name] = {id:t.name, kind:'Indexes', code:t.tv.split(':')[1], name:t.name, tv:t.tv};
+// Coins priced in US dollars (the charts use Binance's, priced in Tether).
+const WL_COIN = {'Bitcoin (BTC/USD)':'BITSTAMP:BTCUSD','Ethereum (ETH/USD)':'BITSTAMP:ETHUSD','Solana (SOL/USD)':'COINBASE:SOLUSD'};
+for (const m of Object.values(markets)) { const k = m.group.startsWith('Forex') ? 'Forex' : WL_KIND[m.group], tv = WL_COIN[m.name] || tvSym(m.name);
+  if (k && tv) WL[m.name] = {id:m.name, kind:k, code:tv.split(':')[1], name:m.name, tv}; }
+// The starting list, like TradingView's own: indexes, a few shares, forex, gold, oil and crypto.
+const WL_START = ['S&P 500','Nasdaq 100','Dow Jones 30','AAPL','NVDA','TSLA','EUR/USD','GBP/USD','USD/JPY','Gold (XAU/USD)','WTI crude oil','Bitcoin (BTC/USD)','Ethereum (ETH/USD)'];
+const wlStart = stocks => { const s = WL_START.filter(id => WL[id]), k = id => WL[id].kind;
+  return [...s.filter(id => k(id)==='Indexes'), ...(stocks || s.filter(id => k(id)==='Stocks')), ...s.filter(id => !['Indexes','Stocks'].includes(k(id)))]; };
+let wl = (() => { try { const a = JSON.parse(localStorage.getItem('owl.wl')); if (Array.isArray(a)) return a.filter(id => WL[id]);
+  const old = JSON.parse(localStorage.getItem('owl.watch'));  // the stocks-only watchlist from before keeps its stocks
+  return wlStart(Array.isArray(old) && old.length ? old.filter(t => WL[t]) : null); } catch { return wlStart(); } })();
+let watch = wl.filter(id => WL[id].kind === 'Stocks');  // the stocks on it, for the stars in the Calendar, News and company pages
 const watched = tk => watch.includes(tk);
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.3-4.1 5.9-.8z"/></svg>';
 const star = (tk, name, sm) => `<button class="star${sm?' sm':''}" data-star="${esc(tk)}" aria-pressed="${watched(tk)}" aria-label="Follow ${esc(name)}" title="${watched(tk)?'On your watchlist. Click to remove':'Add to your watchlist'}">${STAR}</button>`;
-function toggleWatch(tk, on = !watched(tk)) {
-  watch = on ? (watched(tk) ? watch : [...watch, tk]) : watch.filter(t => t !== tk);
-  try { localStorage.setItem('owl.watch', JSON.stringify(watch)); } catch {}
+function wlChanged() {
+  watch = wl.filter(id => WL[id].kind === 'Stocks');
+  try { localStorage.setItem('owl.wl', JSON.stringify(wl)); localStorage.setItem('owl.watch', JSON.stringify(watch)); } catch {}
   document.querySelectorAll('[data-star]').forEach(b => { const w = watched(b.dataset.star); b.setAttribute('aria-pressed', w); b.title = w ? 'On your watchlist. Click to remove' : 'Add to your watchlist'; });
   if ($('v-home').classList.contains('on')) watchView();
   if ($('v-calendar').classList.contains('on')) calendar();
   if ($('v-news').classList.contains('on')) newsView();
+  if ($('wlDlg').open) wlFind();
 }
+function toggleWatch(id, on = !wl.includes(id)) { wl = on ? (wl.includes(id) ? wl : [...wl, id]) : wl.filter(t => t !== id); wlChanged(); }
 // Capture, so a star inside a clickable row only stars.
 document.addEventListener('click', e => { const b = e.target.closest('[data-star]'); if (!b) return; e.preventDefault(); e.stopPropagation(); toggleWatch(b.dataset.star); }, true);
-const POPULAR = ['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA','AVGO'];
 const coHref = (tk, k) => (D.companies||{})[tk] ? `#company-${tk.toLowerCase()}` : `#calendar-earnings-${k}`;
-function watchMatches(q) {
-  q = q.trim().toLowerCase(); if (!q) return [];
-  const all = Object.entries(D.earnings||{});
-  return [...all.filter(([t]) => t.toLowerCase().startsWith(q)), ...all.filter(([t,c]) => !t.toLowerCase().startsWith(q) && c.name.toLowerCase().includes(q))].slice(0, 6);
+
+// TradingView's newer widgets are web components: one script each, loaded the first time it's needed.
+const tvMods = {};
+const tvLoad = name => tvMods[name] ||= new Promise(res => {
+  const s = document.createElement('script'); s.type = 'module'; s.src = `https://widgets.tradingview-widget.com/w/en/${name}.js`;
+  s.onerror = () => res(false); document.head.appendChild(s);
+  Promise.race([customElements.whenDefined(name).then(() => true), new Promise(r => setTimeout(() => r(false), 15000))]).then(res); });
+let wlSel = null, wlEditing = false, wlTvFail = false;
+const COIN_OF = {'Bitcoin (BTC/USD)':'bitcoin','Ethereum (ETH/USD)':'ethereum','Solana (SOL/USD)':'solana'};
+// Our own last price and day's change, for the preview and the few symbols TradingView has no price for.
+function wlQuote(id) {
+  const c = COIN_OF[id] && (D.coins||[]).find(x => x.id === COIN_OF[id]);
+  if (c) return {last:c.price, chp:c.ch24};
+  const s = markets[id]?.s; if (!s || s.length < 2) return null;
+  return {last:s.at(-1)[1], chp:(s.at(-1)[1]/s.at(-2)[1]-1)*100};
 }
-function watchSug() {
-  const m = watchMatches($('wlQ').value);
-  $('wlSug').innerHTML = m.map(([t,c]) => `<button role="listitem" data-add="${esc(t)}" ${watched(t)?'disabled':''}><span class="tk">${esc(t)}</span><span>${esc(c.name)}</span><span class="a">${watched(t)?'On your list':'Add'}</span></button>`).join('')
-    || ($('wlQ').value.trim() ? `<p class="note" style="margin:0">No company on our list matches. The watchlist covers the ${Object.keys(D.earnings||{}).length} companies on the earnings calendar.</p>` : '');
-}
+const wlNum = (id, v) => WL[id].kind === 'Forex' ? v.toFixed(/JPY|HUF|ISK|KRW|IDR|INR|PHP|THB|CZK|MXN|ZAR|TRY/.test(id) ? 2 : 4) : px(v);
+const wlBadge = x => `<span class="wlg" aria-hidden="true">${esc(x.code.slice(0, x.kind === 'Forex' ? 3 : 2))}</span>`;
+const wlName = x => `<span class="wlc"><b>${esc(x.code)}</b><span>${esc(x.name)}</span></span>`;
+const wlRows = ids => `<div class="wlr h"><span>Symbol</span><span>Last</span><span>Chg%</span></div>` + ids.map(id => { const x = WL[id], q = wlQuote(id);
+  return `<button class="wlr${id === wlSel ? ' on' : ''}" data-sel="${esc(id)}" aria-pressed="${id === wlSel}">${wlBadge(x)}${wlName(x)}<span class="num">${q ? esc(wlNum(id, q.last)) : '–'}</span><span class="num ${q ? cls(q.chp) : ''}">${q ? pct(q.chp) : '–'}</span></button>`; }).join('');
 function watchView() {
-  const E = D.earnings||{}, us = todayUS(), n = watch.length;
-  $('wlSub').textContent = n ? `${count(n,'stock','stocks')} · saved in this browser` : 'Saved in this browser';
-  const days = k => Math.round((Date.parse(k) - Date.parse(us)) / 864e5);
-  const when = {pre:'before the open', post:'after the close', mid:'time not known'};
-  const rows = watch.map(tk => ({tk, c:E[tk]})).filter(x => x.c).sort((a,b) => (a.c.next?.date||'9').localeCompare(b.c.next?.date||'9'));
-  $('wlList').innerHTML = !n
-    ? `<p style="margin:4px 0 0">Pick the stocks you want to follow: type a name above, tap a star in the Calendar or on a company page, or start with one of these.</p>
-       <div class="wlpop">${POPULAR.filter(t=>E[t]).map(t=>`<button data-add="${t}"><span class="tk">${t}</span>${esc(E[t].name)}</button>`).join('')}</div>`
-    : `<div class="wr h"><span></span><span>Company</span><span style="text-align:right">Next earnings</span><span style="text-align:right">Last EPS</span><span></span></div>`
-      + rows.map(({tk, c}) => {
-        const l = c.past.at(-1), x = c.next, d = x && days(x.date);
-        const nx = !x ? '<span class="mute">No date yet</span>'
-          : `<a href="#calendar-earnings-${esc(x.date<us?us:x.date)}"><b>${x.date<us ? 'Any day now' : '≈ '+esc(dateF(x.date,{day:'numeric',month:'short'}))}</b></a><span class="small mute">${x.date<us?'expected earlier':d===0?'today':d===1?'tomorrow':`in ${d} days`}, ${when[x.when]||when.mid}</span>`;
-        const ep = !l || l.eps==null ? '<span class="mute">–</span>'
-          : `<b class="num ${l.eps_ya==null?'':cls(l.eps-l.eps_ya)}">${usd(l.eps)}</b>${l.eps_ya==null?'':`<span class="small mute">${usd(l.eps_ya)} a year ago</span>`}`;
-        return `<div class="wr"><span>${ticker({tk, name:c.name, done:true, eps:l?.eps, eps_ya:l?.eps_ya})}</span>
-          <span><a href="${coHref(tk, x?.date||l?.date||us)}"><b>${esc(c.name)}</b></a><span class="small mute">${l?`Last report ${esc(dateF(l.date,{day:'numeric',month:'short',year:'numeric'}))}${l.url?` · <a href="${esc(l.url)}" target="_blank" rel="noopener">Report</a>`:''}`:''}</span></span>
-          <span class="nx"><span class="lb">Next earnings </span>${nx}</span><span class="ep"><span class="lb">Last EPS </span>${ep}</span>${star(tk, c.name)}</div>`;
-      }).join('');
-  $('wlNote').textContent = n ? 'EPS is profit per share, from each company\'s own SEC filing; next dates are our estimate from last year\'s. Share prices aren\'t shown: no free source allows a public website to show them.' : '';
-  watchSug();
+  const n = wl.length, box = $('wlList'), live = LIVE_OK && !wlTvFail;
+  $('wlSub').textContent = n ? count(n, 'symbol', 'symbols') : '';
+  $('wlEdit').hidden = !n; $('wlEdit').setAttribute('aria-pressed', wlEditing); $('wlEdit').textContent = wlEditing ? 'Done' : 'Edit';
+  if (!wl.includes(wlSel)) wlSel = wl.includes(S.chart) ? S.chart : wl[0] ?? null;
+  if (!n) {
+    box.dataset.k = '';
+    box.innerHTML = `<div class="wlempty"><p>Your watchlist is empty. Add the stocks, indexes, currencies, commodities and coins you follow.</p>
+      <button class="wlbtn" data-wl="add">+ Add symbol</button> <button class="wlbtn" data-wl="start">Use the starting list</button></div>`;
+  } else if (wlEditing) {
+    box.dataset.k = '';
+    box.innerHTML = `<p class="small mute wlhint">Drag a symbol to change the order (on a phone, drag its <b>⋮⋮</b>; with the keyboard, the arrow keys on it). <b>×</b> removes it.</p>`
+      + wl.map(id => { const x = WL[id]; return `<div class="wle" data-id="${esc(id)}"><button class="grip" aria-label="Move ${esc(x.code)} with the arrow keys" title="Drag to move">⋮⋮</button>${wlBadge(x)}${wlName(x)}<button class="wlx" data-rm="${esc(id)}" aria-label="Remove ${esc(x.code)}" title="Remove">×</button></div>`; }).join('')
+      + `<div class="wlfoot"><button class="lnk" data-wl="start">Go back to the starting list</button></div>`;
+  } else if (live) {
+    // TradingView's ticker list, in the site's font and up and down colours (set on #wlCard). Kept when nothing
+    // changed, so its prices don't reload; a new list or a light/dark switch draws it again.
+    const tvIds = wl.filter(id => WL[id].tv), own = wl.filter(id => !WL[id].tv), theme = lum(css('--bg')) > .5 ? 'light' : 'dark';
+    const key = [tvIds.join(','), own.join(','), theme].join('|');
+    if (box.dataset.k !== key) {
+      box.dataset.k = key;
+      box.innerHTML = (tvIds.length ? `<tv-tickers symbols="${esc(tvIds.map(id => WL[id].tv).join(','))}" direction="vertical" item-size="compact" hide-chart theme="${theme}" transparent></tv-tickers>` : '') + (own.length ? wlRows(own) : '');
+      tvLoad('tv-tickers').then(ok => { if (!ok && !wlTvFail) { wlTvFail = true; watchView(); } });
+    } else box.querySelectorAll('[data-sel]').forEach(b => { b.classList.toggle('on', b.dataset.sel === wlSel); b.setAttribute('aria-pressed', b.dataset.sel === wlSel); });
+  } else { box.dataset.k = ''; box.innerHTML = wlRows(wl); }
+  $('wlNote').textContent = !n || wlEditing ? '' : live
+    ? 'Prices and the day\'s change by TradingView. Share prices are delayed (marked D). Click a symbol to see it on the chart. Your list is saved in this browser.'
+    : `${LIVE_OK ? 'TradingView\'s prices did not load, so these' : 'TradingView\'s live prices show on the hosted Owlstreet website. These'} are our own daily prices; shares and indexes have none. Your list is saved in this browser.`;
+  wlInfo();
 }
-$('wlQ').oninput = watchSug;
-$('wlQ').onkeydown = e => { if (e.key==='Enter') { e.preventDefault(); $('wlSug').querySelector('[data-add]:not([disabled])')?.click(); } };
-$('wlCard').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (!b) return;
-  const typed = !!$('wlQ').value; toggleWatch(b.dataset.add, true); if (typed) { $('wlQ').value = ''; watchSug(); $('wlQ').focus(); } });
+// Under the list, like TradingView's symbol details: our own facts about the chosen symbol.
+function wlInfo() {
+  const box = $('wlInfo'), x = WL[wlSel];
+  if (!x || wlEditing || !wl.length) { box.innerHTML = ''; return; }
+  const row = (l, v) => `<div class="wli-r"><span>${l}</span><span>${v}</span></div>`;
+  const tvUrl = x.tv && `https://www.tradingview.com/symbols/${x.tv.replace(':', '-')}/`;
+  let body = '', links = [];
+  if (x.kind === 'Stocks') {
+    const c = (D.earnings||{})[x.id], l = c?.past?.at(-1), nx = c?.next, us = todayUS(), co = (D.companies||{})[x.id];
+    const when = {pre:'before the open', post:'after the close'}, d = nx && Math.round((Date.parse(nx.date) - Date.parse(us)) / 864e5);
+    body = row('Next earnings', !nx ? '<span class="mute">No date yet</span>'
+        : `<a href="#calendar-earnings-${esc(nx.date < us ? us : nx.date)}">${nx.date < us ? 'Any day now' : '≈ ' + esc(dateF(nx.date, {day:'numeric', month:'short'}))}</a><br><span class="small mute">${nx.date < us ? 'expected earlier' : d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`}${when[nx.when] ? ', ' + when[nx.when] : ''}</span>`)
+      + row('Last EPS', !l || l.eps == null ? '–' : `<b class="num ${l.eps_ya == null ? '' : cls(l.eps - l.eps_ya)}">${usd(l.eps)}</b>${l.eps_ya == null ? '' : `<br><span class="small mute">${usd(l.eps_ya)} a year ago</span>`}`)
+      + (co?.exchange ? row('Exchange', esc(co.exchange)) : '');
+    links.push(`<a href="${coHref(x.id, nx?.date || us)}">Company page</a>`);
+  } else if (markets[x.id]) {
+    const m = markets[x.id], s = m.s, last = s.at(-1);
+    const back = days => { const k = since(days); for (let i = s.length - 1; i >= 0; i--) if (s[i][0] <= k) return (last[1] / s[i][1] - 1) * 100; return null; };
+    const per = (m.monthly ? [['3M',92],['6M',183],['1Y',365]] : [['1W',7],['1M',31],['3M',92],['6M',183],['1Y',365]]).map(([l, dd]) => [l, back(dd)]).filter(([, v]) => v != null);
+    body = row('Last', `<b class="num">${esc(wlNum(x.id, last[1]))}</b><br><span class="small mute">${esc(dateF(last[0], {day:'numeric', month:'short', year:'numeric'}))}</span>`)
+      + `<div class="perf">${per.map(([l, v]) => `<div><span class="small mute">${l}</span><b class="num ${cls(v)}">${pct(v)}</b></div>`).join('')}</div>`
+      + `<p class="small mute wli-s">Our own data: ${esc(m.src)}.</p>`;
+    links.push(`<button data-mk="${esc(x.id)}">Open in Charts</button>`);
+  } else if (tvOnly[x.id]) {
+    const t = tvOnly[x.id];
+    body = `<p class="small mute wli-s">${t.tv.startsWith('NASDAQ:') ? 'The ONEQ fund, whose price follows the index' : esc(t.by) + "'s price that follows the index"}, by TradingView. The index's own values can only be shown on TradingView's site.</p>`;
+    links.push(`<button data-mk="${esc(x.id)}">Open in Charts</button>`);
+  }
+  if (tvUrl) links.push(`<a href="${esc(tvUrl)}" target="_blank" rel="noopener">See ${esc(x.code)} on TradingView</a>`);
+  box.innerHTML = `<div class="wli-h">${wlBadge(x)}<div><b>${esc(x.code)}</b> <span class="small mute">${WL_ONE[x.kind]}</span><div class="small mute">${esc(x.name)}</div></div></div>${body}<div class="wli-l">${links.join('')}</div>`;
+}
+// A click on a symbol picks it, like TradingView: its details show under the list and the featured chart switches to it.
+function wlPick(id) {
+  wlSel = id;
+  if (home.pick && (markets[id] || (LIVE_OK && (tvOnly[id] || WL[id]?.tv)))) home.pick(id);
+  watchView();
+}
+$('wlList').addEventListener('tv-link-open', e => {   // a row in TradingView's list: pick it here instead of opening TradingView
+  const s = String(e.detail?.context?.symbol || ''), id = wl.find(i => WL[i].tv === s) || wl.find(i => WL[i].tv && WL[i].tv.split(':')[1] === s.split(':').pop());
+  if (id) { e.preventDefault(); wlPick(id); }
+}, true);
+$('wlCard').addEventListener('click', e => {
+  const b = e.target.closest('[data-sel],[data-rm],[data-wl],[data-mk]'); if (!b) return;
+  if (b.dataset.sel) wlPick(b.dataset.sel);
+  else if (b.dataset.rm) { const i = wl.indexOf(b.dataset.rm); toggleWatch(b.dataset.rm, false); $('wlList').querySelectorAll('.wlx')[Math.min(i, wl.length - 1)]?.focus(); }
+  else if (b.dataset.mk) { mk.sel = b.dataset.mk; mk.mode = 'own'; location.hash = 'markets'; }
+  else if (b.dataset.wl === 'add') wlOpen();
+  else if (b.dataset.wl === 'start' && (!wl.length || confirm('Replace your watchlist with the starting list?'))) { wl = wlStart(); wlEditing = false; wlChanged(); }
+});
+$('wlEdit').onclick = () => { wlEditing = !wlEditing; watchView(); };
+$('wlAdd').onclick = () => wlOpen();
+// Moving a symbol: drag its handle (with a mouse, anywhere on its row), or press the arrow keys on the handle.
+$('wlList').addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip') || (e.pointerType === 'mouse' && e.button === 0 && !e.target.closest('button') && e.target.closest('.wle')); if (!g) return;
+  const row = g.closest('.wle'), list = $('wlList'); e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch {} row.classList.add('drag');
+  const move = ev => { const rows = [...list.querySelectorAll('.wle')].filter(r => r !== row);
+    const next = rows.find(r => ev.clientY < r.getBoundingClientRect().top + r.offsetHeight / 2);
+    if (next) { if (row.nextElementSibling !== next) next.before(row); } else if (rows.length && rows.at(-1).nextElementSibling !== row) rows.at(-1).after(row); };
+  const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+    row.classList.remove('drag'); wl = [...list.querySelectorAll('.wle')].map(r => r.dataset.id); wlChanged(); };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+});
+$('wlList').addEventListener('keydown', e => {
+  const g = e.target.closest('.grip'); if (!g || !['ArrowUp','ArrowDown'].includes(e.key)) return; e.preventDefault();
+  const id = g.closest('.wle').dataset.id, i = wl.indexOf(id), j = i + (e.key === 'ArrowUp' ? -1 : 1); if (j < 0 || j >= wl.length) return;
+  [wl[i], wl[j]] = [wl[j], wl[i]]; wlChanged(); $('wlList').querySelector(`.wle[data-id="${CSS.escape(id)}"] .grip`)?.focus();
+});
+// "Add symbol", like TradingView's: search, a tab for each kind, and a click adds a symbol (or takes it off again).
+let wlTab = 'All';
+function wlFind() {
+  const q = $('wlQ').value.trim().toLowerCase();
+  $('wlTabs').innerHTML = ['All', ...WL_KINDS].map(k => `<button data-k="${k}" aria-pressed="${wlTab === k}">${k}</button>`).join('');
+  let xs = Object.values(WL).filter(x => wlTab === 'All' || x.kind === wlTab);
+  if (q) { const hit = x => x.code.toLowerCase().startsWith(q) || x.id.toLowerCase().startsWith(q);
+    xs = [...xs.filter(hit), ...xs.filter(x => !hit(x) && `${x.name} ${x.code}`.toLowerCase().includes(q))]; }
+  else if (wlTab === 'All') xs = WL_KINDS.flatMap(k => xs.filter(x => x.kind === k).slice(0, 12));
+  $('wlRes').innerHTML = xs.slice(0, 100).map(x => { const on = wl.includes(x.id);
+    return `<button role="listitem" data-add="${esc(x.id)}" aria-pressed="${on}" title="${on ? 'On your watchlist. Click to remove' : 'Add to your watchlist'}">${wlBadge(x)}${wlName(x)}<span class="small mute">${WL_ONE[x.kind]}</span><span class="wla" aria-hidden="true">${on ? '✓' : '+'}</span></button>`; }).join('')
+    || `<p class="note wlnone">Nothing matches "${esc($('wlQ').value.trim())}". You can add the ${Object.values(WL).filter(x => x.kind === 'Stocks').length} US companies on our earnings calendar, the indexes, currencies, commodities and coins on the Charts page.</p>`;
+}
+function wlOpen() { $('wlQ').value = ''; wlFind(); const d = $('wlDlg'); d.showModal ? d.showModal() : d.setAttribute('open', ''); $('wlQ').focus(); }
+const wlClose = () => { const d = $('wlDlg'); d.close ? d.close() : d.removeAttribute('open'); };
+$('wlQ').oninput = wlFind;
+$('wlQ').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('wlRes').querySelector('[aria-pressed=false]')?.click(); $('wlQ').select(); } };
+$('wlTabs').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { wlTab = b.dataset.k; wlFind(); } };
+$('wlRes').onclick = e => { const b = e.target.closest('[data-add]'); if (!b) return; const id = b.dataset.add; toggleWatch(id);
+  $('wlRes').querySelector(`[data-add="${CSS.escape(id)}"]`)?.focus(); };
+$('wlX').onclick = wlClose;
+$('wlDlg').addEventListener('click', e => { if (e.target === $('wlDlg')) wlClose(); });
 
 // One month grid for economic events and company earnings. A day is a 'YYYY-MM-DD' string.
 // Economic events sit on their day in the visitor's time zone, earnings on their US date.
