@@ -272,7 +272,7 @@ nav a[aria-current]{box-shadow:inset 0 -2px var(--amber)}
       <div class="bhead"><h1>Market</h1><span class="note" style="margin:0" id="mkAt"></span></div>
       <div class="scroll"><table class="mk" id="mk"></table></div>
     </div>
-    <p class="note">Daily closing prices from free official and open sources, not live quotes: ECB reference rates for currencies; FRED (Federal Reserve Bank of St. Louis) for oil, gas, metals, indexes and US Treasury yields; CoinGecko for crypto (updated about hourly). Yields change in percentage points. 1 day is the last price against the trading day before it (the last 24 hours for crypto); prices published monthly have none. Trend shows the period picked in its header (1D, 1W, 1M or 1Y) in the colour of that period's change, with a dotted line where the period started. Crypto, gold and silver have a price every hour for 1D and 1W (CoinGecko). The other sources publish one price a day, so their 1D line runs straight from the day before to the last price; prices published monthly have no 1D or 1W line. <a href="index.html#markets">Charts on the main site ›</a></p>
+    <p class="note">Daily closing prices from free official and open sources, not live quotes: ECB reference rates for currencies; FRED (Federal Reserve Bank of St. Louis) for oil, gas, metals, indexes and US Treasury yields; CoinGecko for crypto (updated about hourly). Yields change in percentage points. 1 day is the last price against the trading day before it (the last 24 hours for crypto); prices published monthly have none. Trend shows the period picked in its header (1D, 1W, 1M or 1Y) in the colour of that period's change, with a dotted line where the period started. Crypto, gold and silver have a price every 5 minutes for 1D and every hour for 1W (CoinGecko). The other sources publish one price a day, so their 1D line runs straight from the day before to the last price; prices published monthly have no 1D or 1W line. <a href="index.html#markets">Charts on the main site ›</a></p>
   </section>
 </main>
 <footer class="wrap" id="foot"></footer>
@@ -619,9 +619,10 @@ const pts = v => v == null ? '–' : (v > 0 ? '+' : '') + v.toFixed(2);
 const cls = v => v > 0 ? 'up' : v < 0 ? 'down' : '';
 const num = (v, dp) => v.toLocaleString('en-US', dp != null ? {minimumFractionDigits:dp, maximumFractionDigits:dp} : {maximumFractionDigits: v >= 1000 ? 0 : v >= 10 ? 2 : 4});
 // Trend: the period picked in the Trend header (1D, 1W, 1M or 1Y), in the colour of that period's change (the matching
-// column), with a dotted line where the period started. Crypto, gold and silver have a price every hour for the last
-// 7 days (CoinGecko, coin_7d); the ECB and FRED publish one price a day, or a month.
-const H7 = D.coin_7d || {};
+// column), with a dotted line where the period started. Crypto, gold and silver have a price every 5 minutes for the
+// last 24 hours (coin_1d) and every hour for the last 7 days (coin_7d), both from CoinGecko; the ECB and FRED publish
+// one price a day, or a month.
+const H7 = D.coin_7d || {}, D1 = D.coin_1d || {};
 const TRS = [['d', '1D', '1 day'], ['w', '1W', '1 week'], ['m', '1M', '1 month'], ['y', '1Y', '1 year']];
 function line(v, r) {
   if (!v || v.length < 2) return '–';
@@ -646,16 +647,16 @@ function market() {
     for (const x of ok) {
       // 1 day: the last price against the one before it, if that is at most 4 days earlier (a weekend in between is fine).
       // Gold and silver count 1 day and 1 week from their hourly prices.
-      const s = x.s, l = s.at(-1), [pd, p] = s.at(-2), hh = H7[x.day], hw = hh?.length > 150 ? hh : null;
+      const s = x.s, l = s.at(-1), [pd, p] = s.at(-2), h1 = D1[x.day], hh = H7[x.day], hw = hh?.length > 150 ? hh : null;
       const ch = days => { const b = back(s, days); return b == null ? null : x.rate ? l[1] - b : (l[1] / b - 1) * 100; };
-      const dv = hh ? hh.slice(-25) : x.mo || addDays(pd, 4) < l[0] ? null : [p, l[1]];
-      const d = hh ? hc(dv) : dv ? (x.rate ? l[1] - p : (l[1] / p - 1) * 100) : null;
+      const dv = h1 || hh?.slice(-25) || (x.mo || addDays(pd, 4) < l[0] ? null : [p, l[1]]);
+      const d = h1 || hh ? hc(dv) : dv ? (x.rate ? l[1] - p : (l[1] / p - 1) * 100) : null;
       const wv = hw || (x.mo ? null : since(s, 7)), wk = hw ? hc(hw) : x.mo ? null : ch(7), m = ch(30), y = ch(365);
       const [tv, tr] = {d:[dv, d], w:[wv, wk], m:[since(s, 30), m], y:[since(s, 365), y]}[T];
       const f = v => x.rate ? pts(v) : pct(v);
-      html += `<tr><td class="nm"><b>${esc(x.n)}</b><span>${esc(x.by)}${x.unit && !x.rate ? ', ' + esc(x.unit) : ''}</span></td><td><b>${esc(num(hh ? hh.at(-1) : l[1], x.dp))}${x.rate ? '%' : ''}</b></td>
+      html += `<tr><td class="nm"><b>${esc(x.n)}</b><span>${esc(x.by)}${x.unit && !x.rate ? ', ' + esc(x.unit) : ''}</span></td><td><b>${esc(num((h1 || hh)?.at(-1) ?? l[1], x.dp))}${x.rate ? '%' : ''}</b></td>
         <td class="${cls(d)}">${f(d)}</td><td class="${cls(wk)}">${f(wk)}</td><td class="${cls(m)}">${f(m)}</td><td class="${cls(y)}">${f(y)}</td>
-        <td>${line(tv, tr)}</td><td style="color:var(--mute)">${hh ? esc(ago(D.at?.crypto)) : esc(kFmt(l[0], {month:'short', day:'numeric'}))}</td></tr>`;
+        <td>${line(tv, tr)}</td><td style="color:var(--mute)">${h1 || hh ? esc(ago(D.at?.crypto)) : esc(kFmt(l[0], {month:'short', day:'numeric'}))}</td></tr>`;
     }
   }
   const STABLE = /^(USDT|USDC|USDS|USDE|DAI|FDUSD|PYUSD|USD1|BUIDL|LEO|WBTC|STETH|WSTETH|WEETH|WBETH|FIGR_HELOC|BSC-USD|USDT0|SUSDE|CBBTC)$/;
@@ -666,7 +667,7 @@ function market() {
       // 1 month and 1 year where the year's daily prices are kept (Bitcoin, Ether, Solana), ending with the latest price.
       const hh = H7[c.id], hs = CH[c.id]?.length ? [...CH[c.id], [CH[c.id].at(-1)[0], c.price]] : null;
       const cm = days => { const b = hs && back(hs, days); return b ? (c.price / b - 1) * 100 : null; }, m = cm(30), y = cm(365);
-      const [tv, tr] = {d:[hh?.slice(-25), c.ch24], w:[hh?.length > 150 ? hh : hs && since(hs, 7), c.ch7], m:[hs && since(hs, 30), m], y:[hs && since(hs, 365), y]}[T];
+      const [tv, tr] = {d:[D1[c.id] || hh?.slice(-25), c.ch24], w:[hh?.length > 150 ? hh : hs && since(hs, 7), c.ch7], m:[hs && since(hs, 30), m], y:[hs && since(hs, 365), y]}[T];
       html += `<tr><td class="nm"><b>${esc(c.name)} (${esc(c.sym)})</b><span>CoinGecko, US dollars</span></td><td><b>$${esc(num(c.price))}</b></td><td class="${cls(c.ch24)}">${pct(c.ch24)}</td>
       <td class="${cls(c.ch7)}">${pct(c.ch7)}</td><td class="${cls(m)}">${pct(m)}</td><td class="${cls(y)}">${pct(y)}</td><td>${line(tv, tr)}</td><td style="color:var(--mute)">${esc(ago(D.at?.crypto))}</td></tr>`;
     }
