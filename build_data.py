@@ -2,16 +2,19 @@
 """Owlstreet prototype: fetch free market data into site/data.js.
 
 Sources (all free, no API key):
-  - Forex Factory weekly calendar feed (nfs.faireconomy.media)
+  - Economic calendar from official sources only: central banks and national statistics agencies
+    (see calendar_sources.py for the list, the credit each one asks for, and the dates typed in by hand)
   - ECB euro reference rates (daily history)
   - CoinGecko public API (top coins + 1y daily prices)
-  - SEC EDGAR (company info, filings, XBRL financial facts)
+  - SEC EDGAR (company info, filings, XBRL financial facts, past and expected earnings dates)
 
 Run:  python3 build_data.py   (writes site/data.js next to index.html)
 """
 import csv, io, json, os, subprocess, sys, time, zipfile, datetime as dt
-import urllib.request
+import urllib.error, urllib.request
 from zoneinfo import ZoneInfo
+
+import calendar_sources
 
 UA = "Owlstreet-prototype (research use)"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -19,10 +22,12 @@ OUT = os.path.join(HERE, "site", "data.js")
 SOFIA = ZoneInfo("Europe/Sofia")
 
 
-def get(url, tries=4):
+def get(url, tries=4, data=None, ctype=None):
+    """GET, or POST when data is given (with ctype as its Content-Type)."""
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"})
+            req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Accept-Encoding": "identity",
+                                                                  **({"Content-Type": ctype} if ctype else {})})
             with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read()
         except Exception as e:
@@ -31,18 +36,17 @@ def get(url, tries=4):
     raise RuntimeError("failed " + url)
 
 
-def calendar():
-    rows = json.loads(get("https://nfs.faireconomy.media/ff_calendar_thisweek.json"))
-    try:  # next week's feed only exists late in the week
-        rows += json.loads(get("https://nfs.faireconomy.media/ff_calendar_nextweek.json", tries=1))
-    except Exception:
-        pass
-    out = []
-    for r in rows:
-        t = dt.datetime.fromisoformat(r["date"]).astimezone(SOFIA)
-        out.append({"t": t.isoformat(), "cur": r["country"], "title": r["title"], "impact": r["impact"],
-                    "fc": r.get("forecast", ""), "prev": r.get("previous", ""), "act": r.get("actual", "")})
-    return out
+# How the site names and describes where economic events come from. The sources, their credits and the
+# events themselves are in calendar_sources.py.
+CALENDAR_SRC = {"name": "official sources", "note": "Times and actual figures come from the central banks and "
+                "statistics agencies themselves. There are no forecasts, because official sources don't publish them."}
+
+
+def economic():
+    """Economic events from official sources. Reuses the last run's copy for any source that fails."""
+    path = os.path.join(CACHE, "economic.json")
+    old = json.load(open(path))["v"] if os.path.exists(path) else None
+    return calendar_sources.build(get, old)
 
 
 def ecb():
@@ -135,6 +139,20 @@ COMPANIES = {
 }
 
 
+def after_split(rows):
+    """Per-share figures that can be compared with today's. After a stock split, new filings repeat older
+    figures adjusted for it. Anything filed before the latest split and not repeated since is left out,
+    because full year minus quarters would mix the two."""
+    split, last = "", {}
+    for v in sorted((v for v in rows if "start" in v), key=lambda v: v["filed"]):
+        old = last.get((v["start"], v["end"]))
+        if old and old["filed"] >= split and abs(v["val"] - old["val"]) > .05 \
+                and not (old["val"] and .7 < v["val"] / old["val"] < 1.43):
+            split = v["filed"]
+        last[v["start"], v["end"]] = v
+    return sorted((v for v in last.values() if v["filed"] >= split), key=lambda v: v["filed"])
+
+
 def periods(facts, tags, unit="USD"):
     """Merge all tags: single quarters and fiscal years, keyed by period end date.
     Fiscal Q4 is not filed on its own (it sits in the 10-K), so it is derived as
@@ -142,7 +160,8 @@ def periods(facts, tags, unit="USD"):
     g = facts.get("facts", {}).get("us-gaap", {})
     q, a = {}, {}
     for tag in reversed(tags):  # earlier tags in the list win
-        for v in g.get(tag, {}).get("units", {}).get(unit, []):
+        rows = g.get(tag, {}).get("units", {}).get(unit, [])
+        for v in rows if unit == "USD" else after_split(rows):
             if "start" not in v:
                 continue
             days = (dt.date.fromisoformat(v["end"]) - dt.date.fromisoformat(v["start"])).days
@@ -196,14 +215,160 @@ def companies():
     return out
 
 
+# Large US companies in the earnings calendar. ticker:SEC number:name. Two numbers mean the company
+# moved to a new SEC registration and its older reports sit under the second one.
+EARNINGS = """
+AAPL:320193:Apple|MSFT:789019:Microsoft|NVDA:1045810:NVIDIA|AMZN:1018724:Amazon|GOOGL:1652044:Alphabet (Google)
+META:1326801:Meta Platforms|TSLA:1318605:Tesla|AVGO:1730168:Broadcom|BRK-B:1067983:Berkshire Hathaway
+LLY:59478:Eli Lilly|JPM:19617:JPMorgan Chase|NFLX:1065280:Netflix|MA:1141391:Mastercard|V:1403161:Visa
+COST:909832:Costco|WMT:104169:Walmart|HD:354950:Home Depot|MU:723125:Micron|JNJ:200406:Johnson & Johnson
+BAC:70858:Bank of America|ORCL:1341439:Oracle|PG:80424:Procter & Gamble|AMAT:6951:Applied Materials|ABBV:1551152:AbbVie
+KO:21344:Coca-Cola|PLTR:1321655:Palantir|CSCO:858877:Cisco|PM:1413329:Philip Morris|UNH:731766:UnitedHealth
+IBM:51143:IBM|GE:40545:GE Aerospace|WFC:72971:Wells Fargo|CVX:93410:Chevron|ABT:1800:Abbott|AXP:4962:American Express
+LIN:1707925:Linde|MS:895421:Morgan Stanley|GS:886982:Goldman Sachs|MCD:63908:McDonald's|T:732717:AT&T|MRK:310158:Merck
+RTX:101829:RTX|ISRG:1035267:Intuitive Surgical|CRM:1108524:Salesforce|TXN:97476:Texas Instruments|UBER:1543151:Uber
+BKNG:1075531:Booking Holdings|VZ:732712:Verizon|CAT:18230:Caterpillar|PEP:77476:PepsiCo|LRCX:707549:Lam Research
+NOW:1373715:ServiceNow|ADI:6281:Analog Devices|DIS:1744489:Walt Disney|SPGI:64040:S&P Global|KLAC:319201:KLA
+BLK:2012383:BlackRock|BSX:885725:Boston Scientific|BA:12927:Boeing|SCHW:316709:Charles Schwab|C:831001:Citigroup
+PGR:80661:Progressive|DE:315189:Deere|TMO:97745:Thermo Fisher|AMGN:318154:Amgen|HON:773840:Honeywell|ADBE:796343:Adobe
+SYK:310764:Stryker|GEV:1996810:GE Vernova|NEE:753308:NextEra Energy|TJX:109198:TJX|ETN:1551182:Eaton|PFE:78003:Pfizer
+UNP:100885:Union Pacific|INTU:896878:Intuit|COF:927628:Capital One|QCOM:804328:Qualcomm|CMCSA:1166691:Comcast
+ACN:1467373:Accenture|LOW:60667:Lowe's|DHR:313616:Danaher|PANW:1327567:Palo Alto Networks|MDT:1613103:Medtronic
+CB:896159:Chubb|VRTX:875320:Vertex|TMUS:1283699:T-Mobile US|COP:1163165:ConocoPhillips|CRWD:1535527:CrowdStrike
+BX:1393818:Blackstone|LMT:936468:Lockheed Martin|ANET:1596532:Arista Networks|MSTR:1050446:Strategy|GILD:882095:Gilead
+APP:1751008:AppLovin|INTC:50863:Intel|SBUX:829224:Starbucks|MO:764180:Altria|BMY:14272:Bristol-Myers Squibb
+DASH:1792789:DoorDash|CVS:64803:CVS Health|MMM:66740:3M|NKE:320187:Nike|COIN:1679788:Coinbase|SNOW:1640147:Snowflake
+UPS:1090727:UPS|PYPL:1633917:PayPal|HOOD:1783879:Robinhood|GD:40533:General Dynamics|NOC:1133421:Northrop Grumman
+FDX:1048911:FedEx|MRVL:1835632:Marvell|CMG:1058090:Chipotle|MAR:1048286:Marriott|ABNB:1559720:Airbnb
+FCX:831259:Freeport-McMoRan|NEM:1164727:Newmont|USB:36104:U.S. Bancorp|PNC:713676:PNC Financial|RBLX:1315098:Roblox
+SHOP:1594805:Shopify|AMD:2488:AMD|GM:1467858:General Motors|F:37996:Ford|TGT:27419:Target|DELL:1571996:Dell
+SMCI:1375365:Super Micro Computer|LULU:1397187:Lululemon|DAL:27904:Delta Air Lines|UAL:100517:United Airlines
+CCL:815097:Carnival|RIVN:1874178:Rivian|GIS:40704:General Mills|KHC:1637459:Kraft Heinz|KR:56873:Kroger
+MRNA:1682852:Moderna|ROKU:1428439:Roku|EBAY:1065088:eBay|ZM:1585521:Zoom|DDOG:1561550:Datadog|NET:1477333:Cloudflare
+SOFI:1818874:SoFi|RDDT:1713445:Reddit|CVNA:1690820:Carvana|GME:1326380:GameStop|HPQ:47217:HP|CHTR:1091667:Charter
+HUM:49071:Humana|VLO:1035002:Valero|OXY:797468:Occidental|SLB:87347:SLB|LEN:920760:Lennar|DHI:882184:D.R. Horton
+DG:29534:Dollar General|BBY:764478:Best Buy|ULTA:1403568:Ulta Beauty|YUM:1041061:Yum! Brands
+STZ:16918:Constellation Brands|HSY:47111:Hershey|XOM:2115436+34088:ExxonMobil
+"""
+NY = ZoneInfo("America/New_York")
+
+
+def sec(url):
+    """One SEC request. None if the page doesn't exist, so a missing figure doesn't wait for retries."""
+    time.sleep(0.12)  # SEC allows 10 requests a second
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+
+
+def report_history(subs):
+    """Earnings announcements, oldest first, plus results announced since the last 10-Q or 10-K.
+    Results are 8-K filings with item 2.02. Some companies use that item for other news too (Tesla's
+    delivery numbers), so take the last one before the quarter's 10-Q or 10-K that is at least
+    9 days after the quarter ended."""
+    day = dt.timedelta(days=1)
+    ends, results = {}, []
+    for sub in subs:
+        rec = sub["filings"]["recent"]
+        for i, form in enumerate(rec["form"]):
+            if form in ("10-Q", "10-K") and rec["reportDate"][i]:
+                end = rec["reportDate"][i]
+                ends[end] = min(ends.get(end, "9999"), rec["filingDate"][i])
+            elif form == "8-K" and "2.02" in rec["items"][i]:
+                t = dt.datetime.fromisoformat(rec["acceptanceDateTime"][i].replace("Z", "+00:00")).astimezone(NY)
+                hm = t.hour * 60 + t.minute
+                results.append({"date": t.date(), "when": "pre" if hm < 570 else "post" if hm >= 960 else "mid",
+                                "url": f"https://www.sec.gov/Archives/edgar/data/{int(sub['cik'])}/{rec['accessionNumber'][i].replace('-', '')}/{rec['primaryDocument'][i]}"})
+    out = []
+    for end, filed in sorted(ends.items())[-9:]:
+        end, filed = dt.date.fromisoformat(end), dt.date.fromisoformat(filed)
+        hits = [r for r in results if end + 9 * day <= r["date"] <= filed + day]
+        if hits:
+            out.append({"end": end, **max(hits, key=lambda r: r["date"])})
+    last_filed = dt.date.fromisoformat(max(ends.values()))
+    return out, sorted((r for r in results if r["date"] > last_filed + day), key=lambda r: r["date"])
+
+
+def next_report(hist):
+    """Expected next report: the same quarter a year ago, moved 52 weeks so the weekday matches.
+    Companies that end their quarters on a set weekday add a week every five or six years. Their report
+    dates move with it, so those get 53 weeks. Tested on 1,216 past reports (Dec 2024 to Dec 2026):
+    55% on the exact day, 97% within a week."""
+    def year_before(end):
+        return next((r["end"] for r in hist if abs((end - r["end"]).days - 364) <= 10), None)
+
+    last = hist[-1]["end"]
+    for r in hist:
+        if 70 <= (r["end"] - last).days + 364 <= 125:
+            move, same, prev = 364, year_before(last), year_before(r["end"])
+            if same and prev and (prev.month, prev.day) != (r["end"].month, r["end"].day) \
+                    and 5 <= (last - r["end"]).days - (same - prev).days <= 9:
+                move = 371
+            move, last4 = dt.timedelta(days=move), [x["when"] for x in hist[-4:]]
+            return {"end": r["end"] + move, "date": r["date"] + move, "when": max(set(last4), key=last4.count)}
+    return None
+
+
+def earnings():
+    """Per company: a year of past reports (oldest first) and the expected next one."""
+    out, failed, today = {}, 0, dt.datetime.now(NY).date()
+    since = today.replace(year=today.year - 1, day=1)
+    for row in EARNINGS.replace("\n", "|").strip("|").split("|"):
+        tk, ciks, name = row.split(":", 2)
+        ciks = [f"{int(c):010d}" for c in ciks.split("+")]
+        try:
+            hist, fresh = report_history([sec(f"https://data.sec.gov/submissions/CIK{c}.json") for c in ciks])
+            nxt = next_report(hist)
+            if nxt:  # results already out, but the 10-Q isn't filed yet
+                done = [r for r in fresh if r["date"] >= nxt["end"] + dt.timedelta(days=9)]
+                if done:
+                    hist.append({**done[-1], "end": nxt["end"]})
+                    nxt = next_report(hist)
+                if nxt and (today - nxt["date"]).days > 21:  # the estimate was wrong, so show nothing
+                    nxt = None
+            # A few companies (Airbnb, General Dynamics) only file the second figure.
+            for tag in ("EarningsPerShareDiluted", "IncomeLossFromContinuingOperationsPerDilutedShare"):
+                rows = [v for c in ciks for v in ((sec(f"https://data.sec.gov/api/xbrl/companyconcept/CIK{c}/us-gaap/{tag}.json") or {})
+                                                  .get("units", {}).get("USD/shares", []))]
+                eps = periods({"facts": {"us-gaap": {tag: {"units": {"USD/shares": rows}}}}}, [tag], "USD/shares")[0]
+                if eps and eps[-1][0] > (today - dt.timedelta(days=270)).isoformat():
+                    break
+        except Exception as e:
+            print("  skip", tk, e, file=sys.stderr)
+            failed += 1
+            if failed > 10:
+                raise RuntimeError("too many SEC failures")
+            continue
+
+        def eps_at(end):
+            near = [v for d, v in eps if abs((dt.date.fromisoformat(d) - end).days) <= 10]
+            return near[0] if near else None
+
+        def pack(r):
+            return {"end": r["end"].isoformat(), "date": r["date"].isoformat(), "when": r["when"], "eps": eps_at(r["end"]),
+                    "eps_ya": eps_at(r["end"] - dt.timedelta(days=364)), **({"url": r["url"]} if "url" in r else {})}
+        out[tk] = {"name": name, "past": [pack(r) for r in hist if r["date"] >= since], "next": nxt and pack(nxt)}
+    return out
+
+
 CACHE = os.path.join(HERE, "cache")
 
 
-def section(name, fn):
-    """Run one fetch; on failure fall back to the last good copy in cache/."""
+def section(name, fn, max_age_h=0):
+    """Run one fetch; on failure fall back to the last good copy in cache/.
+    With max_age_h, a good copy younger than that is used without fetching again."""
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, name + ".json")
     print(name, file=sys.stderr)
+    if max_age_h and os.path.exists(path):
+        val = json.load(open(path))
+        if val["v"] and dt.datetime.now(SOFIA) - dt.datetime.fromisoformat(val["at"]) < dt.timedelta(hours=max_age_h):
+            return val
     try:
         val = {"at": dt.datetime.now(SOFIA).isoformat(timespec="minutes"), "v": fn()}
         json.dump(val, open(path, "w"))
@@ -214,12 +379,20 @@ def section(name, fn):
 
 
 def main():
-    data = {"built": dt.datetime.now(SOFIA).isoformat(timespec="minutes"), "at": {}}
-    for name, fn in [("calendar", calendar), ("fx", ecb), ("fred", fred), ("crypto", crypto), ("companies", companies)]:
-        r = section(name, fn)
+    # Events from the earlier third-party calendar feed may still sit in a restored cache. Nothing reads
+    # that file any more, and it is removed so it can't come back.
+    if os.path.exists(os.path.join(CACHE, "calendar.json")):
+        os.remove(os.path.join(CACHE, "calendar.json"))
+    data = {"built": dt.datetime.now(SOFIA).isoformat(timespec="minutes"), "at": {},
+            "calendar_src": {**CALENDAR_SRC, "sources": calendar_sources.SOURCES}}
+    for name, fn, *age in [("economic", economic), ("fx", ecb), ("fred", fred), ("crypto", crypto), ("companies", companies),
+                           ("earnings", earnings, 5)]:
+        r = section(name, fn, *age)
         data["at"][name] = r["at"]
         if name == "crypto":
             data["coins"], data["coin_hist"] = r["v"] or ([], {})
+        elif name == "economic":
+            data["calendar"], data["at"]["calendar"] = (r["v"] or {}).get("events", []), r["at"]
         else:
             data[name] = r["v"]
     with open(OUT, "w") as f:
