@@ -1,6 +1,6 @@
 # Owlstreet
 
-Market information for everyday traders: one calendar for economic events, company earnings and IPOs, live countdowns, charts for forex, indexes, metals, energy, rates and crypto, and company profiles built from SEC filings.
+Market information for everyday traders: one calendar for economic events, company earnings and IPOs, live countdowns, charts for forex, indexes, metals, energy, rates and crypto, company profiles built from SEC filings, and official news.
 
 This is the first prototype. It is a static website: no server, no database and no API keys.
 
@@ -11,6 +11,7 @@ This is the first prototype. It is a static website: no server, no database and 
 | Home (`#home`) | Your watchlist: each visitor picks the stocks to follow from the 159 companies on the earnings calendar (by name or ticker, or with the stars in the Calendar and on company pages), saved in their browser; it shows each one's next earnings date and last EPS against a year ago. Next high-impact event, a chart, crypto movers, latest company filings and the high-impact countdown queue |
 | Calendar (`#calendar`) | One month grid for economic events, the earnings reports of about 160 large US companies, and US IPOs from SEC filings (tabs All, Economic, Earnings and IPOs). Filter by impact and currency, search everything, and click a day for its full list. Links can open a tab and a day, for example `#calendar-earnings-2027-01-28` or `#calendar-ipos-2026-11-19` |
 | Charts (`#markets`) | 88 markets, drawn by us with Lightweight Charts in the site's colour theme, as an area, a line or candles. Crypto, gold and silver go down to 5-minute prices (1D) and hourly prices (1W to 3M) from CoinGecko, loaded in the visitor's browser when the chart opens. Their candles at 1D, 1W and 1M are CoinGecko's own 30-minute and 4-hour candles, with each period's true high and low as wicks. Everything else is daily or monthly, the finest its free source publishes, so its candles are at least a week (or a quarter) long: a candle needs several prices inside it to have wicks |
+| News (`#news`, `#news-banks`, `#news-statistics`, `#news-companies`, `#news-watchlist`) | Headlines from the last 30 days: central bank releases (Fed, ECB, Bank of England, Bank of Japan, Bank of Canada, SNB, RBNZ), statistics releases (BEA, Census, ONS), and the companies' 8-K, 10-Q and 10-K filings. Search, and a tab for the watchlist's companies. Only the headline and a link to the source |
 | Companies (`#company-aapl` and so on) | All 159 companies on the earnings calendar: quarterly revenue, profit and EPS, cash, the next earnings date, recent SEC filings and insider trade reports. 18 of them also have a supply chain map (Apple, Microsoft, NVIDIA, Tesla, Amazon, Alphabet, Broadcom, AMD, Micron, Qualcomm, Intel, Meta, Netflix, Oracle, Walmart, Costco, Nike and Boeing): named suppliers, revenue by product and by region, and big customers, from the latest 10-K and the company's own news releases or filings |
 
 Settings (gear icon) holds the time zone, 12/24-hour clock, logo and colour style, and display options. They are saved in the visitor's browser.
@@ -25,6 +26,7 @@ Settings (gear icon) holds the time zone, 12/24-hour clock, logo and colour styl
 | ECB euro reference rates | About 30 currencies, daily |
 | FRED (St. Louis Fed) CSV downloads | Stock indexes, oil and gas, US yields, VIX, monthly IMF metal and farm prices |
 | CoinGecko public API | Crypto prices; gold and silver through the PAX Gold and Kinesis Silver tokens |
+| Official news feeds (RSS) | News headlines: Federal Reserve, ECB, Bank of England, Bank of Japan, Bank of Canada, Swiss National Bank, Reserve Bank of New Zealand, BEA, Census Bureau, ONS |
 | SEC EDGAR | Company details, filings, XBRL financials, past and expected earnings dates, and IPO filings (full-text search) |
 
 Each source's last good result is kept in `cache/`, so one failing source does not empty the page.
@@ -77,6 +79,10 @@ The SEC doesn't publish when an IPO will price, and the exchanges' IPO calendars
 3. priced: the final prospectus (424B4 or 424B1), filed around the first trading day.
 
 Companies that already file annual or quarterly reports are left out, as their offerings aren't IPOs, and so are commodity and crypto trusts. A withdrawn registration (RW) drops the company. Blank-check companies (SPACs, industry code 6770) are kept and marked. The All tab shows the last two steps; the IPOs tab also shows filings and a list of companies still waiting to price. The step runs when its last good copy is more than 6 hours old, and makes about 270 requests.
+
+### News
+
+`build_data.py` reads the official feeds in `NEWS_FEEDS` every hour and keeps the headlines from the past 30 days: headline, time and link only, so each release stays on its source's site. The reuse terms are the same as for the economic calendar, in `calendar_sources.py`. The Reserve Bank of Australia's and the BLS's feeds turn scripts away and are left out; Eurostat has no feed of its releases. Company news is built in the page from each company's latest SEC filings.
 
 ### Company pages
 
