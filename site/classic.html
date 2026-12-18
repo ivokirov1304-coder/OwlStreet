@@ -263,7 +263,7 @@ nav a[aria-current]{box-shadow:inset 0 -2px var(--amber)}
       <div class="bhead"><h1>Market</h1><span class="note" style="margin:0" id="mkAt"></span></div>
       <div class="scroll"><table class="mk" id="mk"></table></div>
     </div>
-    <p class="note">Daily closing prices from free official and open sources, not live quotes: ECB reference rates for currencies; FRED (Federal Reserve Bank of St. Louis) for oil, gas, metals, indexes and US Treasury yields; CoinGecko for crypto (updated about hourly). Yields change in percentage points. Trend is the last 3 months, or the last year for prices published monthly. <a href="index.html#markets">Charts on the main site ›</a></p>
+    <p class="note">Daily closing prices from free official and open sources, not live quotes: ECB reference rates for currencies; FRED (Federal Reserve Bank of St. Louis) for oil, gas, metals, indexes and US Treasury yields; CoinGecko for crypto (updated about hourly). Yields change in percentage points. 1 day is the last price against the trading day before it (the last 24 hours for crypto); prices published monthly have none. Trend is the last 3 months, or the last year for prices published monthly. <a href="index.html#markets">Charts on the main site ›</a></p>
   </section>
 </main>
 <footer class="wrap" id="foot"></footer>
@@ -617,16 +617,17 @@ function spark(s) {
 function market() {
   // Changes are counted back from each market's latest price, so a monthly series compares month with month.
   const back = (s, days) => { const k = addDays(s.at(-1)[0], -days); for (let i = s.length - 1; i >= 0; i--) if (s[i][0] <= k) return s[i][1]; return null; };
-  let html = '<thead><tr><th>Market</th><th>Last</th><th>Change</th><th>1 week</th><th>1 month</th><th>1 year</th><th>Trend</th><th>As of</th></tr></thead><tbody>';
+  let html = '<thead><tr><th>Market</th><th>Last</th><th>1 day</th><th>1 week</th><th>1 month</th><th>1 year</th><th>Trend</th><th>As of</th></tr></thead><tbody>';
   for (const [g, xs] of MK) {
     const ok = xs.filter(x => x.s?.length > 1); if (!ok.length) continue;
     html += `<tr class="g"><td colspan="8">${esc(g)}</td></tr>`;
     for (const x of ok) {
-      const s = x.s, l = s.at(-1), p = s.at(-2)[1], d = x.rate ? l[1] - p : (l[1] / p - 1) * 100;
+      // 1 day: the last price against the one before it, if that is at most 4 days earlier (a weekend in between is fine).
+      const s = x.s, l = s.at(-1), [pd, p] = s.at(-2), d = x.mo || addDays(pd, 4) < l[0] ? null : x.rate ? l[1] - p : (l[1] / p - 1) * 100;
       const ch = days => { const b = back(s, days); return b == null ? null : x.rate ? l[1] - b : (l[1] / b - 1) * 100; };
       const f = v => x.rate ? pts(v) : pct(v);
       html += `<tr><td class="nm"><b>${esc(x.n)}</b><span>${esc(x.by)}${x.unit && !x.rate ? ', ' + esc(x.unit) : ''}</span></td><td><b>${esc(num(l[1], x.dp))}${x.rate ? '%' : ''}</b></td>
-        <td class="${cls(d)}">${f(d)}${x.mo ? ' <span style="color:var(--mute)">mo.</span>' : ''}</td><td class="${cls(ch(7))}">${x.mo ? '–' : f(ch(7))}</td><td class="${cls(ch(30))}">${f(ch(30))}</td><td class="${cls(ch(365))}">${f(ch(365))}</td>
+        <td class="${cls(d)}">${f(d)}</td><td class="${cls(ch(7))}">${x.mo ? '–' : f(ch(7))}</td><td class="${cls(ch(30))}">${f(ch(30))}</td><td class="${cls(ch(365))}">${f(ch(365))}</td>
         <td>${spark(s.filter(y => y[0] >= addDays(l[0], x.mo ? -365 : -92)))}</td><td style="color:var(--mute)">${esc(kFmt(l[0], {month:'short', day:'numeric'}))}</td></tr>`;
     }
   }
@@ -634,7 +635,7 @@ function market() {
   const coins = (D.coins || []).filter(c => !STABLE.test(c.sym)).slice(0, 8);
   if (coins.length) {
     html += '<tr class="g"><td colspan="8">Crypto</td></tr>';
-    for (const c of coins) html += `<tr><td class="nm"><b>${esc(c.name)} (${esc(c.sym)})</b><span>CoinGecko, US dollars</span></td><td><b>$${esc(num(c.price))}</b></td><td class="${cls(c.ch24)}">${pct(c.ch24)} <span style="color:var(--mute)">24h</span></td>
+    for (const c of coins) html += `<tr><td class="nm"><b>${esc(c.name)} (${esc(c.sym)})</b><span>CoinGecko, US dollars</span></td><td><b>$${esc(num(c.price))}</b></td><td class="${cls(c.ch24)}">${pct(c.ch24)}</td>
       <td class="${cls(c.ch7)}">${pct(c.ch7)}</td><td>–</td><td>–</td><td></td><td style="color:var(--mute)">${esc(ago(D.at?.crypto))}</td></tr>`;
   }
   $('mk').innerHTML = html + '</tbody>';
