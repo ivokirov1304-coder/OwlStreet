@@ -158,11 +158,32 @@ h1 .star{width:40px;height:40px;margin-left:6px}h1 .star svg{width:26px;height:2
 .ev:first-child{border-top:0}
 #homeEvents .ev{grid-template-columns:64px 44px 10px minmax(0,1fr)}
 td.nm{white-space:normal}
-.homeg{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
+.homeg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
 .hmain{display:flex;flex-direction:column;gap:18px}.hmain .hero{margin:0}
 .hmain .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
 .hmain .next h1{font-size:clamp(24px,2.6vw,36px)}.hmain .next .cd{font-size:clamp(32px,4vw,48px)}
 .qside{position:sticky;top:118px;max-height:calc(100vh - 136px);overflow:auto;padding:18px;scrollbar-width:thin}
+.msum{font-size:clamp(26px,3vw,34px);margin:0}
+.sumtop{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.feat .head{align-items:flex-start}.feat .chart{height:360px}.fbox{height:400px}
+.fv{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:6px}.fv .p{font:700 28px "Space Grotesk",sans-serif}.fv .c{font-weight:600}
+#homeRange{margin-top:12px}
+.evcard .next{padding:20px;gap:10px}.evcard .next h1{font-size:clamp(22px,2.2vw,28px)}.evcard .next .cd{font-size:clamp(30px,3.4vw,42px)}
+.qfd{margin-top:12px}.qfd summary{cursor:pointer;color:var(--mute)}.qfd[open] summary{margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.tile{display:flex;flex-direction:column;gap:6px}
+.tile .tt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tile h3{margin:0;font-size:16px}.tile h3 button{all:unset;cursor:pointer}.tile h3 button:hover,.tile h3 button:focus-visible{text-decoration:underline}
+.tile .p{font:700 24px "Space Grotesk",sans-serif}
+.tile svg{width:100%;height:auto;display:block;margin-top:4px;overflow:visible}
+.tile svg text{fill:var(--mute);font-size:12px}
+.dom{display:flex;height:10px;border-radius:6px;overflow:hidden;margin-top:10px;background:var(--chip)}
+.dom i{display:block;height:100%}
+.doml{display:flex;flex-wrap:wrap;gap:4px 12px}.doml span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--c)}
+.hside{position:sticky;top:118px;max-height:calc(100vh - 136px);overflow:auto;scrollbar-width:thin}
+@media(max-width:1100px){.hside{position:static;max-height:none}.hmain{display:contents}.msum{order:1}.sumtop{order:2}.hside{order:3}.tiles{order:4}.hmain>.g2e{order:5}}
+@media(max-width:1300px){.sumtop{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.feat .chart{height:280px}.fbox{height:360px}}
 @media(max-width:1100px){.homeg{grid-template-columns:minmax(0,1fr)}.qside{position:static;max-height:none}}
 @media(max-width:1300px){.hmain .hero{grid-template-columns:minmax(0,1fr)}}
 .qf{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
@@ -334,21 +355,30 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
 <main class="wrap">
   <!-- HOME -->
   <section class="view" id="v-home"><div class="homeg"><div class="hmain">
-    <div class="hero">
-      <div class="next" id="next"></div>
-      <div class="card">
-        <div class="head"><h2 id="homeChartTitle">EUR/USD, last 12 months</h2>
-          <select id="homePick" aria-label="Home chart market"></select></div>
-        <div class="chart sm" id="homeChart"></div>
+    <h1 class="msum">Market summary</h1>
+    <div class="sumtop">
+      <div class="card feat">
+        <div class="head">
+          <div><h2 id="homeChartTitle">EUR/USD</h2><div class="fv" id="homeVal"></div></div>
+          <select id="homePick" aria-label="Featured chart market"></select>
+        </div>
+        <div class="chart" id="homeChart"></div>
+        <div class="tvbox fbox" id="homeLive" hidden></div>
+        <div class="pill sm" id="homeRange"></div>
         <p class="note" id="homeChartNote"></p>
       </div>
+      <div class="card evcard">
+        <div class="next" id="next"></div>
+        <div class="head" style="margin:16px 0 0"><h2 id="qT">Later this week</h2><span class="small mute" id="qSub"></span></div>
+        <div class="qlist" id="homeEvents"></div>
+        <details class="qfd"><summary class="small">Filter events</summary>
+          <div class="qf"><span class="small mute">Impact</span><div class="pill sm" id="qImp"></div></div>
+          <div class="qf"><span class="small mute">Currencies</span><div class="pill sm" id="qCur"></div></div>
+        </details>
+        <p class="note" id="cdNote"></p>
+      </div>
     </div>
-    <div class="card" id="wlCard">
-      <div class="head"><h2>Your watchlist</h2><span class="small mute" id="wlSub"></span></div>
-      <div class="wladd"><input type="search" class="dd-q" id="wlQ" placeholder="Add a stock: name or ticker" aria-label="Add a stock to your watchlist" autocomplete="off" spellcheck="false"><div class="wlsug" id="wlSug" role="list"></div></div>
-      <div id="wlList"></div>
-      <p class="note" id="wlNote"></p>
-    </div>
+    <div class="tiles" id="homeTiles"></div>
     <div class="grid g2e">
       <div class="card">
         <div class="head"><h2>Crypto movers</h2><span class="small mute">24 hours</span></div>
@@ -360,12 +390,13 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
       </div>
     </div>
     </div>
-    <aside class="card qside">
-      <div class="head" style="margin-bottom:10px"><h2 id="qT">The high impact queue</h2><span class="small mute" id="qSub"></span></div>
-      <div class="qf"><span class="small mute">Impact</span><div class="pill sm" id="qImp"></div></div>
-      <div class="qf"><span class="small mute">Currencies</span><div class="pill sm" id="qCur"></div></div>
-      <div class="qlist" id="homeEvents"></div>
-      <p class="note" id="cdNote"></p>
+    <aside class="hside">
+      <div class="card" id="wlCard">
+        <div class="head"><h2>Your watchlist</h2><span class="small mute" id="wlSub"></span></div>
+        <div class="wladd"><input type="search" class="dd-q" id="wlQ" placeholder="Add a stock: name or ticker" aria-label="Add a stock to your watchlist" autocomplete="off" spellcheck="false"><div class="wlsug" id="wlSug" role="list"></div></div>
+        <div id="wlList"></div>
+        <p class="note" id="wlNote"></p>
+      </div>
     </aside>
   </div>
   </section>
@@ -549,7 +580,7 @@ function applyTheme(){
     '--silver':`linear-gradient(135deg,${g[0]} 0%,${g[1]} 45%,${g[2]} 55%,${g[3]} 100%)`}).forEach(([k,v])=>r.setProperty(k,v));
   r.colorScheme = lum(bg) > .5 ? 'light' : 'dark';
 }
-const DEF = {theme:'silver-black', tz:'', h12:false, qImp:['High'], cur:[], chart:'EUR/USD', tape:true, motion:true};
+const DEF = {theme:'silver-black', tz:'', h12:false, qImp:['High'], cur:[], chart:'S&P 500', tape:true, motion:true};
 let S = {...DEF};
 try { Object.assign(S, JSON.parse(localStorage.getItem('owl.set')||'{}')); const z = localStorage.getItem('owl.tz'); if (z && !S.tz) S.tz = z; } catch {}
 const okTz = z => { try { new Intl.DateTimeFormat('en',{timeZone:z}); return true; } catch { return false; } };
@@ -654,6 +685,24 @@ function tvChart(box, symbol, interval, none) {
   w.appendChild(sc); box.appendChild(w);
 }
 const tvOff = box => { box.innerHTML = ''; delete box.dataset.k; };
+const rgba = (h, a) => h.startsWith('#') && h.length === 7 ? `rgba(${[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',')},${a})` : h;
+// TradingView's compact area chart with its own price and ranges (1 day to all), in the site's accent colour.
+function tvOverview(box, name, symbol) {
+  const key = ['ov', symbol, css('--bg'), css('--amber'), TZ].join('|');
+  if (box.dataset.k === key && box.firstChild) return;
+  box.dataset.k = key; box.innerHTML = '';
+  if (!LIVE_OK) { box.innerHTML = '<div class="cmsg">TradingView charts open on the hosted Owlstreet website. This preview inside Claude can\'t embed them.</div>'; return; }
+  const acc = css('--amber'), w = document.createElement('div'); w.className = 'tradingview-widget-container';
+  w.innerHTML = `<div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/symbols/${esc(symbol.replace(':','-'))}/" rel="noopener nofollow" target="_blank">${esc(name)} chart by TradingView</a></div>`;
+  const sc = document.createElement('script');
+  sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js'; sc.async = true;
+  sc.textContent = JSON.stringify({symbols:[[name, symbol+'|1D']], chartOnly:false, width:'100%', height:'100%', autosize:true, locale:'en',
+    colorTheme: lum(css('--bg')) > .5 ? 'light' : 'dark', isTransparent:false, backgroundColor:css('--panel'), showVolume:false, showMA:false, hideDateRanges:false, hideMarketStatus:false,
+    hideSymbolLogo:false, scalePosition:'right', scaleMode:'Normal', fontSize:'10', noTimeScale:false, valuesTracking:'1', changeMode:'price-and-percent',
+    chartType:'area', lineWidth:2, lineType:0, dateRanges:['1d|1','1m|30','3m|60','12m|1D','60m|1W','all|1M'],
+    lineColor:acc, topColor:rgba(acc,.3), bottomColor:rgba(acc,0), fontColor:css('--mute'), gridLineColor:css('--line'), widgetFontColor:css('--ink')});
+  w.appendChild(sc); box.appendChild(w);
+}
 const mOptions = tv => GROUPS.map(g=>{ const ks=[...(tv?Object.keys(tvOnly):[]), ...Object.keys(markets)].filter(k=>(markets[k]||tvOnly[k]).group===g); return ks.length?`<optgroup label="${esc(g)}">${ks.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('')}</optgroup>`:''; }).join('');
 const STABLE = /^(USDT|USDC|USDS|USDE|DAI|FDUSD|PYUSD|USD1|BUIDL|FIGR_HELOC|LEO|WBTC|STETH|WSTETH|WEETH|WBETH)$/;
 const tradable = (D.coins||[]).filter(c=>!STABLE.test(c.sym));
@@ -719,24 +768,9 @@ function tape() {
 
 // ---------- home ----------
 function home() {
-  const now = new Date();
-  const upcoming = events.filter(e => e.d > now && e.impact==='High' && follow(e));
-  const n = upcoming[0];
-  if (n) {
-    const same = upcoming.filter(e => +e.d === +n.d && e.cur === n.cur), s = srcOf(n);
-    $('next').innerHTML = `<div class="k">Next high impact event</div>
-      <h1>${same.map(e=>esc(e.title)).join(' · ')}</h1>
-      <div class="cd num" id="cd"></div>
-      <div class="row"><div><b>Currency</b>${esc(n.cur)}</div><div><b>When (${esc(tzName(TZ))})</b>${esc(fmtDay(n.d))}, ${evTime(n)}</div>
-      <div><b>Previous</b>${esc(n.prev||'–')}${n.per?` <span class="small">(${esc(n.per)})</span>`:''}</div>
-      <div><b>Source</b>${s.url?`<a href="${esc(n.url||s.url)}" target="_blank" rel="noopener">${esc(s.short)}</a>`:'–'}</div></div>`;
-    $('cd').dataset.cd = +n.d;
-  } else {
-    $('next').innerHTML = `<div class="k">This week</div><h1>No more high impact events this week</h1><p>${esc(SRC.note)}</p>`;
-  }
   renderQueue();
   watchView();
-  const lastEv = events.at(-1)?.d;
+  const now = new Date(), lastEv = events.at(-1)?.d;
   $('cdNote').textContent = lastEv && lastEv - now < 7*864e5 ? `${SRC.name} has published events up to ${fmtDay(lastEv)} so far. ${SRC.note}` : '';
 
   const coins = [...tradable].sort((a,b)=>Math.abs(b.ch24)-Math.abs(a.ch24)).slice(0,8);
@@ -745,36 +779,109 @@ function home() {
   const fl = Object.entries(D.companies||{}).flatMap(([tk,c]) => c.filings.filter(f=>f.form!=='4').map(f=>({...f,tk}))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,9);
   $('homeFilings').innerHTML = fl.map(f=>filRow(f, f.tk)).join('');
 
-  const opts = Object.keys(markets);
-  let sel = opts.includes(S.chart) ? S.chart : opts[0];
+  homeTiles();
+
+  // Featured chart: our own chart, or TradingView's for the indexes only it can show (hosted site only).
+  const opts = [...(LIVE_OK ? Object.keys(tvOnly) : []), ...Object.keys(markets)];
+  let sel = opts.includes(S.chart) ? S.chart : opts.includes('EUR/USD') ? 'EUR/USD' : opts[0];
   const draw = () => {
     $('homePick').value = sel;
-    const m = markets[sel]; if(!m) return;
-    $('homeChartTitle').textContent = `${sel.replace(/ \(.*/,'')}, last 12 months`;
-    const s = m.s.filter(x=>x[0]>=since(365)); if (s.length<2) return;
+    const t = tvOnly[sel], m = markets[sel] || t; if(!m) return;
+    $('homeChartTitle').textContent = sel;
+    $('homeChart').hidden = $('homeRange').hidden = $('homeVal').hidden = !!t; $('homeLive').hidden = !t;
+    if (t) {
+      charts.splice(0).forEach(c=>{try{c.remove()}catch{}});
+      $('homeChartNote').textContent = `${t.tv.startsWith('NASDAQ:') ? 'The ONEQ fund, whose price follows the index (delayed)' : t.by + "'s price that follows the index"}, by TradingView. The index's own values can only be shown on TradingView's site.`;
+      return tvOverview($('homeLive'), sel, t.tv);
+    }
+    tvOff($('homeLive'));
+    const rs = ['1M','3M','6M','1Y','3Y'], r = rs.includes(home.range) ? home.range : '1Y';
+    $('homeRange').innerHTML = rs.map(x=>`<button data-r="${x}" aria-pressed="${x===r}">${x}</button>`).join('');
+    let s = m.s.filter(x=>x[0]>=since(RANGES[r])); if (s.length<2) s = m.s.slice(-2);
     const c = mkChart($('homeChart'), {handleScroll:false, handleScale:false}); if(!c) return;
     addLine(c, s).setData(toPts(s)); c.timeScale().fitContent();
-    const ch = (s.at(-1)[1]/s[0][1]-1)*100;
-    $('homeChartNote').innerHTML = `Last ${esc(px(s.at(-1)[1]))} on ${esc(s.at(-1)[0])}, <span class="${cls(ch)}">${pct(ch)}</span> over the period. Source: ${esc(m.src)}.`;
+    const ch = (s.at(-1)[1]/s[0][1]-1)*100, day = chg(m.s);
+    $('homeVal').innerHTML = `<span class="p num">${esc(px(s.at(-1)[1]))}</span><span class="c num ${cls(day)}">${pct(day)} ${m.monthly?'month':'day'}</span><span class="c num ${cls(ch)}">${pct(ch)} ${r}</span>`;
+    $('homeChartNote').textContent = `Last value ${s.at(-1)[0]}. Source: ${m.src}.`;
   };
-  $('homePick').innerHTML = mOptions();
+  $('homePick').innerHTML = mOptions(LIVE_OK);
   $('homePick').onchange = e => { sel = S.chart = e.target.value; saveS(); draw(); };
+  $('homeRange').onclick = e => { const b=e.target.closest('button'); if(b){ home.range=b.dataset.r; draw(); } };
   home.draw = draw; draw();
 }
+// Three small tiles under the featured chart: the whole crypto market, the dollar and the US yield curve.
+const svgEl = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" role="img">${body}</svg>`;
+function spark(s, w=280, h=60) {
+  const v = s.map(x=>x[1]), lo = Math.min(...v), hi = Math.max(...v), sp = hi-lo || 1;
+  const pts = v.map((y,i)=>`${(i/(v.length-1)*w).toFixed(1)},${(h-3-(y-lo)/sp*(h-6)).toFixed(1)}`).join(' ');
+  const col = v.at(-1) >= v[0] ? 'var(--up)' : 'var(--down)';
+  return svgEl(w, h, `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`);
+}
+function curveSvg(cv, w=280, h=130) {
+  const lines = [['year','var(--mute)','4 4'], ['now','var(--amber)','']].filter(([k])=>cv.c[k]);
+  const all = lines.flatMap(([k])=>cv.c[k][1]), lo = Math.floor(Math.min(...all)*4)/4, hi = Math.ceil(Math.max(...all)*4)/4, sp = hi-lo || 1;
+  const L = 34, B = 20, x = i => L + i/(cv.m.length-1)*(w-L-6), y = v => 4 + (hi-v)/sp*(h-B-8);
+  const grid = [lo, (lo+hi)/2, hi].map(v=>`<line x1="${L}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v)+3}">${v.toFixed(2)}</text>`).join('');
+  const labs = cv.m.map((m,i)=> i%2 ? '' : `<text x="${x(i)}" y="${h-4}" text-anchor="middle">${m}</text>`).join('');
+  const pl = lines.map(([k,col,dash])=>`<polyline points="${cv.c[k][1].map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linejoin="round"/>`).join('');
+  return svgEl(w, h, grid + labs + pl);
+}
+function homeTiles() {
+  const t = [], g = D.cglobal, cv = D.curve, dx = markets['US dollar index (broad)'];
+  const head = (title, mkName, right) => `<div class="tt"><h3>${mkName ? `<button data-mk="${esc(mkName)}">${esc(title)} ›</button>` : esc(title)}</h3>${right||''}</div>`;
+  if (g?.cap) {
+    const cols = ['var(--amber)', 'var(--up)', 'var(--md)'], rest = Math.max(0, 100 - g.dom.reduce((a,x)=>a+x[1],0));
+    t.push(`<div class="card tile">${head('Crypto market cap', 'Bitcoin (BTC/USD)')}
+      <div><span class="p num">$${esc(big(g.cap))}</span> <span class="num ${cls(g.ch24)}">${pct(g.ch24)} 24h</span></div>
+      <div class="dom" aria-hidden="true">${g.dom.map((x,i)=>`<i style="width:${x[1]}%;background:${cols[i]}"></i>`).join('')}<i style="width:${rest}%;background:var(--line)"></i></div>
+      <div class="doml small mute">${g.dom.map((x,i)=>`<span style="--c:${cols[i]}">${esc(x[0])} ${x[1].toFixed(1)}%</span>`).join('')}<span style="--c:var(--line)">Other ${rest.toFixed(1)}%</span></div>
+      <p class="note">Share of the whole market. ${cgLink}, ${esc(ago(D.at?.cglobal))}.</p></div>`);
+  }
+  if (dx) {
+    const s = dx.s.filter(x=>x[0]>=since(92)), d = chg(dx.s), r3 = (s.at(-1)[1]/s[0][1]-1)*100;
+    t.push(`<div class="card tile">${head('US dollar index', 'US dollar index (broad)')}
+      <div><span class="p num">${s.at(-1)[1].toFixed(2)}</span> <span class="num ${cls(d)}">${pct(d)} day</span> <span class="num ${cls(r3)}">${pct(r3)} 3M</span></div>
+      ${spark(s)}<p class="note">Last 3 months of the Fed's broad dollar index against the currencies the US trades with most, to ${esc(s.at(-1)[0])}. Source: Federal Reserve via FRED.</p></div>`);
+  }
+  if (cv?.c?.now) {
+    const i10 = cv.m.indexOf('10Y'), i2 = cv.m.indexOf('2Y'), n = cv.c.now[1], spread = n[i10]-n[i2];
+    t.push(`<div class="card tile">${head('US yield curve', 'US 10-year yield')}
+      <div><span class="p num">${n[i10].toFixed(2)}%</span> <span class="mute small">10-year</span> <span class="num ${cls(spread)}">${spread>0?'+':''}${spread.toFixed(2)}</span> <span class="mute small">10Y − 2Y</span></div>
+      ${curveSvg(cv)}
+      <div class="doml small mute"><span style="--c:var(--amber)">${esc(dateF(cv.c.now[0],{day:'numeric',month:'short',year:'numeric'}))}</span>${cv.c.year?`<span style="--c:var(--mute)">${esc(dateF(cv.c.year[0],{day:'numeric',month:'short',year:'numeric'}))}</span>`:''}</div>
+      <p class="note">Treasury yields from 1 month to 30 years. Source: Federal Reserve (H.15) via FRED.</p></div>`);
+  }
+  $('homeTiles').innerHTML = t.join('');
+}
+$('homeTiles').onclick = e => { const b = e.target.closest('[data-mk]'); if (b && markets[b.dataset.mk]) { mk.sel = b.dataset.mk; mk.mode = 'own'; location.hash = 'markets'; } };
 const cdText = ms => { const s=Math.max(0,ms/1000|0); return `${s>=86400?(s/86400|0)+'d ':''}${String((s%86400)/3600|0).padStart(2,'0')}h ${String((s%3600)/60|0).padStart(2,'0')}m ${String(s%60).padStart(2,'0')}s`; };
 setInterval(()=>tickAll(), 1000);
 const WEEK = 7*864e5;
+// Monday of the week a time falls in, in the site's time zone, as YYYY-MM-DD
+const weekOf = t => { const k = dayKey(new Date(t)), n = Date.parse(k+'T12:00:00Z'); return new Date(n - ((new Date(n).getUTCDay()+6)%7)*864e5).toISOString().slice(0,10); };
+function nextView(g) {
+  if (!g) { $('next').innerHTML = `<div class="k">Coming up</div><h1>No events for these filters yet</h1><p>${esc(SRC.note)}</p>`; return; }
+  const n = g.es[0], s = srcOf(n), imp = ['High','Medium','Low'].find(i => g.es.some(e => e.impact === i));
+  $('next').innerHTML = `<div class="k">Next ${imp.toLowerCase()} impact event</div>
+    <h1>${g.es.map(e=>esc(e.title)).join(' · ')}</h1>
+    <div class="cd num" data-cd="${g.d}">${cdText(g.d-Date.now())}</div>
+    <div class="row"><div><b>Currency</b>${esc(n.cur)}</div><div><b>When (${esc(tzName(TZ))})</b>${esc(fmtDay(n.d))}, ${evTime(n)}</div>
+    <div><b>Previous</b>${esc(n.prev||'–')}${n.per?` <span class="small">(${esc(n.per)})</span>`:''}</div>
+    <div><b>Source</b>${s.url?`<a href="${esc(n.url||s.url)}" target="_blank" rel="noopener">${esc(s.short)}</a>`:'–'}</div></div>`;
+}
 const dmy = d => new Intl.DateTimeFormat('en-GB',{timeZone:TZ,weekday:'short',day:'numeric',month:'short'}).format(d);
 function renderQueue() {
   const box = $('homeEvents'); if (!box) return;
   const now = Date.now();
   const grp = [];
   for (const e of events.filter(inQ)) { const g = grp.find(g => +g.d === +e.d && g.cur === e.cur); g ? g.es.push(e) : grp.push({d:+e.d, cur:e.cur, es:[e]}); }
-  const up = grp.filter(g => g.d > now && g.d - now < WEEK);
-  const out = grp.filter(g => g.d <= now && now - g.d < 864e5).slice(-1);
+  // The next event, then the rest of the same week (Monday to Sunday in the site's time zone).
+  const ahead = grp.filter(g => g.d > now), wk = ahead.length ? weekOf(ahead[0].d) : '';
+  const up = ahead.filter(g => weekOf(g.d) === wk);
   renderQueue.head = up[0]?.d; renderQueue.at = now;
-  $('qT').textContent = S.qImp.length===1&&S.qImp[0]==='High' ? 'The high impact queue' : 'The countdown queue';
-  $('qSub').textContent = up.length ? `${up.length} in line over the next 7 days` : 'Queue empty';
+  nextView(up[0]);
+  $('qT').textContent = !wk || wk === weekOf(now) ? 'Later this week' : `Later that week`;
+  $('qSub').textContent = wk ? `${dateF(wk,{day:'numeric',month:'short'})} – ${dateF(new Date(Date.parse(wk)+6*864e5).toISOString().slice(0,10),{day:'numeric',month:'short'})}` : '';
   const row = (g, i, kind, prev) => {
     const fp = g.es.filter(e=>e.act||e.prev).map(figs).join(' &nbsp; ');
     const tag = kind==='out' ? 'RELEASED' : i===0 ? 'NEXT UP' : 'IN LINE';
@@ -792,7 +899,7 @@ function renderQueue() {
   let lastDay = '';
   const today = dayKey(new Date(now)), tmr = dayKey(new Date(now+864e5));
   const dayHead = g => { const k = dayKey(new Date(g.d)); if (k === lastDay) return ''; lastDay = k; return `<div class="qday">${k===today?'Today':k===tmr?'Tomorrow':esc(fmtDay(new Date(g.d)))}</div>`; };
-  box.innerHTML = out.map(g=>dayHead(g)+row(g,0,'out')).join('') + (up.map((g,i)=>dayHead(g)+row(g,i,'up', i?up[i-1].d:lastOut)).join('') || '<p class="mute" style="margin-top:12px">Nothing in the queue for these filters in the next 7 days.</p>');
+  box.innerHTML = up.slice(1).map((g,j)=>dayHead(g)+row(g,j+1,'up', up[j].d)).join('') || `<p class="mute" style="margin-top:8px">${!up.length ? '' : S.qImp.join()==='High' ? 'No other high impact events that week. Open Filter events to add medium ones.' : 'Nothing else that week for these filters.'}</p>`;
   $('qImp').innerHTML = ['High','Medium','Low'].map(i=>`<button data-i="${i}" aria-pressed="${S.qImp.includes(i)}"><span class="dot ${i}" style="display:inline-block;margin-right:6px"></span>${i}</button>`).join('');
   $('qCur').innerHTML = `<button data-c="" aria-pressed="${!S.cur.length}">All</button>` + allCur.map(c=>`<button data-c="${esc(c)}" aria-pressed="${S.cur.includes(c)}">${esc(c)}</button>`).join('');
   tickAll();

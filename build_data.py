@@ -111,13 +111,17 @@ FRED = {
 }
 
 
+def fred_csv(sid):
+    # FRED drops urllib connections; plain curl works.
+    return subprocess.run(["curl", "-sf", "-m", "60", "--retry", "2", f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"],
+                          capture_output=True, check=True, text=True).stdout
+
+
 def fred():
     out = {}
     for sid, (name, group, unit, src) in FRED.items():
         try:
-            # FRED drops urllib connections; plain curl works.
-            text = subprocess.run(["curl", "-sf", "-m", "60", "--retry", "2", f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"],
-                                  capture_output=True, check=True, text=True).stdout
+            text = fred_csv(sid)
         except Exception as e:
             print("  skip", sid, e, file=sys.stderr)
             continue
@@ -570,6 +574,44 @@ def news():
 CACHE = os.path.join(HERE, "cache")
 
 
+# US Treasury yield curve for the Home page: constant-maturity yields from the Federal Reserve's H.15 release
+# (public domain), on the latest day every maturity has a value, a month before and a year before.
+CURVE = [("1M", "DGS1MO"), ("3M", "DGS3MO"), ("6M", "DGS6MO"), ("1Y", "DGS1"), ("2Y", "DGS2"), ("3Y", "DGS3"),
+         ("5Y", "DGS5"), ("7Y", "DGS7"), ("10Y", "DGS10"), ("20Y", "DGS20"), ("30Y", "DGS30")]
+
+
+def curve():
+    cutoff = (dt.date.today() - dt.timedelta(days=420)).isoformat()
+    ser = {}
+    for m, sid in CURVE:
+        rows = {}
+        for line in fred_csv(sid).splitlines()[1:]:
+            d, _, v = line.partition(",")
+            if d >= cutoff and v not in ("", "."):
+                rows[d] = round(float(v), 3)
+        ser[m] = rows
+    days = sorted(set.intersection(*(set(r) for r in ser.values())))
+    last = dt.date.fromisoformat(days[-1])
+    def on_or_before(back):
+        t = (last - dt.timedelta(days=back)).isoformat()
+        ok = [d for d in days if d <= t]
+        return ok[-1] if ok else None
+    out = {}
+    for k, d in (("now", days[-1]), ("month", on_or_before(30)), ("year", on_or_before(365))):
+        if d:
+            out[k] = [d, [ser[m][d] for m, _ in CURVE]]
+    return {"m": [m for m, _ in CURVE], "c": out}
+
+
+# Whole crypto market from CoinGecko's free /global: total market cap, its 24-hour change and the biggest coins' shares.
+def cglobal():
+    time.sleep(8)
+    d = json.loads(get("https://api.coingecko.com/api/v3/global"))["data"]
+    dom = sorted(d["market_cap_percentage"].items(), key=lambda x: -x[1])[:3]
+    return {"cap": d["total_market_cap"]["usd"], "ch24": d.get("market_cap_change_percentage_24h_usd"),
+            "dom": [[k.upper(), round(v, 2)] for k, v in dom]}
+
+
 def section(name, fn, max_age_h=0):
     """Run one fetch; on failure fall back to the last good copy in cache/.
     With max_age_h, a good copy younger than that is used without fetching again."""
@@ -596,7 +638,8 @@ def main():
         os.remove(os.path.join(CACHE, "calendar.json"))
     data = {"built": dt.datetime.now(SOFIA).isoformat(timespec="minutes"), "at": {},
             "calendar_src": {**CALENDAR_SRC, "sources": calendar_sources.SOURCES}}
-    for name, fn, *age in [("economic", economic), ("fx", ecb), ("fred", fred), ("crypto", crypto), ("profiles", companies),
+    for name, fn, *age in [("economic", economic), ("fx", ecb), ("fred", fred), ("curve", curve, 3), ("crypto", crypto),
+                           ("cglobal", cglobal), ("profiles", companies),
                            ("earnings", earnings, 5), ("ipos", ipos, 6), ("news", news)]:
         r = section(name, fn, *age)
         data["at"][name] = r["at"]
