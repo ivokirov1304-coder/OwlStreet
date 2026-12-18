@@ -133,10 +133,6 @@ def fred():
     return out
 
 
-COMPANIES = {
-    "AAPL": "0000320193", "MSFT": "0000789019", "NVDA": "0001045810",
-    "TSLA": "0001318605", "AMZN": "0001018724", "GOOGL": "0001652044",
-}
 
 
 def after_split(rows):
@@ -179,42 +175,6 @@ def periods(facts, tags, unit="USD"):
     return sorted(q.items())[-12:], sorted(a.items())[-6:]
 
 
-def companies():
-    out = {}
-    for tk, cik in COMPANIES.items():
-        time.sleep(0.3)
-        sub = json.loads(get(f"https://data.sec.gov/submissions/CIK{cik}.json"))
-        time.sleep(0.3)
-        facts = json.loads(get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"))
-        rec = sub["filings"]["recent"]
-        filings = []
-        for i in range(len(rec["form"])):
-            if rec["form"][i] in ("10-K", "10-Q", "8-K", "DEF 14A", "S-1", "4") and len(filings) < 40:
-                acc = rec["accessionNumber"][i].replace("-", "")
-                filings.append({"form": rec["form"][i], "date": rec["filingDate"][i],
-                                "desc": rec["primaryDocDescription"][i],
-                                "items": rec.get("items", [""] * 9999)[i],
-                                "url": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc}/{rec['primaryDocument'][i]}"})
-        rev_tags = ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet"]
-        rev = periods(facts, rev_tags)
-        ni = periods(facts, ["NetIncomeLoss", "ProfitLoss"])
-        eps = periods(facts, ["EarningsPerShareDiluted"], "USD/shares")
-        addr = sub.get("addresses", {}).get("business", {})
-        out[tk] = {
-            "name": sub["name"], "cik": cik, "sic": sub.get("sicDescription", ""),
-            "exchange": ", ".join(sub.get("exchanges", []) or []), "fy_end": sub.get("fiscalYearEnd", ""),
-            "state": sub.get("stateOfIncorporation", ""),
-            "hq": ", ".join(x for x in [addr.get("city"), addr.get("stateOrCountryDescription")] if x),
-            "website": sub.get("website", ""),
-            "rev_q": rev[0], "rev_a": rev[1], "ni_q": ni[0], "ni_a": ni[1], "eps_q": eps[0],
-            "cash": (lambda v: v[-1] if v else None)(sorted(
-                (x["end"], x["val"]) for x in facts["facts"]["us-gaap"].get("CashAndCashEquivalentsAtCarryingValue", {}).get("units", {}).get("USD", []))),
-            "filings": filings,
-        }
-        print("  sec", tk, len(out[tk]["rev_q"]), "quarters", file=sys.stderr)
-    return out
-
-
 # Large US companies in the earnings calendar. ticker:SEC number:name. Two numbers mean the company
 # moved to a new SEC registration and its older reports sit under the second one.
 EARNINGS = """
@@ -251,6 +211,127 @@ DG:29534:Dollar General|BBY:764478:Best Buy|ULTA:1403568:Ulta Beauty|YUM:1041061
 STZ:16918:Constellation Brands|HSY:47111:Hershey|XOM:2115436+34088:ExxonMobil
 """
 NY = ZoneInfo("America/New_York")
+
+
+def earnings_list():
+    """(ticker, [SEC numbers], name) for each company in EARNINGS."""
+    for row in EARNINGS.replace("\n", "|").strip("|").split("|"):
+        tk, ciks, name = row.split(":", 2)
+        yield tk, [f"{int(c):010d}" for c in ciks.split("+")], name
+
+
+# The figures on each company page, from the SEC's XBRL data one concept at a time (the whole-company file is
+# several megabytes for the biggest companies). Companies tag revenue differently: banks report net revenue,
+# others use one of three tags, some of which can hold only part of revenue. So the revenue tag is the one with
+# the biggest recent full year, except that a bank's net revenue wins when it files one.
+REV_TAGS = ["RevenuesNetOfInterestExpense", "RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet",
+            "RevenueFromContractWithCustomerIncludingAssessedTax", "RegulatedAndUnregulatedOperatingRevenue"]
+NI_TAGS = ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"]
+EPS_TAGS = ["EarningsPerShareDiluted", "IncomeLossFromContinuingOperationsPerDilutedShare"]
+CASH_TAGS = ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "CashAndDueFromBanks", "Cash"]
+
+
+def concept(ciks, tag, unit="USD"):
+    return [v for c in ciks for v in ((sec(f"https://data.sec.gov/api/xbrl/companyconcept/CIK{c}/us-gaap/{tag}.json") or {})
+                                      .get("units", {}).get(unit, []))]
+
+
+def facts_of(tag, rows, unit="USD"):
+    return {"facts": {"us-gaap": {tag: {"units": {unit: rows}}}}}
+
+
+def recent_q(tag, rows, unit="USD", days=400):
+    """True when the tag has a quarter that ended in the last `days` days (some tags only hold year-to-date figures)."""
+    q = periods(facts_of(tag, rows, unit), [tag], unit)[0]
+    return bool(q) and q[-1][0] >= (dt.date.today() - dt.timedelta(days=days)).isoformat()
+
+
+def first_recent(ciks, tags, unit="USD", days=400):
+    """Quarters and years from the first tag with a quarter in the last `days` days. Tags tried before it fill older periods."""
+    got = []
+    for tag in tags:
+        got.append((tag, concept(ciks, tag, unit)))
+        if recent_q(tag, got[-1][1], unit, days):
+            got.insert(0, got.pop())  # periods() lets the first tag win
+            break
+    return periods({"facts": {"us-gaap": {t: {"units": {unit: r}} for t, r in got}}}, [t for t, _ in got], unit)
+
+
+PROFILE_AGE_H, PROFILES_PER_RUN = 12, 40
+
+
+def companies():
+    """Refreshes at most PROFILES_PER_RUN companies a run, oldest first, each when its copy is PROFILE_AGE_H hours old.
+    All 159 at once take about ten minutes, which with the other steps could pass the workflow's 20-minute limit."""
+    path = os.path.join(CACHE, "profiles.json")
+    prev = (json.load(open(path)).get("v") or {}) if os.path.exists(path) else {}
+    now = dt.datetime.now(SOFIA)
+    due = lambda tk: not prev.get(tk, {}).get("at") or now - dt.datetime.fromisoformat(prev[tk]["at"]) > dt.timedelta(hours=PROFILE_AGE_H)
+    todo = sorted((r for r in earnings_list() if due(r[0])), key=lambda r: prev.get(r[0], {}).get("at") or "")[:PROFILES_PER_RUN]
+    keep = {r[0] for r in earnings_list()}
+    out, failed = {tk: v for tk, v in prev.items() if tk in keep}, 0
+    soon = (dt.date.today() - dt.timedelta(days=400)).isoformat()
+    for tk, ciks, short in todo:
+        try:
+            sub = sec(f"https://data.sec.gov/submissions/CIK{ciks[0]}.json")
+            if not sub:
+                raise RuntimeError("no filing list")
+            # Revenue: the tag with the biggest latest full year among those with recent figures.
+            rev_rows = {t: concept(ciks, t) for t in REV_TAGS}
+            recent = {t: periods(facts_of(t, r), [t]) for t, r in rev_rows.items() if recent_q(t, r)}
+            if "RevenuesNetOfInterestExpense" in recent:
+                best = "RevenuesNetOfInterestExpense"
+            else:
+                best = max(recent, key=lambda t: (recent[t][1][-1][1] if recent[t][1] else 0, len(recent[t][0])), default=None)
+            order = ([best] if best else []) + [t for t in REV_TAGS if t != best]
+            rev = periods({"facts": {"us-gaap": {t: {"units": {"USD": rev_rows[t]}} for t in order}}}, order)
+            ni = first_recent(ciks, NI_TAGS)
+            eps = first_recent(ciks, EPS_TAGS, "USD/shares")
+            # A figure the company stopped filing in a form we can read would show as its latest: drop it.
+            rev, ni, eps = [x if x[0] and x[0][-1][0] >= soon else ([], []) for x in (rev, ni, eps)]
+            cash = None
+            for tag in CASH_TAGS:
+                rows = sorted((v["end"], v["val"]) for v in concept(ciks, tag) if "start" not in v)
+                if rows and rows[-1][0] >= soon:
+                    cash = rows[-1]
+                    break
+        except Exception as e:
+            print("  skip", tk, e, file=sys.stderr)
+            failed += 1
+            if failed > 10:
+                raise RuntimeError("too many SEC failures")
+            continue
+        # The 8 latest main filings, and the dates of up to 30 insider trade reports. Banks file thousands of
+        # bond prospectuses, which can push their reports out of the latest 1,000, so older pages are read too.
+        filings, ins = [], []
+        pages = [sub["filings"]["recent"]] + [f["name"] for f in sub["filings"].get("files", [])[:3]]
+        for rec in pages:
+            if isinstance(rec, str):
+                if len(filings) >= 4:
+                    break
+                rec = sec("https://data.sec.gov/submissions/" + rec) or {"form": []}
+            for i in range(len(rec["form"])):
+                f = rec["form"][i]
+                if f == "4" and len(ins) < 30:
+                    ins.append(rec["filingDate"][i])
+                elif f in ("10-K", "10-Q", "8-K", "DEF 14A", "S-1", "20-F", "6-K", "40-F") and len(filings) < 8:
+                    acc = rec["accessionNumber"][i].replace("-", "")
+                    filings.append({"form": f, "date": rec["filingDate"][i], "desc": rec["primaryDocDescription"][i],
+                                    "items": rec.get("items", [""] * 9999)[i],
+                                    "url": f"https://www.sec.gov/Archives/edgar/data/{int(ciks[0])}/{acc}/{rec['primaryDocument'][i]}"})
+        addr = sub.get("addresses", {}).get("business", {})
+        out[tk] = {
+            "name": sub["name"], "short": short, "cik": ciks[0], "sic": sub.get("sicDescription", ""),
+            "exchange": ", ".join(dict.fromkeys(x for x in sub.get("exchanges", []) or [] if x)), "fy_end": sub.get("fiscalYearEnd", "") or "",
+            "state": sub.get("stateOfIncorporation", ""),
+            "hq": ", ".join(x for x in [addr.get("city"), addr.get("stateOrCountryDescription")] if x),
+            "website": sub.get("website", ""),
+            "rev_q": rev[0], "rev_a": rev[1], "ni_q": ni[0], "ni_a": ni[1], "eps_q": eps[0], "cash": cash,
+            "rev_tag": best, "filings": filings, "ins": [len(ins), ins[-1], ins[0]] if ins else None,
+            "at": now.isoformat(timespec="minutes"),
+        }
+        print("  sec", tk, len(out[tk]["rev_q"]), "quarters", best, file=sys.stderr)
+    return out
 
 
 def sec(url):
@@ -318,9 +399,7 @@ def earnings():
     """Per company: a year of past reports (oldest first) and the expected next one."""
     out, failed, today = {}, 0, dt.datetime.now(NY).date()
     since = today.replace(year=today.year - 1, day=1)
-    for row in EARNINGS.replace("\n", "|").strip("|").split("|"):
-        tk, ciks, name = row.split(":", 2)
-        ciks = [f"{int(c):010d}" for c in ciks.split("+")]
+    for tk, ciks, name in earnings_list():
         try:
             hist, fresh = report_history([sec(f"https://data.sec.gov/submissions/CIK{c}.json") for c in ciks])
             nxt = next_report(hist)
@@ -447,12 +526,15 @@ def main():
         os.remove(os.path.join(CACHE, "calendar.json"))
     data = {"built": dt.datetime.now(SOFIA).isoformat(timespec="minutes"), "at": {},
             "calendar_src": {**CALENDAR_SRC, "sources": calendar_sources.SOURCES}}
-    for name, fn, *age in [("economic", economic), ("fx", ecb), ("fred", fred), ("crypto", crypto), ("companies", companies),
+    for name, fn, *age in [("economic", economic), ("fx", ecb), ("fred", fred), ("crypto", crypto), ("profiles", companies),
                            ("earnings", earnings, 5), ("ipos", ipos, 6)]:
         r = section(name, fn, *age)
         data["at"][name] = r["at"]
         if name == "crypto":
             data["coins"], data["coin_hist"] = r["v"] or ([], {})
+        elif name == "profiles":  # company pages, kept as "companies" in data.js
+            data["companies"], data["at"]["companies"] = r["v"], r["at"]
+            del data["at"]["profiles"]
         elif name == "economic":
             data["calendar"], data["at"]["calendar"] = (r["v"] or {}).get("events", []), r["at"]
         else:

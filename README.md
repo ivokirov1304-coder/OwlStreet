@@ -11,7 +11,7 @@ This is the first prototype. It is a static website: no server, no database and 
 | Home (`#home`) | Your watchlist: each visitor picks the stocks to follow from the 159 companies on the earnings calendar (by name or ticker, or with the stars in the Calendar and on company pages), saved in their browser; it shows each one's next earnings date and last EPS against a year ago. Next high-impact event, a chart, crypto movers, latest company filings and the high-impact countdown queue |
 | Calendar (`#calendar`) | One month grid for economic events, the earnings reports of about 160 large US companies, and US IPOs from SEC filings (tabs All, Economic, Earnings and IPOs). Filter by impact and currency, search everything, and click a day for its full list. Links can open a tab and a day, for example `#calendar-earnings-2027-01-28` or `#calendar-ipos-2026-11-19` |
 | Charts (`#markets`) | 88 markets, drawn by us with Lightweight Charts in the site's colour theme, as an area, a line or candles. Crypto, gold and silver go down to 5-minute prices (1D) and hourly prices (1W to 3M) from CoinGecko, loaded in the visitor's browser when the chart opens. Their candles at 1D, 1W and 1M are CoinGecko's own 30-minute and 4-hour candles, with each period's true high and low as wicks. Everything else is daily or monthly, the finest its free source publishes, so its candles are at least a week (or a quarter) long: a candle needs several prices inside it to have wicks |
-| Companies (`#company-aapl` and so on) | Live share price, quarterly revenue, profit and EPS, SEC filings, and a supply chain map: named suppliers, revenue by product and by region, and big customers, from the latest 10-K and the company's own news releases |
+| Companies (`#company-aapl` and so on) | All 159 companies on the earnings calendar: quarterly revenue, profit and EPS, cash, the next earnings date, recent SEC filings and insider trade reports. Apple, Microsoft, NVIDIA, Tesla, Amazon and Alphabet also have a supply chain map: named suppliers, revenue by product and by region, and big customers, from the latest 10-K and the company's own news releases |
 
 Settings (gear icon) holds the time zone, 12/24-hour clock, logo and colour style, and display options. They are saved in the visitor's browser.
 
@@ -77,6 +77,10 @@ The SEC doesn't publish when an IPO will price, and the exchanges' IPO calendars
 3. priced: the final prospectus (424B4 or 424B1), filed around the first trading day.
 
 Companies that already file annual or quarterly reports are left out, as their offerings aren't IPOs, and so are commodity and crypto trusts. A withdrawn registration (RW) drops the company. Blank-check companies (SPACs, industry code 6770) are kept and marked. The All tab shows the last two steps; the IPOs tab also shows filings and a list of companies still waiting to price. The step runs when its last good copy is more than 6 hours old, and makes about 270 requests.
+
+### Company pages
+
+Each company in `EARNINGS` gets a page. `build_data.py` reads its SEC filing list and its XBRL figures one concept at a time, as the whole-company file runs to several megabytes for the biggest companies. Revenue is the tag with the biggest recent full year, since some companies also file a tag that holds only part of revenue; a bank's net revenue (after interest paid) wins when it files one. All 159 companies take about ten minutes, so each hourly run refreshes at most 40 of them, those whose copy is more than 12 hours old, oldest first (about three minutes).
 
 The GitHub Actions workflow in `.github/workflows/pages.yml` runs the script every hour and on every push, then publishes `site/` to GitHub Pages.
 
