@@ -158,37 +158,18 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   #nQ{width:100%}
 }
 @media(max-width:400px){nav a{padding:11px 7px;font-size:14px}.clock span{display:none}}
-/* More of the logo's colour. --amber is the logo's main colour and --silver its gradient, both from the chosen style;
-   --at is that colour nudged toward the text colour, so small text in it stays easy to read on light and dark styles. */
-:root{--at:color-mix(in srgb,var(--amber) 78%,var(--ink));--tint:color-mix(in srgb,var(--amber) 9%,transparent)}
-::selection{background:color-mix(in srgb,var(--amber) 35%,transparent)}
-html{scrollbar-color:color-mix(in srgb,var(--amber) 45%,var(--line)) transparent}
+/* A few accents in the logo's colour. --amber is the logo's main colour and --silver its gradient, both from the chosen style;
+   --at is that colour nudged toward the text colour, so text in it stays easy to read on light and dark styles. */
+:root{--at:color-mix(in srgb,var(--amber) 78%,var(--ink))}
 header{border-bottom:0}header::after{content:"";display:block;height:2px;background:var(--silver)}
-nav a[aria-current]{background:color-mix(in srgb,var(--amber) 16%,var(--chip));box-shadow:inset 0 -2px var(--amber)}
+nav a[aria-current]{box-shadow:inset 0 -2px var(--amber)}
 .brand small{border-color:color-mix(in srgb,var(--amber) 55%,var(--line));color:var(--at)}
-.clock b{color:var(--at)}
-.box::before{content:"";display:block;height:3px;background:var(--silver)}
-.bhead{background:linear-gradient(90deg,color-mix(in srgb,var(--amber) 12%,transparent),transparent 65%)}
+.box::before{content:"";display:block;height:2px;background:var(--silver)}
 .bhead h1,.dh h2{background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
-.range .tbtn{color:var(--at);border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
-.tbtn:hover,.det:hover{border-color:var(--amber)}
-.filt h3,.dx h4{color:var(--at)}
-.r.h,.mk th{background:color-mix(in srgb,var(--amber) 13%,var(--chip));color:var(--at)}
-.r.first{border-top-color:color-mix(in srgb,var(--amber) 40%,var(--line))}
-.c-date span,.c-cur{color:var(--at)}
 .r.td{background:color-mix(in srgb,var(--amber) 6%,transparent)}
 .r.td .c-date b{color:var(--at)}
-.r.ev:hover,.ni:hover,.mk tbody tr:not(.g):hover td{background:color-mix(in srgb,var(--amber) 9%,transparent)}
-.r.open{background:color-mix(in srgb,var(--amber) 13%,var(--chip))}
-.det{color:var(--at);border-color:color-mix(in srgb,var(--amber) 35%,var(--line))}
-.dx{background:color-mix(in srgb,var(--amber) 5%,color-mix(in srgb,var(--bg) 55%,var(--panel)));box-shadow:inset 3px 0 var(--amber)}
-.nday{background:color-mix(in srgb,var(--amber) 11%,var(--chip));color:var(--at)}
-.ni .src b{border-color:color-mix(in srgb,var(--amber) 50%,var(--line));color:var(--at)}
-.mk tr.g td{background:color-mix(in srgb,var(--amber) 8%,transparent);box-shadow:inset 3px 0 var(--amber);color:var(--at)}
-footer a{color:var(--at)}
-.sg h3{color:var(--at)}
-/* phones: the logo's colour on each day's bar, stronger on today */
-@media(max-width:760px){.daybar{background:color-mix(in srgb,var(--amber) 11%,var(--chip));color:var(--at)}.daybar.td{background:color-mix(in srgb,var(--amber) 22%,var(--chip));box-shadow:inset 3px 0 var(--amber)}}
+.dx{box-shadow:inset 3px 0 var(--amber)}
+@media(max-width:760px){.daybar.td{box-shadow:inset 3px 0 var(--amber);color:var(--at)}}
 </style>
 </head>
 <body>
