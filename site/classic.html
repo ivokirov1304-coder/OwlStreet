@@ -263,7 +263,7 @@ nav a[aria-current]{box-shadow:inset 0 -2px var(--amber)}
       <div class="bhead"><h1>Market</h1><span class="note" style="margin:0" id="mkAt"></span></div>
       <div class="scroll"><table class="mk" id="mk"></table></div>
     </div>
-    <p class="note">Daily closing prices from free official and open sources, not live quotes: ECB reference rates for currencies; FRED (Federal Reserve Bank of St. Louis) for oil, gas, metals, indexes and US Treasury yields; CoinGecko for crypto (updated about hourly). Yields change in percentage points. 1 day is the last price against the trading day before it (the last 24 hours for crypto); prices published monthly have none. Trend is the last 3 months, or the last year for prices published monthly. <a href="index.html#markets">Charts on the main site ›</a></p>
+    <p class="note">Daily closing prices from free official and open sources, not live quotes: ECB reference rates for currencies; FRED (Federal Reserve Bank of St. Louis) for oil, gas, metals, indexes and US Treasury yields; CoinGecko for crypto (updated about hourly). Yields change in percentage points. 1 day is the last price against the trading day before it (the last 24 hours for crypto); prices published monthly have none. Trend is the last two weeks of daily prices, with the last day's move in green or red (the last year, and the last month's move, for prices published monthly). The sources publish one price a day, so there is no line within the day. <a href="index.html#markets">Charts on the main site ›</a></p>
   </section>
 </main>
 <footer class="wrap" id="foot"></footer>
@@ -609,10 +609,14 @@ const pct = v => v == null ? '–' : (v > 0 ? '+' : '') + v.toFixed(2) + '%';
 const pts = v => v == null ? '–' : (v > 0 ? '+' : '') + v.toFixed(2);
 const cls = v => v > 0 ? 'up' : v < 0 ? 'down' : '';
 const num = (v, dp) => v.toLocaleString('en-US', dp != null ? {minimumFractionDigits:dp, maximumFractionDigits:dp} : {maximumFractionDigits: v >= 1000 ? 0 : v >= 10 ? 2 : 4});
+// Trend: the last two weeks of daily prices in grey, and the last day's move on top in green or red, like the 1 day column.
 function spark(s) {
   const v = s.map(x => x[1]); if (v.length < 2) return '';
   const w = 90, h = 24, lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1;
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${v.map((y, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 2 - (y - lo) / sp * (h - 4)).toFixed(1)}`).join(' ')}" fill="none" stroke="${v.at(-1) >= v[0] ? 'var(--up)' : 'var(--down)'}" stroke-width="1.5"/></svg>`;
+  const P = v.map((y, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 3 - (y - lo) / sp * (h - 6)).toFixed(1)}`);
+  const c = v.at(-1) > v.at(-2) ? 'var(--up)' : v.at(-1) < v.at(-2) ? 'var(--down)' : 'var(--mute)', [x, y] = P.at(-1).split(',');
+  return `<svg width="${w + 3}" height="${h}" viewBox="0 0 ${w + 3} ${h}" aria-hidden="true"><polyline points="${P.slice(0, -1).join(' ')}" fill="none" stroke="var(--mute)" stroke-opacity=".6" stroke-width="1.4" stroke-linejoin="round"/>`
+    + `<polyline points="${P.slice(-2).join(' ')}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="2.4" fill="${c}"/></svg>`;
 }
 function market() {
   // Changes are counted back from each market's latest price, so a monthly series compares month with month.
@@ -628,7 +632,7 @@ function market() {
       const f = v => x.rate ? pts(v) : pct(v);
       html += `<tr><td class="nm"><b>${esc(x.n)}</b><span>${esc(x.by)}${x.unit && !x.rate ? ', ' + esc(x.unit) : ''}</span></td><td><b>${esc(num(l[1], x.dp))}${x.rate ? '%' : ''}</b></td>
         <td class="${cls(d)}">${f(d)}</td><td class="${cls(ch(7))}">${x.mo ? '–' : f(ch(7))}</td><td class="${cls(ch(30))}">${f(ch(30))}</td><td class="${cls(ch(365))}">${f(ch(365))}</td>
-        <td>${spark(s.filter(y => y[0] >= addDays(l[0], x.mo ? -365 : -92)))}</td><td style="color:var(--mute)">${esc(kFmt(l[0], {month:'short', day:'numeric'}))}</td></tr>`;
+        <td>${spark(s.filter(y => y[0] >= addDays(l[0], x.mo ? -365 : -15)))}</td><td style="color:var(--mute)">${esc(kFmt(l[0], {month:'short', day:'numeric'}))}</td></tr>`;
     }
   }
   const STABLE = /^(USDT|USDC|USDS|USDE|DAI|FDUSD|PYUSD|USD1|BUIDL|LEO|WBTC|STETH|WSTETH|WEETH|WBETH|FIGR_HELOC|BSC-USD|USDT0|SUSDE|CBBTC)$/;
@@ -636,7 +640,7 @@ function market() {
   if (coins.length) {
     html += '<tr class="g"><td colspan="8">Crypto</td></tr>';
     for (const c of coins) html += `<tr><td class="nm"><b>${esc(c.name)} (${esc(c.sym)})</b><span>CoinGecko, US dollars</span></td><td><b>$${esc(num(c.price))}</b></td><td class="${cls(c.ch24)}">${pct(c.ch24)}</td>
-      <td class="${cls(c.ch7)}">${pct(c.ch7)}</td><td>–</td><td>–</td><td></td><td style="color:var(--mute)">${esc(ago(D.at?.crypto))}</td></tr>`;
+      <td class="${cls(c.ch7)}">${pct(c.ch7)}</td><td>–</td><td>–</td><td>${CH[c.id]?.length ? spark(CH[c.id].filter(y => y[0] >= addDays(CH[c.id].at(-1)[0], -15))) : ''}</td><td style="color:var(--mute)">${esc(ago(D.at?.crypto))}</td></tr>`;
   }
   $('mk').innerHTML = html + '</tbody>';
   $('mkAt').textContent = `Updated ${ago(D.built || D.at?.fx)}`;
