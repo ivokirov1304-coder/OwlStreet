@@ -563,6 +563,27 @@ function mkChart(el, opts={}) {
   return c;
 }
 const toPts = s => s.map(([t,v]) => ({time:t, value:v}));
+// Candles from one price a day (or a month). Each candle opens at the last price before it and closes at its own
+// last price; its wicks are the highest and lowest of those prices. There are no intraday highs and lows in this data.
+const CPER = {'1M':'day','3M':'day','6M':'week','1Y':'week','3Y':'month','All':'month'};
+const weekStart = d => { const t = new Date(d+'T00:00Z'); t.setUTCDate(t.getUTCDate() - (t.getUTCDay()+6)%7); return t.toISOString().slice(0,10); };
+function toCandles(all, from, per) {
+  const key = d => per==='week' ? weekStart(d) : per==='month' ? d.slice(0,8)+'01' : d;
+  const out = []; let prev = null;
+  for (const [d, v] of all) {
+    if (d >= from) {
+      const k = key(d), o = out.at(-1);
+      if (o && o.time === k) { o.close = v; o.high = Math.max(o.high, v); o.low = Math.min(o.low, v); }
+      else { const op = prev ?? v; out.push({time:k, open:op, high:Math.max(op,v), low:Math.min(op,v), close:v}); }
+    }
+    prev = v;
+  }
+  return out;
+}
+function addCandles(c) {
+  const up = css('--up'), dn = css('--down');
+  return c.addCandlestickSeries({upColor:up, downColor:dn, borderVisible:false, wickUpColor:up, wickDownColor:dn});
+}
 function addLine(c, s, style='area') {
   const amber = css('--amber');
   return style==='line'
@@ -860,25 +881,31 @@ function marketsView() {
   if (!pick.options.length) pick.innerHTML = mOptions();
   pick.value = mk.sel;
   $('rangePick').innerHTML = Object.keys(RANGES).map(r=>`<button data-r="${r}" aria-pressed="${mk.range===r}">${r}</button>`).join('');
-  $('stylePick').innerHTML = [['area','Area'],['line','Line']].map(([k,l])=>`<button data-s="${k}" aria-pressed="${mk.style===k}">${l}</button>`).join('');
+  $('stylePick').innerHTML = [['area','Area'],['line','Line'],['candles','Candles']].map(([k,l])=>`<button data-s="${k}" aria-pressed="${mk.style===k}">${l}</button>`).join('');
   const m = markets[mk.sel]; if(!m) return;
   const sym = tvSym(mk.sel), live = mk.mode==='live' && sym && LIVE_OK;
+  const per = m.monthly ? 'month' : CPER[mk.range], perW = m.monthly ? 'month' : per;
   $('modePick').innerHTML = [['live','Live 1m+'],['hist','History']].map(([k,l])=>`<button data-m="${k}" aria-pressed="${(k==='live')===live}" ${k==='live'&&!(sym&&LIVE_OK)?'disabled title="Live charts work on the hosted website"':''}>${l}</button>`).join('');
   $('rangePick').hidden = $('stylePick').hidden = live;
   $('mkChart').hidden = live; $('mkLive').hidden = !live;
-  $('mkNote').textContent = live ? 'Live chart by TradingView. Pick any timeframe from 1 minute to monthly in the chart toolbar.'
-    : `Daily history${m.monthly?' (monthly for this market)':''}. Scroll or pinch to zoom, drag to move through time.${LIVE_OK?'':' Live 1-minute charts work on the hosted website.'}`;
+  $('mkNote').textContent = live ? 'Live chart by TradingView, with real candles. Pick any timeframe from 1 minute to monthly in the chart toolbar.'
+    : (mk.style==='candles'
+      ? `One candle per ${perW}. Our free history has one price a ${m.monthly?'month':'day'}, so each candle runs from the last price before it to its own last price, and ${per==='day'||m.monthly?'has no wicks':'its wicks show the highest and lowest daily price in it'}. ${sym&&LIVE_OK?'Live 1m+ shows real candles with intraday highs and lows.':''}`
+      : `Daily history${m.monthly?' (monthly for this market)':''}.`)
+      + ` Scroll or pinch to zoom, drag to move through time.${LIVE_OK?'':' Live 1-minute charts work on the hosted website.'}`;
   let s = m.s.filter(x=>x[0]>=since(RANGES[mk.range])); if (s.length<2) s = m.s.slice(-2);
   const last = s.at(-1)[1], hiV = Math.max(...s.map(x=>x[1])), loV = Math.min(...s.map(x=>x[1]));
   $('mkTitle').textContent = mk.sel;
   $('mkSub').textContent = `${m.src}. Last value ${s.at(-1)[0]}.`;
-  const per = (last/s[0][1]-1)*100;
-  $('mkStats').innerHTML = [['Last',px(last),''],[m.monthly?'Month change':'Day change',pct(chg(m.s)),cls(chg(m.s))],[`${mk.range} change`,pct(per),cls(per)],[`${mk.range} range`,`${px(loV)} – ${px(hiV)}`,'']]
+  const rch = (last/s[0][1]-1)*100;
+  $('mkStats').innerHTML = [['Last',px(last),''],[m.monthly?'Month change':'Day change',pct(chg(m.s)),cls(chg(m.s))],[`${mk.range} change`,pct(rch),cls(rch)],[`${mk.range} range`,`${px(loV)} – ${px(hiV)}`,'']]
     .map(([l,v,c])=>`<div class="card stat"><div class="l">${l}</div><div class="v num ${c}">${esc(v)}</div></div>`).join('');
   if (live) { liveChart($('mkLive'), sym, '15'); return; }
   $('mkLive').innerHTML = '';
   const c = mkChart($('mkChart')); if(!c) return;
-  addLine(c, s, mk.style).setData(toPts(s)); c.timeScale().fitContent();
+  if (mk.style==='candles') addCandles(c).setData(toCandles(m.s, s[0][0], m.monthly ? 'day' : per));
+  else addLine(c, s, mk.style).setData(toPts(s));
+  c.timeScale().fitContent();
 }
 $('mkPick').onchange = e => { mk.sel=e.target.value; marketsView(); };
 $('rangePick').onclick = e => { const b=e.target.closest('button'); if(b){mk.range=b.dataset.r; marketsView();} };
