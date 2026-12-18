@@ -68,10 +68,23 @@ def ecb():
 
 
 def crypto():
-    top = json.loads(get("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=15&page=1&price_change_percentage=24h,7d"))
+    top = json.loads(get("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=15&page=1&price_change_percentage=24h,7d&sparkline=true"))
     coins = [{"id": c["id"], "sym": c["symbol"].upper(), "name": c["name"], "price": c["current_price"],
               "cap": c["market_cap"], "vol": c["total_volume"], "ch24": c.get("price_change_percentage_24h"),
               "ch7": c.get("price_change_percentage_7d_in_currency")} for c in top]
+    # The last 7 days, one price an hour (CoinGecko's sparkline), for the coins and the gold and silver tokens:
+    # the 1D and 1W trend lines on Owlstreet Classic's Market page.
+    hourly7 = {}
+    try:
+        time.sleep(8)
+        metals = json.loads(get("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=pax-gold,kinesis-silver&sparkline=true"))
+    except Exception as e:
+        print("  skip gold and silver day", e, file=sys.stderr)
+        metals = []
+    for c in top + metals:
+        hourly = [x for x in ((c.get("sparkline_in_7d") or {}).get("price") or []) if x]
+        if len(hourly) >= 25:
+            hourly7[c["id"]] = [float(f"{x:.6g}") for x in hourly[-169:]]
     hist = {}
     for cid in ["bitcoin", "ethereum", "solana", "pax-gold", "kinesis-silver"]:
         time.sleep(8)
@@ -85,7 +98,43 @@ def crypto():
             day = dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).date().isoformat()
             seen[day] = round(p, 4)
         hist[cid] = sorted(seen.items())
-    return coins, hist
+    # The last 24 hours, one price every 5 minutes (CoinGecko's 1-day chart), for the coins Owlstreet Classic lists
+    # (the first 8 that are not stablecoins or wrapped tokens) and the gold and silver tokens: the 1D trend line.
+    # When CoinGecko turns a call away, the rest keep their hourly line.
+    STABLE = {"USDT", "USDC", "USDS", "USDE", "DAI", "FDUSD", "PYUSD", "USD1", "BUIDL", "LEO", "WBTC", "STETH", "WSTETH",
+              "WEETH", "WBETH", "FIGR_HELOC", "BSC-USD", "USDT0", "SUSDE", "CBBTC"}
+    five, btc = {}, {}
+    for cid in [c["id"] for c in coins if c["sym"] not in STABLE][:8] + ["pax-gold", "kinesis-silver"]:
+        time.sleep(12)  # CoinGecko's free API turns away quicker calls
+        try:
+            d = json.loads(get(f"https://api.coingecko.com/api/v3/coins/{cid}/market_chart?vs_currency=usd&days=1", tries=2))
+        except Exception as e:
+            print("  skip 5-minute prices from", cid, e, file=sys.stderr)
+            break
+        prices = [p for _, p in d.get("prices") or [] if p]
+        if len(prices) >= 100:
+            five[cid] = [float(f"{p:.6g}") for p in prices]
+        if cid == "bitcoin":
+            btc["usd"] = {int(t // 1000): p for t, p in d.get("prices") or [] if p}
+    # Currencies every 5 minutes for the last 24 hours, worked out from CoinGecko's Bitcoin price in each currency at
+    # the same moment (BTC in USD / BTC in EUR = EUR/USD): the rates CoinGecko converts with, within about 0.1% of
+    # traded rates. The ECB publishes one reference rate a day. Owlstreet Classic draws them as the 1D trend line.
+    for cur in ([] if "usd" in btc else ["usd"]) + ["eur", "gbp", "jpy", "chf", "aud", "nzd", "cad"]:
+        time.sleep(12)
+        try:
+            d = json.loads(get(f"https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency={cur}&days=1", tries=2))
+        except Exception as e:
+            print("  skip 5-minute exchange rates from", cur, e, file=sys.stderr)
+            break
+        btc[cur] = {int(t // 1000): p for t, p in d.get("prices") or [] if p}
+    fx = {}
+    for pair in ["EUR/USD", "GBP/USD", "USD/JPY", "USD/CHF", "AUD/USD", "NZD/USD", "USD/CAD", "EUR/GBP", "EUR/JPY", "EUR/CHF"]:
+        base, quote = pair.lower().split("/")
+        if base in btc and quote in btc:
+            ts = sorted(set(btc[base]) & set(btc[quote]))
+            if len(ts) >= 100:
+                fx[pair] = [float(f"{btc[quote][t] / btc[base][t]:.6g}") for t in ts]
+    return coins, hist, hourly7, five, fx
 
 
 # FRED (St. Louis Fed) public CSVs, no key. id: (name, group, unit, source). The source is named next to each
@@ -601,7 +650,10 @@ def main():
         r = section(name, fn, *age)
         data["at"][name] = r["at"]
         if name == "crypto":
-            data["coins"], data["coin_hist"] = r["v"] or ([], {})
+            v = r["v"] or ([], {}, {}, {}, {})
+            data["coins"], data["coin_hist"] = v[0], v[1]
+            data["coin_7d"], data["coin_1d"] = (v[2] if len(v) > 2 else {}), (v[3] if len(v) > 3 else {})
+            data["fx_1d"] = v[4] if len(v) > 4 else {}
         elif name == "profiles":  # company pages, kept as "companies" in data.js
             data["companies"], data["at"]["companies"] = r["v"], r["at"]
             del data["at"]["profiles"]
