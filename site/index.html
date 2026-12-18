@@ -585,9 +585,12 @@ function toCandles(all, from, per) {
   }
   return out;
 }
+// Candles in the colour theme picked in Settings, the way Japanese candles were first drawn in one ink:
+// a candle that rose is hollow, one that fell is filled.
+const CNOTE = 'Hollow candles rose, filled candles fell.';
 function addCandles(c) {
-  const up = css('--up'), dn = css('--down');
-  return c.addCandlestickSeries({upColor:up, downColor:dn, borderUpColor:up, borderDownColor:dn, wickUpColor:up, wickDownColor:dn});
+  const a = css('--amber'), none = 'rgba(0,0,0,0)';
+  return c.addCandlestickSeries({upColor:none, downColor:a, borderUpColor:a, borderDownColor:a, wickUpColor:a, wickDownColor:a, priceLineColor:a});
 }
 function addLine(c, s, style='area') {
   const amber = css('--amber');
@@ -923,7 +926,7 @@ function marketsView() {
   if (it) return intraView(m, cg, range, it, mk.tok);
   const per = m.monthly ? 'quarter' : CPER[range], unit = m.monthly ? 'monthly' : 'daily';
   $('mkNote').innerHTML = esc(mk.style==='candles'
-      ? `One candle per ${per}. It opens at the last price before it and closes at its last price; its top and bottom wicks reach the highest and lowest ${unit} price inside it. With one price a ${m.monthly?'month':'day'}, a candle needs at least a ${per} to have wicks.`
+      ? `One candle per ${per}. It opens at the last price before it and closes at its last price; its top and bottom wicks reach the highest and lowest ${unit} price inside it. With one price a ${m.monthly?'month':'day'}, a candle needs at least a ${per} to have wicks. ${CNOTE}`
       : `${m.monthly?'Monthly':'Daily closing'} prices.`)
     + ' ' + (cg ? `Pick 1D to 3M for prices every 5 minutes or every hour. ${cgLink}.` : esc(`${m.monthly?'Monthly':'Daily'} is the finest this market's free source publishes; no free source allows a public website to show its intraday prices.`))
     + ' Scroll or pinch to zoom, drag to move through time.';
@@ -962,13 +965,13 @@ async function intraView(m, id, range, it, tok, fresh) {
     last = rows.at(-1).close; first = rows[0].open; day = rows.find(r => r.t >= end - 864e2)?.open;
     hiV = Math.max(...rows.map(r=>r.high)); loV = Math.min(...rows.map(r=>r.low));
     put = c => addCandles(c).setData(rows.map(r => ({time:r.t + offSec(r.t), open:r.open, high:r.high, low:r.low, close:r.close})));
-    note = `Candles of ${it.cl} for ${it.for}, up to ${fmtT(new Date(end*1000))}, from CoinGecko's price candles: each wick reaches that period's highest and lowest price.`;
+    note = `Candles of ${it.cl} for ${it.for}, up to ${fmtT(new Date(end*1000))}, from CoinGecko's price candles: each wick reaches that period's highest and lowest price. ${CNOTE}`;
   } else {
     const end = d.p.at(-1)[0], pts = d.p.filter(([t]) => t >= end - it.span).map(([t,v]) => [t + offSec(t), v]);
     last = pts.at(-1)[1]; first = pts[0][1]; day = d.p.find(([t]) => t >= end - 864e2)?.[1];
     hiV = Math.max(...pts.map(x=>x[1])); loV = Math.min(...pts.map(x=>x[1]));
     put = mk.style==='candles' ? c => addCandles(c).setData(toCandlesT(pts, it.cs)) : c => addLine(c, null, mk.style).setData(pts.map(([t,v]) => ({time:t, value:v})));
-    note = `${it.step} for ${it.for}, as of ${fmtT(new Date(d.at))}.` + (mk.style==='candles' ? ` One candle per ${it.cl}; its top and bottom wicks reach the highest and lowest hourly price in it.` : '');
+    note = `${it.step} for ${it.for}, as of ${fmtT(new Date(d.at))}.` + (mk.style==='candles' ? ` One candle per ${it.cl}; its top and bottom wicks reach the highest and lowest hourly price in it. ${CNOTE}` : '');
   }
   const rch = (last/first-1)*100, dch = day ? (last/day-1)*100 : null;
   mkStats([['Last',px(last),''],['24h change',pct(dch),cls(dch)],[`${range} change`,pct(rch),cls(rch)],[`${range} range`,`${px(loV)} – ${px(hiV)}`,'']]);
