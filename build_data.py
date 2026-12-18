@@ -257,13 +257,25 @@ def first_recent(ciks, tags, unit="USD", days=400):
     return periods({"facts": {"us-gaap": {t: {"units": {unit: r}} for t, r in got}}}, [t for t, _ in got], unit)
 
 
+PROFILE_AGE_H, PROFILES_PER_RUN = 12, 40
+
+
 def companies():
-    out, failed = {}, 0
+    """Refreshes at most PROFILES_PER_RUN companies a run, oldest first, each when its copy is PROFILE_AGE_H hours old.
+    All 159 at once take about ten minutes, which with the other steps could pass the workflow's 20-minute limit."""
+    path = os.path.join(CACHE, "profiles.json")
+    prev = (json.load(open(path)).get("v") or {}) if os.path.exists(path) else {}
+    now = dt.datetime.now(SOFIA)
+    due = lambda tk: not prev.get(tk, {}).get("at") or now - dt.datetime.fromisoformat(prev[tk]["at"]) > dt.timedelta(hours=PROFILE_AGE_H)
+    todo = sorted((r for r in earnings_list() if due(r[0])), key=lambda r: prev.get(r[0], {}).get("at") or "")[:PROFILES_PER_RUN]
+    keep = {r[0] for r in earnings_list()}
+    out, failed = {tk: v for tk, v in prev.items() if tk in keep}, 0
     soon = (dt.date.today() - dt.timedelta(days=400)).isoformat()
-    for tk, ciks, short in earnings_list():
+    for tk, ciks, short in todo:
         try:
-            subs = [sec(f"https://data.sec.gov/submissions/CIK{c}.json") for c in ciks]
-            sub = subs[0]
+            sub = sec(f"https://data.sec.gov/submissions/CIK{ciks[0]}.json")
+            if not sub:
+                raise RuntimeError("no filing list")
             # Revenue: the tag with the biggest latest full year among those with recent figures.
             rev_rows = {t: concept(ciks, t) for t in REV_TAGS}
             recent = {t: periods(facts_of(t, r), [t]) for t, r in rev_rows.items() if recent_q(t, r)}
@@ -316,6 +328,7 @@ def companies():
             "website": sub.get("website", ""),
             "rev_q": rev[0], "rev_a": rev[1], "ni_q": ni[0], "ni_a": ni[1], "eps_q": eps[0], "cash": cash,
             "rev_tag": best, "filings": filings, "ins": [len(ins), ins[-1], ins[0]] if ins else None,
+            "at": now.isoformat(timespec="minutes"),
         }
         print("  sec", tk, len(out[tk]["rev_q"]), "quarters", best, file=sys.stderr)
     return out
@@ -513,7 +526,7 @@ def main():
         os.remove(os.path.join(CACHE, "calendar.json"))
     data = {"built": dt.datetime.now(SOFIA).isoformat(timespec="minutes"), "at": {},
             "calendar_src": {**CALENDAR_SRC, "sources": calendar_sources.SOURCES}}
-    for name, fn, *age in [("economic", economic), ("fx", ecb), ("fred", fred), ("crypto", crypto), ("profiles", companies, 12),
+    for name, fn, *age in [("economic", economic), ("fx", ecb), ("fred", fred), ("crypto", crypto), ("profiles", companies),
                            ("earnings", earnings, 5), ("ipos", ipos, 6)]:
         r = section(name, fn, *age)
         data["at"][name] = r["at"]

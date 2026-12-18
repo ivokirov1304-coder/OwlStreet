@@ -80,7 +80,7 @@ Companies that already file annual or quarterly reports are left out, as their o
 
 ### Company pages
 
-Each company in `EARNINGS` gets a page. `build_data.py` reads its SEC filing list and its XBRL figures one concept at a time, as the whole-company file runs to several megabytes for the biggest companies. Revenue is the tag with the biggest recent full year, since some companies also file a tag that holds only part of revenue; a bank's net revenue (after interest paid) wins when it files one. The step makes about 1,500 requests and takes about ten minutes, so it runs when its last good copy is more than 12 hours old.
+Each company in `EARNINGS` gets a page. `build_data.py` reads its SEC filing list and its XBRL figures one concept at a time, as the whole-company file runs to several megabytes for the biggest companies. Revenue is the tag with the biggest recent full year, since some companies also file a tag that holds only part of revenue; a bank's net revenue (after interest paid) wins when it files one. All 159 companies take about ten minutes, so each hourly run refreshes at most 40 of them, those whose copy is more than 12 hours old, oldest first (about three minutes).
 
 The GitHub Actions workflow in `.github/workflows/pages.yml` runs the script every hour and on every push, then publishes `site/` to GitHub Pages.
 
