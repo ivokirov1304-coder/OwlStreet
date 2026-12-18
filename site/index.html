@@ -169,7 +169,7 @@ td.nm{white-space:normal}
 .fv{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:6px}.fv .p{font:700 28px "Space Grotesk",sans-serif}.fv .c{font-weight:600}
 #homeRange{margin-top:12px}
 .evcard .next{padding:20px;gap:10px}.evcard .next h1{font-size:clamp(22px,2.2vw,28px)}.evcard .next .cd{font-size:clamp(30px,3.4vw,42px)}
-.qfd{margin-top:12px}.qfd summary{cursor:pointer;color:var(--mute)}.qfd[open] summary{margin-bottom:10px}
+.qfs{margin-bottom:14px}.qfs .qf:last-child{margin-bottom:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
 .tile{display:flex;flex-direction:column;gap:6px}
 .tile .tt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -368,13 +368,13 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
         <p class="note" id="homeChartNote"></p>
       </div>
       <div class="card evcard">
+        <div class="qfs">
+          <div class="qf"><span class="small mute">Impact</span><div class="pill sm" id="qImp"></div></div>
+          <div class="qf"><span class="small mute">Currencies</span><div class="pill sm" id="qCur"></div></div>
+        </div>
         <div class="next" id="next"></div>
         <div class="head" style="margin:16px 0 0"><h2 id="qT">Later this week</h2><span class="small mute" id="qSub"></span></div>
         <div class="qlist" id="homeEvents"></div>
-        <details class="qfd"><summary class="small">Filter events</summary>
-          <div class="qf"><span class="small mute">Impact</span><div class="pill sm" id="qImp"></div></div>
-          <div class="qf"><span class="small mute">Currencies</span><div class="pill sm" id="qCur"></div></div>
-        </details>
         <p class="note" id="cdNote"></p>
       </div>
     </div>
@@ -899,7 +899,7 @@ function renderQueue() {
   let lastDay = '';
   const today = dayKey(new Date(now)), tmr = dayKey(new Date(now+864e5));
   const dayHead = g => { const k = dayKey(new Date(g.d)); if (k === lastDay) return ''; lastDay = k; return `<div class="qday">${k===today?'Today':k===tmr?'Tomorrow':esc(fmtDay(new Date(g.d)))}</div>`; };
-  box.innerHTML = up.slice(1).map((g,j)=>dayHead(g)+row(g,j+1,'up', up[j].d)).join('') || `<p class="mute" style="margin-top:8px">${!up.length ? '' : S.qImp.join()==='High' ? 'No other high impact events that week. Open Filter events to add medium ones.' : 'Nothing else that week for these filters.'}</p>`;
+  box.innerHTML = up.slice(1).map((g,j)=>dayHead(g)+row(g,j+1,'up', up[j].d)).join('') || `<p class="mute" style="margin-top:8px">${!up.length ? '' : S.qImp.join()==='High' ? 'No other high impact events that week. Pick Medium above to see more.' : 'Nothing else that week for these filters.'}</p>`;
   $('qImp').innerHTML = ['High','Medium','Low'].map(i=>`<button data-i="${i}" aria-pressed="${S.qImp.includes(i)}"><span class="dot ${i}" style="display:inline-block;margin-right:6px"></span>${i}</button>`).join('');
   $('qCur').innerHTML = `<button data-c="" aria-pressed="${!S.cur.length}">All</button>` + allCur.map(c=>`<button data-c="${esc(c)}" aria-pressed="${S.cur.includes(c)}">${esc(c)}</button>`).join('');
   tickAll();
