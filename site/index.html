@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Owlstreet</title>
-<meta name="claude:search" content="Owlstreet is a market information website prototype for everyday traders. It has a home dashboard with a watchlist where visitors pick the stocks they follow, a month calendar of economic events from central banks and statistics agencies and company earnings dates, with actual figures, impact filters and search, our own price charts for currencies, commodities, rates and crypto (crypto down to 5-minute prices), and company profiles with quarterly results, supply chain links and SEC filings. It looks like a dark trading terminal with amber highlights, similar to a simplified financial terminal.">
+<meta name="claude:search" content="Owlstreet is a market information website prototype for everyday traders. It has a home dashboard with a watchlist where visitors pick the stocks they follow, a month calendar of economic events from central banks and statistics agencies and company earnings dates, with actual figures, impact filters and search, our own price charts for currencies, commodities, rates and crypto (crypto down to 5-minute prices), and profiles of 159 large US companies with quarterly results, SEC filings and, for six of them, supply chain links. It looks like a dark trading terminal with amber highlights, similar to a simplified financial terminal.">
 <link rel="icon" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -402,7 +402,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
       <div class="card">
         <div class="head"><h2>Revenue by quarter</h2><div class="pill" id="coMetric"></div></div>
         <div class="chart sm" id="coChart"></div>
-        <p class="note">From the company's own 10-Q and 10-K filings (SEC XBRL). Fiscal Q4 is full year minus the first three quarters.</p>
+        <p class="note" id="coNote"></p>
       </div>
       <div class="card">
         <div class="head"><h2>Recent filings</h2></div>
@@ -1148,7 +1148,7 @@ const CHAIN = {
 };
 function chainView() {
   const k = CHAIN[co.tk], el = $('coChain');
-  if (!k) { el.innerHTML = '<p class="mute">Supply chain not mapped yet.</p>'; return; }
+  if (!k) { el.innerHTML = `<p class="mute">Not mapped yet. So far the supply chain is mapped for ${Object.keys(CHAIN).map(t=>`<a class="lnk" href="#company-${t.toLowerCase()}">${esc(D.companies?.[t]?.short||t)}</a>`).join(', ')}.</p>`; return; }
   const C = D.companies||{}, E = D.earnings||{}, T = k.total[0];
   const p1 = v => (v>0?'+':'')+v.toFixed(1)+'%', usd = v => '$'+big(v*1e6), sh = v => (v/T*100).toFixed(0)+'%';
   const tkl = t => !t ? '' : C[t] ? `<a class="tkl" href="#company-${t.toLowerCase()}">${t}</a>`
@@ -1193,35 +1193,41 @@ new ResizeObserver(() => drawFlow()).observe($('coChain'));
 const co = {tk:'AAPL', metric:'rev'};
 function company() {
   const C = D.companies||{};
-  if (!$('coPick').options.length) $('coPick').innerHTML = Object.entries(C).map(([t,c])=>`<option value="${esc(t)}">${esc(t)} · ${esc(c.name)}</option>`).join('');
+  if (!$('coPick').options.length) $('coPick').innerHTML = Object.entries(C).sort((a,b)=>a[0].localeCompare(b[0])).map(([t,c])=>`<option value="${esc(t)}">${esc(t)} · ${esc(c.short||c.name)}</option>`).join('');
   $('coPick').value = co.tk;
   const c = C[co.tk]; if(!c) return;
-  $('coName').innerHTML = `${esc(c.name)} (${esc(co.tk)})${D.earnings?.[co.tk] ? star(co.tk, c.name) : ''}`;
-  $('coSub').textContent = [c.sic, c.exchange, c.hq && 'HQ '+c.hq.replace(/\b\w+/g,w=>w.length>2?w[0]+w.slice(1).toLowerCase():w), `Fiscal year ends ${c.fy_end.slice(2)}/${c.fy_end.slice(0,2)}`].filter(Boolean).join(' · ');
+  const nm = c.short || c.name, title = w => w.length>2 ? w[0]+w.slice(1).toLowerCase() : w;
+  $('coName').innerHTML = `${esc(nm)} (${esc(co.tk)})${D.earnings?.[co.tk] ? star(co.tk, nm) : ''}`;
+  $('coSub').textContent = [c.short && c.name, c.sic, c.exchange, c.hq && 'HQ '+c.hq.replace(/\b\w+/g,title), c.fy_end && `Fiscal year ends ${c.fy_end.slice(2)}/${c.fy_end.slice(0,2)}`].filter(Boolean).join(' · ');
   const nx = D.earnings?.[co.tk]?.next, late = nx && nx.date < todayUS();
   $('coNext').hidden = !nx;
   if (nx) $('coNext').innerHTML = `Next earnings report: <b>${late?'any day now':'around '+esc(dateF(nx.date,{weekday:'long',day:'numeric',month:'long'}))}</b> (our estimate). <a href="#calendar-earnings-${late?dayKey(new Date()):nx.date}">See it on the calendar</a>`;
   const r=c.rev_q, ni=c.ni_q, e=c.eps_q;
+  const usd = v => v==null ? '–' : (v<0?'−$':'$')+big(Math.abs(v));
   const yoy = (s) => { if(s.length<5) return null; const last=s.at(-1), prev=s.find(x=>Math.abs(new Date(last[0])-new Date(x[0])-365*864e5)<20*864e5); return prev?(last[1]/prev[1]-1)*100:null; };
   const stats = [
-    ['Revenue, last quarter', '$'+big(r.at(-1)?.[1]), yoy(r), r.at(-1)?.[0]],
-    ['Net income, last quarter', '$'+big(ni.at(-1)?.[1]), yoy(ni), ni.at(-1)?.[0]],
+    ['Revenue, last quarter', usd(r.at(-1)?.[1]), yoy(r), r.at(-1)?.[0]],
+    ['Net income, last quarter', usd(ni.at(-1)?.[1]), yoy(ni), ni.at(-1)?.[0]],
     ['Diluted EPS, last quarter', e.at(-1)?'$'+e.at(-1)[1].toFixed(2):'–', null, e.at(-1)?.[0]],
-    ['Cash on hand', '$'+big(c.cash?.[1]), null, c.cash?.[0]],
+    ['Cash on hand', usd(c.cash?.[1]), null, c.cash?.[0]],
   ];
   $('coStats').innerHTML = stats.map(([l,v,y,d])=>`<div class="card stat"><div class="l">${l}</div><div class="v num">${esc(v)}</div>
     <div class="small"><span class="${cls(y)}">${y==null?'':pct(y)+' vs a year ago · '}</span><span class="mute">period to ${esc(d||'–')}</span></div></div>`).join('');
   $('coMetric').innerHTML = [['rev','Revenue'],['ni','Net income'],['eps','EPS']].map(([k,l])=>`<button data-m="${k}" aria-pressed="${co.metric===k}">${l}</button>`).join('');
   const s = co.metric==='rev'?r:co.metric==='ni'?ni:e;
+  $('coNote').textContent = (s.length ? '' : 'This company doesn\'t file this figure in a form we can read. ')
+    + 'From the company\'s own 10-Q and 10-K filings (SEC XBRL). Fiscal Q4 is full year minus the first three quarters.'
+    + (co.metric==='rev' && c.rev_tag==='RevenuesNetOfInterestExpense' ? ' For banks, revenue is net of the interest they pay.' : '');
   const ch = mkChart($('coChart'), {handleScroll:false, handleScale:false});
   if (ch) {
     const h = ch.addHistogramSeries({priceFormat: co.metric==='eps'?{type:'price',precision:2,minMove:.01}:{type:'custom',formatter:v=>big(v)}});
     h.setData(s.map(([t,v],i)=>({time:t,value:v,color: i&&v<s[i-1][1]?css('--mute'):css('--amber')})));
     ch.timeScale().fitContent();
   }
-  const ins = c.filings.filter(f=>f.form==='4');
-  $('coFilings').innerHTML = c.filings.filter(f=>f.form!=='4').slice(0,8).map(f=>filRow(f)).join('') +
-    (ins.length ? `<p class="note">Plus ${ins.length} insider trade reports (Form 4) since ${esc(ins.at(-1).date)}, latest on ${esc(ins[0].date)}.</p>` : '');
+  // ins: [count, oldest date, latest date] of the latest insider trade reports, counted when the data is built.
+  const f4 = c.filings.filter(f=>f.form==='4'), ins = c.ins || (f4.length ? [f4.length, f4.at(-1).date, f4[0].date] : null);
+  $('coFilings').innerHTML = (c.filings.filter(f=>f.form!=='4').slice(0,8).map(f=>filRow(f)).join('') || '<p class="mute">No recent reports found.</p>') +
+    (ins ? `<p class="note">Plus ${ins[0]} insider trade reports (Form 4) since ${esc(ins[1])}, latest on ${esc(ins[2])}.</p>` : '');
   chainView();
 }
 $('coPick').onchange = e => { location.hash = 'company-' + e.target.value.toLowerCase(); };
