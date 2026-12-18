@@ -108,6 +108,37 @@ input[type=checkbox]{accent-color:var(--amber);width:16px;height:16px;margin:0}
 .dx th:first-child,.dx td:first-child{text-align:left}.dx th{color:var(--mute);font-weight:500;font-size:12px}
 .dx .cr{grid-column:1/-1;color:var(--mute);font-size:12px}
 .dx a{text-decoration:underline;text-underline-offset:3px}
+/* the timeline layout: each day a column of cards along a line, the dot on the line shows the impact */
+.lay svg{width:15px;height:15px}
+.tday{display:flex;align-items:baseline;gap:10px;padding:18px 16px 6px;border-top:1px solid var(--line)}
+.tday:first-child{border-top:0}
+.tday b{font:600 17px "Space Grotesk",sans-serif}.tday span{color:var(--mute);font-size:13px}.tday em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute)}
+.tday.td b{color:var(--at)}
+.tli{display:grid;grid-template-columns:66px 28px minmax(0,1fr);padding:0 16px 0 10px;cursor:pointer}
+.tli:last-child{padding-bottom:10px}
+.tt{font-size:13px;color:var(--mute);text-align:right;padding-top:15px;white-space:nowrap}
+.rail{position:relative}
+.rail::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--line)}
+.dot{position:absolute;left:50%;top:17px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--lo);box-shadow:0 0 0 3px var(--panel)}
+.tli.Medium .dot{background:var(--md)}
+.tli.High .dot{top:16px;width:12px;height:12px;margin-left:-6px;background:var(--hi);box-shadow:0 0 0 3px var(--panel),0 0 0 6px color-mix(in srgb,var(--hi) 24%,transparent)}
+.tli.Holiday .dot{background:var(--panel);border:2px solid var(--mute)}
+.tli.past .dot{opacity:.5}
+.tc{position:relative;margin:5px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 35%,var(--panel));min-width:0;transition:border-color .15s}
+.tli:hover .tc{border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
+.tli.open .tc{border-color:var(--amber)}
+.tli.nx .tc{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 7%,var(--panel))}
+.tl1{padding-right:30px;line-height:1.55}
+.tl1>b{font-weight:500;font-size:14.5px}.tli.High .tl1>b{font-weight:650}
+.tli.past:not(.open) .tl1>b{color:color-mix(in srgb,var(--ink) 80%,var(--mute))}
+.tl1 .per{color:var(--mute);font-size:12px;white-space:nowrap;margin-left:8px}
+.cc{display:inline-block;margin-right:6px;line-height:1.5;vertical-align:1px;font:600 11px "JetBrains Mono",monospace;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:var(--chip)}
+.tgo{position:absolute;top:8px;right:8px;border:0;background:transparent;color:var(--mute);width:28px;height:26px;border-radius:8px;display:grid;place-items:center;cursor:pointer;flex:none}
+.tgo:hover{color:var(--ink);background:var(--chip)}
+.tgo svg{width:16px;height:16px;transition:transform .2s}.tli.open .tgo svg{transform:rotate(180deg)}
+.tl2{display:flex;gap:4px 16px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--mute)}
+.tl2 b{color:var(--ink);font-weight:500;margin-left:5px}
+.tli .dx{margin:10px -12px -10px;padding:12px;border-top:1px dashed var(--line);border-radius:0 0 12px 12px;cursor:auto}
 /* news: the latest central bank releases as cards, then every headline by day */
 .nfeat{padding:16px;border-bottom:1px solid var(--line)}
 .nfeat h2{font-size:15px;font-weight:500;color:var(--mute);margin:0 0 10px}
@@ -183,6 +214,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   .r.h{display:none}.r.first{border-top:1px solid var(--line)}
   .daybar{display:block;padding:7px 10px;background:var(--chip);font:500 14px "Space Grotesk",sans-serif;border-top:1px solid var(--line)}
   .dx{padding:12px;grid-template-columns:1fr}
+  .tli{grid-template-columns:50px 22px minmax(0,1fr);padding:0 10px 0 4px}.tt{font-size:12px}.tday{padding:16px 12px 6px}.lay span{display:none}
   .tools{margin-left:0}
   .ni{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:10px 12px}.ni .go{display:none}.av{width:40px;height:40px}
   .nfeat{padding:12px}.nfg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.nf{scroll-snap-align:start;min-height:140px}
@@ -223,7 +255,7 @@ nav a[aria-current]{box-shadow:inset 0 -2px var(--amber)}
         <h1>Calendar</h1>
         <div class="range"><button class="tbtn" id="prev" aria-label="Earlier">‹</button><span id="rangeT"></span><button class="tbtn" id="next" aria-label="Later">›</button></div>
         <div class="quick" id="quick"></div>
-        <div class="tools"><label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="fQ" placeholder="Payrolls, CPI, rate…" aria-label="Search events"></label></div>
+        <div class="tools"><div class="pill sm lay" id="lay" role="group" aria-label="Layout"></div><label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="fQ" placeholder="Payrolls, CPI, rate…" aria-label="Search events"></label></div>
       </div>
       <div class="filt" id="filt">
         <div class="fbody" id="fBody">
@@ -277,7 +309,7 @@ const D = window.OWL || {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // The calendar filters are Classic's own; the style, time zone and clock are shared with the main site ('owl.set').
-const ST = {imp:['High','Medium','Low','Holiday'], cur:[], q:'', fold:false};  // fold: the filter bar is folded away (open by default)
+const ST = {imp:['High','Medium','Low','Holiday'], cur:[], q:'', fold:false, lay:'table'};  // fold: the filter bar is folded away (open by default); lay: 'table' or 'tl' (timeline)
 try { const o = JSON.parse(localStorage.getItem('owl.classic') || '{}'); for (const k in ST) if (k in o) ST[k] = o[k]; ST.cur = ST.cur.filter(c => c !== '-'); if (!ST.imp.length) ST.imp = ['High']; } catch {}
 const save = () => { try { localStorage.setItem('owl.classic', JSON.stringify(ST)); } catch {} };
 const DEF = {theme:'silver-black', tz:'', h12:false};
@@ -404,6 +436,8 @@ function calendar() {
     .sort((x, y) => x.k.localeCompare(y.k) || (x.hol ? (y.hol ? x.cur.localeCompare(y.cur) : -1) : y.hol ? 1 : x.d - y.d));
   // The next release still to come (and any at the same moment) is marked "up next".
   const nx = EV.filter(pass).find(e => +e.d > now), nxT = nx ? +nx.d : null;
+  $('lay').innerHTML = LAYS.map(([l, n, ic]) => `<button data-l="${l}" aria-pressed="${ST.lay === l}" title="${n}">${ic}<span>${n}</span></button>`).join('');
+  if (ST.lay === 'tl') return finish(rows.length ? timeline(rows, nxT, now, t0) : '');
   let html = '<div class="r h" role="row"><div>Date</div><div>Time</div><div>Cur.</div><div>Impact</div><div>Event</div><div class="c-det">Detail</div><div class="c-act">Actual</div><div class="c-prev">Previous</div></div>';
   let lastK = '', lastT = '', nxShown = false;
   for (const e of rows) {
@@ -419,11 +453,47 @@ function calendar() {
     if (open.has(e.id)) html += detail(e);
     lastK = e.k; lastT = tm; nxShown ||= isNx;
   }
-  if (!rows.length) html += `<div class="empty">No events match your filters ${V.u === 'day' ? 'on this day' : V.u === 'week' ? 'this week' : 'this month'}.${ST.q || ST.cur.length || ST.imp.length < 4 ? ' <button class="lnk" id="clr">Clear the filters</button>' : ''}</div>`;
+  finish(html);
+}
+// Puts the events on the page (with a note when nothing matches) and the time zone note under them.
+function finish(html) {
+  if (!html.includes('data-id=')) html += `<div class="empty">No events match your filters ${V.u === 'day' ? 'on this day' : V.u === 'week' ? 'this week' : 'this month'}.${ST.q || ST.cur.length || ST.imp.length < 4 ? ' <button class="lnk" id="clr">Clear the filters</button>' : ''}</div>`;
   $('cal').innerHTML = html;
   $('calNote').innerHTML = `Times are ${esc(zName(TZ))} time (${esc(zOff(TZ))}). Release dates come from each central bank's and statistics agency's own published calendar, and Actual and Previous are the figures they published.
     There is no Forecast column: official sources don't publish forecasts. Bank holidays are the days banks close in each currency's country.`;
   tick();
+}
+// The timeline layout: a heading per day, then each event as a card on a line; the dot on the line is its impact.
+const LAYS = [['table', 'Table', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12"/></svg>'],
+  ['tl', 'Timeline', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 1.5v13"/><circle cx="4" cy="4.5" r="1.6" fill="currentColor"/><circle cx="4" cy="11.5" r="1.6" fill="currentColor"/><path d="M8 4.5h6M8 11.5h6"/></svg>']];
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+// The same bank holiday in several currencies on one day is one card.
+function timeline(rows0, nxT, now, t0) {
+  const rows = [], n = {}, hd = {};
+  for (const e of rows0) { const g = e.hol && rows.find(x => x.hol && x.k === e.k && x.title === e.title); g ? g.grp.push(e) : rows.push(e.hol ? {...e, grp:[e]} : e); }
+  rows.forEach(e => e.hol ? hd[e.k] = 1 : n[e.k] = (n[e.k] || 0) + 1);
+  const cnt = k => [n[k] ? `${n[k]} ${n[k] === 1 ? 'event' : 'events'}` : '', hd[k] ? 'Bank holiday' : ''].filter(Boolean).join(' · ');
+  let html = '', lastK = '', nxShown = false;
+  for (const e of rows) {
+    const past = !e.hol && +e.d < now, isNx = !e.hol && +e.d === nxT, o = open.has(e.id);
+    if (e.k !== lastK) html += `<div class="tday ${e.k === t0 ? 'td' : ''}"><b>${esc(kFmt(e.k, {weekday:'long'}))}</b><span>${esc(kFmt(e.k, {month:'long', day:'numeric'}))}${e.k === t0 ? ' · Today' : ''}</span><em>${cnt(e.k)}</em></div>`;
+    html += `<div class="tli ev ${esc(e.impact)} ${past ? 'past' : ''} ${isNx ? 'nx' : ''} ${o ? 'open' : ''}" data-id="${e.id}">
+      <div class="tt num">${e.hol ? 'All day' : esc(tFmt(e.d))}</div>
+      <div class="rail"><i class="dot" title="${IMP[e.impact]}"></i></div>
+      <div class="tc"><div class="tl1">${(e.grp || [e]).map(h => `<span class="cc">${esc(h.cur)}</span>`).join('')}<b>${esc(e.title)}</b>${e.per ? `<span class="per">${esc(e.per)}</span>` : ''}${isNx && !nxShown ? `<span class="nxb" data-cd="${nxT}"></span>` : ''}<button class="tgo" aria-expanded="${o}" aria-label="Details: ${esc(e.title)}" title="Details">${CHEV}</button></div>
+        <div class="tl2"><span>${IMP[e.impact]}</span>${past && e.act ? `<span>Actual<b class="num">${esc(e.act)}</b></span>` : ''}${!e.hol && e.prev ? `<span>Previous<b class="num">${esc(e.prev)}</b></span>` : ''}</div>
+        ${o ? (e.grp?.length > 1 ? holGroup(e.grp) : detail(e)) : ''}</div></div>`;
+    lastK = e.k; nxShown ||= isNx;
+  }
+  return html;
+}
+const lnk = (url, t) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
+function holGroup(g) {
+  const cr = [...new Set(g.map(h => srcOf(h).credit).filter(Boolean))];
+  return `<div class="dx"><div><h4>Bank holiday</h4><dl><dt>Date</dt><dd>${esc(kFmt(g[0].k, {weekday:'long', month:'long', day:'numeric', year:'numeric'}))}</dd>
+    <dt>Currencies</dt><dd>${esc(g.map(h => h.cur).join(', '))}: banks in these countries are closed, so trading in them is usually thin.</dd></dl></div>
+    <div><h4>Sources</h4><dl>${g.map(h => { const s = srcOf(h); return `<dt>${esc(h.cur)}</dt><dd>${lnk(h.url || s.url, s.name || s.short || '–')}${h.obs ? ' (observed this day)' : ''}</dd>`; }).join('')}</dl></div>
+    ${cr.length ? `<div class="cr">${cr.map(esc).join(' ')}</div>` : ''}</div>`;
 }
 // The details under an event: where it comes from, and its earlier releases from our calendar.
 function detail(e) {
@@ -449,15 +519,16 @@ const cd = ms => { if (ms <= 0) return 'now'; const m = Math.floor(ms / 6e4), h 
 function tick() {
   $('clock').innerHTML = `<b>${esc(tFmt(new Date()))}</b><br><span>${esc(zName(TZ))} (${esc(zOff(TZ))})</span>`;
   document.querySelectorAll('[data-cd]').forEach(x => { const ms = +x.dataset.cd - Date.now(); x.textContent = `Up next · ${cd(ms)}`; });
-  const nx = document.querySelector('.r.nx'); if (nx && +nx.querySelector('[data-cd]')?.dataset.cd < Date.now() && $('v-calendar').classList.contains('on')) calendar();
+  const nx = document.querySelector('.ev.nx'); if (nx && +nx.querySelector('[data-cd]')?.dataset.cd < Date.now() && $('v-calendar').classList.contains('on')) calendar();
 }
 setInterval(tick, 20000);
 $('cal').addEventListener('click', e => {
   if (e.target.closest('#clr')) { ST.q = ''; ST.cur = []; ST.imp = ['High','Medium','Low','Holiday']; save(); filters(); return calendar(); }
-  const r = e.target.closest('.r.ev'); if (!r || e.target.closest('a')) return;
+  const r = e.target.closest('.ev[data-id]'); if (!r || e.target.closest('a, .dx')) return;
   open.has(r.dataset.id) ? open.delete(r.dataset.id) : open.add(r.dataset.id); calendar();
-  document.querySelector(`.r.ev[data-id="${r.dataset.id}"] .det`)?.focus({preventScroll:true});
+  document.querySelector(`.ev[data-id="${r.dataset.id}"] :is(.det, .tgo)`)?.focus({preventScroll:true});
 });
+$('lay').onclick = e => { const b = e.target.closest('[data-l]'); if (!b || ST.lay === b.dataset.l) return; ST.lay = b.dataset.l; save(); calendar(); $('lay').querySelector(`[data-l="${ST.lay}"]`)?.focus({preventScroll:true}); };
 $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
 $('quick').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { V = QUICK[+b.dataset.q][1](); calendar(); } };
 // The filter bar: impact buttons (at least one stays on) and currency buttons ("All", or any you pick), as on the main site.
