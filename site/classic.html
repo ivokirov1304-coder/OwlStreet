@@ -53,7 +53,16 @@ main{padding:24px 0 40px}
 select,input[type=search]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--ink)}
 input[type=checkbox]{accent-color:var(--amber);width:16px;height:16px;margin:0}
 /* filter bar, always shown, in the main site's style: pill buttons, the chosen ones in the logo's gradient */
-.filt{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:flex-end;padding:12px 16px 14px;border-bottom:1px solid var(--line)}
+.filt{display:flex;gap:12px 20px;align-items:flex-end;padding:12px 16px 14px;border-bottom:1px solid var(--line)}
+.fbody{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:flex-end;flex:1;animation:fin .2s ease-out}
+@keyframes fin{from{opacity:0;transform:translateY(-4px)}}
+.fbar{display:flex;align-items:center;gap:12px}
+.fsum{display:none;flex:1;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fsum b{color:var(--ink);font-weight:500}
+.ftog{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;border-radius:999px;min-height:32px;padding:4px 12px;font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.ftog:hover{color:var(--ink);border-color:var(--mute)}
+.ftog svg{transition:transform .2s}
+/* folded: one slim row with what the filters show and a button to open them */
+.filt.fold{padding:8px 16px;align-items:center}.filt.fold .fbody{display:none}.filt.fold .fbar{flex:1}.filt.fold .fsum{display:block}.filt.fold .ftog svg{transform:rotate(180deg)}
 .qf{display:flex;flex-direction:column;gap:6px}.qf>span{font-size:12px;color:var(--mute)}
 .pill.sm button{min-height:32px;padding:4px 12px;font-size:13px;display:inline-flex;align-items:center;gap:7px}
 .pill button:hover{color:var(--ink);border-color:var(--mute)}
@@ -178,7 +187,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   .ni{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:10px 12px}.ni .go{display:none}.av{width:40px;height:40px}
   .nfeat{padding:12px}.nfg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.nf{scroll-snap-align:start;min-height:140px}
   .nday{padding:14px 12px 6px}#v-news .srch input{width:100%}
-  .filt{gap:10px;padding:12px}.tools,.srch{width:100%}.srch input{width:100%}
+  .filt{gap:10px;padding:12px;flex-direction:column;align-items:stretch}.fbar{justify-content:flex-end}.filt.fold{flex-direction:row;padding:8px 12px}.tools,.srch{width:100%}.srch input{width:100%}
 }
 @media(max-width:400px){nav a{padding:11px 7px;font-size:14px}.clock span{display:none}}
 /* A few accents in the logo's colour. --amber is the logo's main colour and --silver its gradient, both from the chosen style;
@@ -217,8 +226,11 @@ nav a[aria-current]{box-shadow:inset 0 -2px var(--amber)}
         <div class="tools"><label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="fQ" placeholder="Payrolls, CPI, rate…" aria-label="Search events"></label></div>
       </div>
       <div class="filt" id="filt">
-        <div class="qf"><span>Show</span><div class="pill sm" id="fImp" role="group" aria-label="Impact"></div></div>
-        <div class="qf"><span>Currencies</span><div class="pill sm" id="fCur" role="group" aria-label="Currencies"></div></div>
+        <div class="fbody" id="fBody">
+          <div class="qf"><span>Show</span><div class="pill sm" id="fImp" role="group" aria-label="Impact"></div></div>
+          <div class="qf"><span>Currencies</span><div class="pill sm" id="fCur" role="group" aria-label="Currencies"></div></div>
+        </div>
+        <div class="fbar"><span class="fsum" id="fSum" aria-live="polite"></span><button class="ftog" id="fTog" aria-expanded="true" aria-controls="fBody"><span>Hide filters</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div>
       </div>
       <div class="cal" id="cal"></div>
     </div>
@@ -265,7 +277,7 @@ const D = window.OWL || {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // The calendar filters are Classic's own; the style, time zone and clock are shared with the main site ('owl.set').
-const ST = {imp:['High','Medium','Low','Holiday'], cur:[], q:''};
+const ST = {imp:['High','Medium','Low','Holiday'], cur:[], q:'', fold:false};  // fold: the filter bar is folded away (open by default)
 try { const o = JSON.parse(localStorage.getItem('owl.classic') || '{}'); for (const k in ST) if (k in o) ST[k] = o[k]; ST.cur = ST.cur.filter(c => c !== '-'); if (!ST.imp.length) ST.imp = ['High']; } catch {}
 const save = () => { try { localStorage.setItem('owl.classic', JSON.stringify(ST)); } catch {} };
 const DEF = {theme:'silver-black', tz:'', h12:false};
@@ -453,7 +465,14 @@ function filters() {
   $('fImp').innerHTML = Object.keys(IMP).map(k => `<button data-i="${k}" aria-pressed="${ST.imp.includes(k)}"><span class="imp ${k}"></span>${k === 'Holiday' ? 'Bank holidays' : k}</button>`).join('');
   $('fCur').innerHTML = `<button data-c="" aria-pressed="${!ST.cur.length}">All</button>` + CURS.map(c => `<button data-c="${esc(c)}" aria-pressed="${ST.cur.includes(c)}">${esc(c)}</button>`).join('');
   if ($('fQ').value.trim() !== ST.q) $('fQ').value = ST.q;
+  // Folded or open, and when folded a one-line summary of what the filters show.
+  $('filt').classList.toggle('fold', !!ST.fold);
+  $('fTog').setAttribute('aria-expanded', !ST.fold);
+  $('fTog').firstChild.textContent = ST.fold ? 'Show filters' : 'Hide filters';
+  const imp = ST.imp.length === 4 ? 'All impacts' : Object.keys(IMP).filter(k => ST.imp.includes(k)).map(k => k === 'Holiday' ? 'Bank holidays' : k).join(', ');
+  $('fSum').innerHTML = `Filters: <b>${esc(imp)}</b> · <b>${ST.cur.length ? esc(ST.cur.join(', ')) : 'All currencies'}</b>`;
 }
+$('fTog').onclick = () => { ST.fold = !ST.fold; save(); filters(); $('fTog').focus({preventScroll:true}); };
 const fRedo = (id, sel) => { save(); filters(); calendar(); $(id).querySelector(sel)?.focus({preventScroll:true}); };
 $('fImp').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = b.dataset.i;
   ST.imp = ST.imp.includes(i) ? ST.imp.filter(x => x !== i) : [...ST.imp, i]; if (!ST.imp.length) ST.imp = [i]; fRedo('fImp', `[data-i="${i}"]`); };
