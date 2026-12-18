@@ -88,32 +88,32 @@ def crypto():
     return coins, hist
 
 
-# FRED (St. Louis Fed) public CSVs, no key. id: (name, group, unit)
+# FRED (St. Louis Fed) public CSVs, no key. id: (name, group, unit, source). The source is named next to each
+# chart, as FRED asks for series marked "Copyrighted: Citation Required". Series marked "Copyrighted:
+# Pre-Approval Required" are left out: the S&P 500, Nasdaq and Dow Jones indexes need their owners' written
+# permission first (S&P Dow Jones Indices, Nasdaq). Checked on each series page on 18 Dec 2026.
 FRED = {
-    "SP500": ("S&P 500", "Indexes", ""), "NASDAQCOM": ("Nasdaq Composite", "Indexes", ""),
-    "NASDAQ100": ("Nasdaq 100", "Indexes", ""), "DJIA": ("Dow Jones Industrial", "Indexes", ""),
-    "DJTA": ("Dow Jones Transportation", "Indexes", ""), "DJUA": ("Dow Jones Utilities", "Indexes", ""),
-    "NIKKEI225": ("Nikkei 225", "Indexes", ""), "DTWEXBGS": ("US dollar index (broad)", "Indexes", ""),
-    "VIXCLS": ("VIX (S&P 500 volatility)", "Volatility", ""), "GVZCLS": ("Gold volatility (GVZ)", "Volatility", ""),
-    "OVXCLS": ("Oil volatility (OVX)", "Volatility", ""),
-    "DCOILWTICO": ("WTI crude oil", "Energy", "$/barrel"), "DCOILBRENTEU": ("Brent crude oil", "Energy", "$/barrel"),
-    "DHHNGSP": ("Natural gas (Henry Hub)", "Energy", "$/MMBtu"), "PURANUSDM": ("Uranium", "Energy", "$/lb, monthly"),
-    "PCOPPUSDM": ("Copper", "Metals", "$/tonne, monthly"), "PALUMUSDM": ("Aluminium", "Metals", "$/tonne, monthly"),
-    "PNICKUSDM": ("Nickel", "Metals", "$/tonne, monthly"), "PZINCUSDM": ("Zinc", "Metals", "$/tonne, monthly"),
-    "PLEADUSDM": ("Lead", "Metals", "$/tonne, monthly"), "PTINUSDM": ("Tin", "Metals", "$/tonne, monthly"),
-    "PIORECRUSDM": ("Iron ore", "Metals", "$/tonne, monthly"),
-    "PWHEAMTUSDM": ("Wheat", "Agriculture", "$/tonne, monthly"), "PMAIZMTUSDM": ("Corn", "Agriculture", "$/tonne, monthly"),
-    "PCOFFOTMUSDM": ("Coffee", "Agriculture", "cents/lb, monthly"), "PSUGAISAUSDM": ("Sugar", "Agriculture", "cents/lb, monthly"),
-    "PCOCOUSDM": ("Cocoa", "Agriculture", "$/tonne, monthly"),
-    "DTB3": ("US 3-month bill yield", "Rates", "%"), "DGS2": ("US 2-year yield", "Rates", "%"),
-    "DGS10": ("US 10-year yield", "Rates", "%"), "DGS30": ("US 30-year yield", "Rates", "%"),
-    "T10Y2Y": ("US 10Y minus 2Y spread", "Rates", "%"),
+    "NIKKEI225": ("Nikkei 225", "Indexes", "", "Nikkei"), "DTWEXBGS": ("US dollar index (broad)", "Indexes", "", "Federal Reserve"),
+    "VIXCLS": ("VIX (S&P 500 volatility)", "Volatility", "", "Cboe"), "GVZCLS": ("Gold volatility (GVZ)", "Volatility", "", "Cboe"),
+    "OVXCLS": ("Oil volatility (OVX)", "Volatility", "", "Cboe"),
+    "DCOILWTICO": ("WTI crude oil", "Energy", "$/barrel", "EIA"), "DCOILBRENTEU": ("Brent crude oil", "Energy", "$/barrel", "EIA"),
+    "DHHNGSP": ("Natural gas (Henry Hub)", "Energy", "$/MMBtu", "EIA"), "PURANUSDM": ("Uranium", "Energy", "$/lb, monthly", "IMF"),
+    "PCOPPUSDM": ("Copper", "Metals", "$/tonne, monthly", "IMF"), "PALUMUSDM": ("Aluminium", "Metals", "$/tonne, monthly", "IMF"),
+    "PNICKUSDM": ("Nickel", "Metals", "$/tonne, monthly", "IMF"), "PZINCUSDM": ("Zinc", "Metals", "$/tonne, monthly", "IMF"),
+    "PLEADUSDM": ("Lead", "Metals", "$/tonne, monthly", "IMF"), "PTINUSDM": ("Tin", "Metals", "$/tonne, monthly", "IMF"),
+    "PIORECRUSDM": ("Iron ore", "Metals", "$/tonne, monthly", "IMF"),
+    "PWHEAMTUSDM": ("Wheat", "Agriculture", "$/tonne, monthly", "IMF"), "PMAIZMTUSDM": ("Corn", "Agriculture", "$/tonne, monthly", "IMF"),
+    "PCOFFOTMUSDM": ("Coffee", "Agriculture", "cents/lb, monthly", "IMF"), "PSUGAISAUSDM": ("Sugar", "Agriculture", "cents/lb, monthly", "IMF"),
+    "PCOCOUSDM": ("Cocoa", "Agriculture", "$/tonne, monthly", "IMF"),
+    "DTB3": ("US 3-month bill yield", "Rates", "%", "Federal Reserve"), "DGS2": ("US 2-year yield", "Rates", "%", "Federal Reserve"),
+    "DGS10": ("US 10-year yield", "Rates", "%", "Federal Reserve"), "DGS30": ("US 30-year yield", "Rates", "%", "Federal Reserve"),
+    "T10Y2Y": ("US 10Y minus 2Y spread", "Rates", "%", "St. Louis Fed"),
 }
 
 
 def fred():
     out = {}
-    for sid, (name, group, unit) in FRED.items():
+    for sid, (name, group, unit, src) in FRED.items():
         try:
             # FRED drops urllib connections; plain curl works.
             text = subprocess.run(["curl", "-sf", "-m", "60", "--retry", "2", f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"],
@@ -129,7 +129,7 @@ def fred():
             if d >= cutoff and v not in ("", "."):
                 rows.append([d, round(float(v), 4)])
         if rows:
-            out[sid] = {"name": name, "group": group, "unit": unit, "s": rows}
+            out[sid] = {"name": name, "group": group, "unit": unit, "src": src, "s": rows}
     return out
 
 
