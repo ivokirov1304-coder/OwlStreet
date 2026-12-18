@@ -272,7 +272,7 @@ nav a[aria-current]{box-shadow:inset 0 -2px var(--amber)}
       <div class="bhead"><h1>Market</h1><span class="note" style="margin:0" id="mkAt"></span></div>
       <div class="scroll"><table class="mk" id="mk"></table></div>
     </div>
-    <p class="note">Daily closing prices from free official and open sources, not live quotes: ECB reference rates for currencies; FRED (Federal Reserve Bank of St. Louis) for oil, gas, metals, indexes and US Treasury yields; CoinGecko for crypto (updated about hourly). Yields change in percentage points. 1 day is the last price against the trading day before it (the last 24 hours for crypto); prices published monthly have none. Trend shows the period picked in its header (1D, 1W, 1M or 1Y) in the colour of that period's change, with a dotted line where the period started. Crypto, gold and silver have a price every 5 minutes for 1D and every hour for 1W (CoinGecko). The other sources publish one price a day, so their 1D line runs straight from the day before to the last price; prices published monthly have no 1D or 1W line. <a href="index.html#markets">Charts on the main site ›</a></p>
+    <p class="note">Daily closing prices from free official and open sources, not live quotes: ECB reference rates for currencies, with their last price, 1 day change and 1D line from Kraken's free public prices (every 5 minutes; an exchange, not an official source; none for NZD/USD); FRED (Federal Reserve Bank of St. Louis) for oil, gas, metals, indexes and US Treasury yields; CoinGecko for crypto (updated about hourly). Yields change in percentage points. 1 day is the last price against the trading day before it (the last 24 hours for crypto); prices published monthly have none. Trend shows the period picked in its header (1D, 1W, 1M or 1Y) in the colour of that period's change, with a dotted line where the period started. Crypto, gold and silver (CoinGecko) and currencies (Kraken) have a price every 5 minutes for 1D; crypto, gold and silver have one every hour for 1W. The other sources publish one price a day, so their 1D line runs straight from the day before to the last price; prices published monthly have no 1D or 1W line. <a href="index.html#markets">Charts on the main site ›</a></p>
   </section>
 </main>
 <footer class="wrap" id="foot"></footer>
@@ -602,13 +602,15 @@ $('nList').addEventListener('click', e => { if (e.target.closest('#nMore')) { nS
 
 // ---------- market ----------
 // Daily prices: currencies from the ECB's reference rates (1 EUR = x), metals, energy, indexes and yields from FRED, coins from CoinGecko.
+// Currencies' last 24 hours, every 5 minutes, from Kraken's free public prices (fx_1d); the ECB's rate is daily.
+const FX1 = D.fx_1d || {};
 const FX = D.fx || {}, usdM = new Map((FX.USD || []).map(([d, v]) => [d, v]));
 const pairOf = (c, inv) => (FX[c] || []).map(([d, v]) => { const u = usdM.get(d); return u ? [d, inv ? u / v : v / u] : null; }).filter(Boolean);
 const FRED = Object.values(D.fred || {});
 const CH = D.coin_hist || {};  // gold and silver: tokens backed by one ounce each, as on the main site
 const MK = [
   ['Forex', [['EUR/USD', FX.USD, 4], ['GBP/USD', pairOf('GBP', true), 4], ['USD/JPY', pairOf('JPY'), 2], ['USD/CHF', pairOf('CHF'), 4], ['AUD/USD', pairOf('AUD', true), 4], ['NZD/USD', pairOf('NZD', true), 4], ['USD/CAD', pairOf('CAD'), 4],
-    ['EUR/GBP', FX.GBP, 4], ['EUR/JPY', FX.JPY, 2], ['EUR/CHF', FX.CHF, 4]].map(([n, s, dp]) => ({n, s, dp, by:'ECB reference rate'}))],
+    ['EUR/GBP', FX.GBP, 4], ['EUR/JPY', FX.JPY, 2], ['EUR/CHF', FX.CHF, 4]].map(([n, s, dp]) => ({n, s, dp, h1:FX1[n], at:D.at?.fx_1d, by:FX1[n] ? 'Kraken (last 24 h), ECB reference rate' : 'ECB reference rate'}))],
   ['Energy', FRED.filter(v => v.group === 'Energy')],
   ['Metals', [{n:'Gold (XAU/USD)', s:CH['pax-gold'], day:'pax-gold', by:'CoinGecko, PAX Gold token (1 oz of gold)'}, {n:'Silver (XAG/USD)', s:CH['kinesis-silver'], day:'kinesis-silver', by:'CoinGecko, Kinesis Silver token (1 oz of silver)'}, ...FRED.filter(v => v.group === 'Metals')]],
   ['Indexes and volatility', FRED.filter(v => v.group === 'Indexes' || v.group === 'Volatility')],
@@ -647,7 +649,7 @@ function market() {
     for (const x of ok) {
       // 1 day: the last price against the one before it, if that is at most 4 days earlier (a weekend in between is fine).
       // Gold and silver count 1 day and 1 week from their hourly prices.
-      const s = x.s, l = s.at(-1), [pd, p] = s.at(-2), h1 = D1[x.day], hh = H7[x.day], hw = hh?.length > 150 ? hh : null;
+      const s = x.s, l = s.at(-1), [pd, p] = s.at(-2), h1 = x.h1 || D1[x.day], hh = H7[x.day], hw = hh?.length > 150 ? hh : null;
       const ch = days => { const b = back(s, days); return b == null ? null : x.rate ? l[1] - b : (l[1] / b - 1) * 100; };
       const dv = h1 || hh?.slice(-25) || (x.mo || addDays(pd, 4) < l[0] ? null : [p, l[1]]);
       const d = h1 || hh ? hc(dv) : dv ? (x.rate ? l[1] - p : (l[1] / p - 1) * 100) : null;
@@ -656,7 +658,7 @@ function market() {
       const f = v => x.rate ? pts(v) : pct(v);
       html += `<tr><td class="nm"><b>${esc(x.n)}</b><span>${esc(x.by)}${x.unit && !x.rate ? ', ' + esc(x.unit) : ''}</span></td><td><b>${esc(num((h1 || hh)?.at(-1) ?? l[1], x.dp))}${x.rate ? '%' : ''}</b></td>
         <td class="${cls(d)}">${f(d)}</td><td class="${cls(wk)}">${f(wk)}</td><td class="${cls(m)}">${f(m)}</td><td class="${cls(y)}">${f(y)}</td>
-        <td>${line(tv, tr)}</td><td style="color:var(--mute)">${h1 || hh ? esc(ago(D.at?.crypto)) : esc(kFmt(l[0], {month:'short', day:'numeric'}))}</td></tr>`;
+        <td>${line(tv, tr)}</td><td style="color:var(--mute)">${h1 || hh ? esc(ago(x.at || D.at?.crypto)) : esc(kFmt(l[0], {month:'short', day:'numeric'}))}</td></tr>`;
     }
   }
   const STABLE = /^(USDT|USDC|USDS|USDE|DAI|FDUSD|PYUSD|USD1|BUIDL|LEO|WBTC|STETH|WSTETH|WEETH|WBETH|FIGR_HELOC|BSC-USD|USDT0|SUSDE|CBBTC)$/;

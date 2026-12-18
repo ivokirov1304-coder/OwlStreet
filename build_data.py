@@ -117,6 +117,37 @@ def crypto():
     return coins, hist, hourly7, five
 
 
+# Currencies every 5 minutes for the last 24 hours, from Kraken's free public prices (real trades on the exchange;
+# the ECB publishes one reference rate a day). Owlstreet Classic draws them as the 1D trend line and shows the
+# latest price and 24-hour change from them. Kraken has no NZD/USD.
+KRAKEN_FX = {"EUR/USD": "ZEURZUSD", "GBP/USD": "ZGBPZUSD", "USD/JPY": "ZUSDZJPY", "USD/CHF": "USDCHF", "AUD/USD": "AUDUSD",
+             "USD/CAD": "ZUSDZCAD", "EUR/GBP": "EURGBP", "EUR/JPY": "EURJPY", "EUR/CHF": "EURCHF"}
+
+
+def fx_1d():
+    out = {}
+    for name, pair in KRAKEN_FX.items():
+        time.sleep(2)
+        try:
+            d = json.loads(get(f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval=5", tries=2))
+        except Exception as e:
+            print("  skip", name, e, file=sys.stderr)
+            continue
+        if d.get("error"):
+            print("  skip", name, d["error"], file=sys.stderr)
+            continue
+        bars = next((v for k, v in d.get("result", {}).items() if k != "last"), [])
+        if not bars:
+            continue
+        start = bars[-1][0] - 86400  # bars are [time, open, high, low, close, vwap, volume, count]
+        closes = [float(b[4]) for b in bars if b[0] >= start]
+        if len(closes) >= 100:
+            out[name] = [float(f"{c:.6g}") for c in closes]
+    if not out:
+        raise RuntimeError("no prices from Kraken")
+    return out
+
+
 # FRED (St. Louis Fed) public CSVs, no key. id: (name, group, unit, source). The source is named next to each
 # chart, as FRED asks for series marked "Copyrighted: Citation Required". Series marked "Copyrighted:
 # Pre-Approval Required" are left out: the S&P 500, Nasdaq and Dow Jones indexes need their owners' written
@@ -625,7 +656,7 @@ def main():
         os.remove(os.path.join(CACHE, "calendar.json"))
     data = {"built": dt.datetime.now(SOFIA).isoformat(timespec="minutes"), "at": {},
             "calendar_src": {**CALENDAR_SRC, "sources": calendar_sources.SOURCES}}
-    for name, fn, *age in [("economic", economic), ("fx", ecb), ("fred", fred), ("crypto", crypto), ("profiles", companies),
+    for name, fn, *age in [("economic", economic), ("fx", ecb), ("fx_1d", fx_1d), ("fred", fred), ("crypto", crypto), ("profiles", companies),
                            ("earnings", earnings, 5), ("ipos", ipos, 6), ("news", news)]:
         r = section(name, fn, *age)
         data["at"][name] = r["at"]
