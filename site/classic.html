@@ -52,11 +52,16 @@ main{padding:24px 0 40px}
 .tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 select,input[type=search]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--ink)}
 input[type=checkbox]{accent-color:var(--amber);width:16px;height:16px;margin:0}
-/* filter panel */
-.filt{display:none;padding:14px 16px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 45%,var(--panel))}.filt.on{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:start}
-.filt h3{font:600 12px Inter,sans-serif;margin:2px 0 0;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
-.chk{display:flex;flex-wrap:wrap;gap:6px 16px}.chk label{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
-.filt input[type=search]{width:min(340px,100%)}
+/* filter bar, always shown, in the main site's style: pill buttons, the chosen ones in the logo's gradient */
+.filt{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:flex-end;padding:12px 16px 14px;border-bottom:1px solid var(--line)}
+.qf{display:flex;flex-direction:column;gap:6px}.qf>span{font-size:12px;color:var(--mute)}
+.pill.sm button{min-height:32px;padding:4px 12px;font-size:13px;display:inline-flex;align-items:center;gap:7px}
+.pill button:hover{color:var(--ink);border-color:var(--mute)}
+.pill button .imp{width:14px;height:11px}.pill button .imp::before{top:-2px;width:6px;height:3px}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:32px;color:var(--mute);background:var(--bg)}
+.srch:focus-within{border-color:var(--amber);color:var(--ink)}
+.srch input{border:0;background:none;padding:5px 0;outline:0;width:170px;font-size:13px;color:var(--ink)}
+.srch input::-webkit-search-cancel-button{cursor:pointer}
 .lnk{border:0;background:none;color:var(--amber);padding:0;cursor:pointer;font-size:13px}.lnk:hover{text-decoration:underline}
 /* the calendar table */
 .cal{display:grid}
@@ -154,7 +159,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   .dx{padding:12px;grid-template-columns:1fr}
   .tools{margin-left:0}
   .ni{grid-template-columns:1fr;gap:4px;padding:10px 12px}
-  .filt.on{grid-template-columns:1fr}
+  .filt{gap:10px;padding:12px}.tools,.srch{width:100%}.srch input{width:100%}
   #nQ{width:100%}
 }
 @media(max-width:400px){nav a{padding:11px 7px;font-size:14px}.clock span{display:none}}
@@ -191,14 +196,11 @@ nav a[aria-current]{box-shadow:inset 0 -2px var(--amber)}
         <h1>Calendar</h1>
         <div class="range"><button class="tbtn" id="prev" aria-label="Earlier">‹</button><span id="rangeT"></span><button class="tbtn" id="next" aria-label="Later">›</button></div>
         <div class="quick" id="quick"></div>
-        <div class="tools">
-          <button class="tbtn" id="filtB" aria-expanded="false" aria-controls="filt">Filter</button>
-        </div>
+        <div class="tools"><label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="fQ" placeholder="Payrolls, CPI, rate…" aria-label="Search events"></label></div>
       </div>
       <div class="filt" id="filt">
-        <h3>Impact</h3><div class="chk" id="fImp"></div>
-        <h3>Currencies</h3><div><div class="chk" id="fCur"></div><button class="lnk" id="fAll">All</button> · <button class="lnk" id="fNone">None</button></div>
-        <h3>Search</h3><div><input type="search" id="fQ" placeholder="Event name, like payrolls or CPI" aria-label="Search events"></div>
+        <div class="qf"><span>Show</span><div class="pill sm" id="fImp" role="group" aria-label="Impact"></div></div>
+        <div class="qf"><span>Currencies</span><div class="pill sm" id="fCur" role="group" aria-label="Currencies"></div></div>
       </div>
       <div class="cal" id="cal"></div>
     </div>
@@ -245,7 +247,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // The calendar filters are Classic's own; the style, time zone and clock are shared with the main site ('owl.set').
 const ST = {imp:['High','Medium','Low','Holiday'], cur:[], q:''};
-try { const o = JSON.parse(localStorage.getItem('owl.classic') || '{}'); for (const k in ST) if (k in o) ST[k] = o[k]; } catch {}
+try { const o = JSON.parse(localStorage.getItem('owl.classic') || '{}'); for (const k in ST) if (k in o) ST[k] = o[k]; ST.cur = ST.cur.filter(c => c !== '-'); if (!ST.imp.length) ST.imp = ['High']; } catch {}
 const save = () => { try { localStorage.setItem('owl.classic', JSON.stringify(ST)); } catch {} };
 const DEF = {theme:'silver-black', tz:'', h12:false};
 let S = {...DEF};
@@ -427,19 +429,19 @@ $('cal').addEventListener('click', e => {
 });
 $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
 $('quick').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { V = QUICK[+b.dataset.q][1](); calendar(); } };
-$('filtB').onclick = () => { const on = $('filt').classList.toggle('on'); $('filtB').setAttribute('aria-expanded', on); };
+// The filter bar: impact buttons (at least one stays on) and currency buttons ("All", or any you pick), as on the main site.
 function filters() {
-  $('fImp').innerHTML = Object.keys(IMP).map(k => `<label><input type="checkbox" value="${k}" ${ST.imp.includes(k) ? 'checked' : ''}><span class="imp ${k}"></span>${k === 'Holiday' ? 'Bank holidays' : k}</label>`).join('');
-  $('fCur').innerHTML = CURS.map(c => `<label><input type="checkbox" value="${esc(c)}" ${!ST.cur.length || ST.cur.includes(c) ? 'checked' : ''}>${esc(c)}</label>`).join('');
-  $('fQ').value = ST.q;
-  const n = (ST.imp.length < 4) + (ST.cur.length > 0) + !!ST.q;
-  $('filtB').textContent = n ? `Filter (${n} on)` : 'Filter';
+  $('fImp').innerHTML = Object.keys(IMP).map(k => `<button data-i="${k}" aria-pressed="${ST.imp.includes(k)}"><span class="imp ${k}"></span>${k === 'Holiday' ? 'Bank holidays' : k}</button>`).join('');
+  $('fCur').innerHTML = `<button data-c="" aria-pressed="${!ST.cur.length}">All</button>` + CURS.map(c => `<button data-c="${esc(c)}" aria-pressed="${ST.cur.includes(c)}">${esc(c)}</button>`).join('');
+  if ($('fQ').value.trim() !== ST.q) $('fQ').value = ST.q;
 }
-$('fImp').onchange = () => { ST.imp = [...$('fImp').querySelectorAll('input:checked')].map(x => x.value); save(); filters(); calendar(); };
-$('fCur').onchange = () => { const on = [...$('fCur').querySelectorAll('input:checked')].map(x => x.value); ST.cur = on.length === CURS.length ? [] : on.length ? on : ['-']; save(); filters(); calendar(); };
-$('fAll').onclick = () => { ST.cur = []; save(); filters(); calendar(); };
-$('fNone').onclick = () => { ST.cur = ['-']; save(); filters(); calendar(); };
-$('fQ').oninput = () => { ST.q = $('fQ').value.trim(); save(); filters(); calendar(); };
+const fRedo = (id, sel) => { save(); filters(); calendar(); $(id).querySelector(sel)?.focus({preventScroll:true}); };
+$('fImp').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = b.dataset.i;
+  ST.imp = ST.imp.includes(i) ? ST.imp.filter(x => x !== i) : [...ST.imp, i]; if (!ST.imp.length) ST.imp = [i]; fRedo('fImp', `[data-i="${i}"]`); };
+$('fCur').onclick = e => { const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c;
+  ST.cur = !c ? [] : ST.cur.includes(c) ? ST.cur.filter(x => x !== c) : [...ST.cur.filter(x => x !== '-'), c]; if (ST.cur.length === CURS.length) ST.cur = [];
+  fRedo('fCur', `[data-c="${CSS.escape(c)}"]`); };
+$('fQ').oninput = () => { ST.q = $('fQ').value.trim(); save(); calendar(); };
 // Settings: the same time zone, clock and style choices as the main site's Settings.
 const dlg = $('setDlg');
 function drawSettings() {
