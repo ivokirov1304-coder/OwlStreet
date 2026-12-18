@@ -115,6 +115,13 @@ html{accent-color:var(--amber);scrollbar-color:var(--line) transparent}
 .chart{height:380px;width:100%}
 .chart.sm{height:260px}
 .cmsg{height:100%;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute)}
+.tvbox{height:560px;border-radius:10px;overflow:hidden}
+.tvbox .tradingview-widget-container{height:100%}
+.tvbox .tradingview-widget-container__widget{height:calc(100% - 28px)}
+.tvbox .tradingview-widget-copyright{font-size:12px;color:var(--mute);padding-top:6px}
+.tvbox .tradingview-widget-copyright a{color:var(--mute)}
+.tvbox .cmsg{border:1px dashed var(--line);border-radius:10px}
+@media(max-width:600px){.tvbox{height:440px}}
 /* Watchlist */
 .star{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border:0;border-radius:8px;padding:0;background:transparent;color:var(--mute);cursor:pointer;vertical-align:middle}
 .star svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
@@ -392,10 +399,12 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
     <div class="card">
       <div class="head">
         <select id="mkPick" aria-label="Market"></select>
+        <div class="pill" id="modePick"></div>
         <div class="pill" id="rangePick"></div>
         <div class="pill" id="stylePick"></div>
       </div>
       <div class="chart" id="mkChart" style="height:460px"></div>
+      <div class="tvbox" id="mkLive" hidden></div>
       <p class="note" id="mkNote"></p>
     </div>
   </section>
@@ -418,6 +427,10 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
       <select id="coPick" aria-label="Company"></select>
     </div>
     <div class="grid g4" id="coStats" style="margin-bottom:18px"></div>
+    <div class="card" style="margin-bottom:18px">
+      <div class="head"><h2>Share price</h2><span class="small mute">Live chart by TradingView, 1 minute to monthly</span></div>
+      <div class="tvbox" id="coLive"></div>
+    </div>
     <div class="grid g2" style="margin-bottom:18px;align-items:start">
       <div class="card">
         <div class="head"><h2>Revenue by quarter</h2><div class="pill" id="coMetric"></div></div>
@@ -591,7 +604,57 @@ for (const [k,v] of Object.entries(ch)) if (coinName[k]) addM(coinName[k], 'Cryp
 for (const [n,x] of usdPairs.filter(([n])=>!MAJ.includes(n)).sort()) addM(n, 'Forex, other USD pairs', ecbSrc, x);
 for (const [n,x] of eurPairs.sort()) addM(n, 'Forex, EUR crosses', ecbSrc, x);
 const GROUPS = ['Forex majors','Indexes','Metals','Energy','Agriculture','Rates','Volatility','Crypto','Forex, other USD pairs','Forex, EUR crosses'];
-const mOptions = () => GROUPS.map(g=>{ const ks=Object.keys(markets).filter(k=>markets[k].group===g); return ks.length?`<optgroup label="${esc(g)}">${ks.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('')}</optgroup>`:''; }).join('');
+// ---------- TradingView widgets ----------
+// We can't draw the S&P 500, Nasdaq or Dow ourselves: their owners license the index values and no free source lets a public
+// website show them. TradingView's free chart widget can, with TradingView's name and link kept on it (its terms ask for that).
+// The widget refuses the official index feeds (SP:SPX, DJ:DJI, NASDAQ:IXIC, TVC:DXY say "only available on TradingView"), so
+// these are FOREX.com, OANDA and Capital.com prices that follow each index. Every symbol checked in the widget on 18 Dec 2026.
+// A Claude preview page can't embed other sites, so the widgets only run on the hosted website.
+const LIVE_OK = !window.claude && !/claude|anthropic/i.test(location.hostname);
+const tvOnly = {};
+for (const [name, tv, by] of [
+  ['S&P 500','FOREXCOM:SPXUSD','FOREX.com'], ['Nasdaq 100','FOREXCOM:NSXUSD','FOREX.com'], ['Dow Jones 30','FOREXCOM:DJI','FOREX.com'],
+  ['Russell 2000','FOREXCOM:US2000','FOREX.com'], ['Nasdaq Composite (ONEQ fund)','NASDAQ:ONEQ','the Fidelity Nasdaq Composite fund (ONEQ)'],
+  ['US dollar index (DXY)','CAPITALCOM:DXY','Capital.com'],
+  ['Germany 40 (DAX)','FOREXCOM:GER40','FOREX.com'], ['UK 100 (FTSE 100)','FOREXCOM:UKXGBP','FOREX.com'], ['France 40 (CAC 40)','FOREXCOM:FRA40','FOREX.com'],
+  ['Euro Stoxx 50','FOREXCOM:EU50','FOREX.com'], ['Spain 35 (IBEX 35)','FOREXCOM:ESP35','FOREX.com'], ['Switzerland 20 (SMI)','OANDA:CH20CHF','OANDA'],
+  ['Netherlands 25 (AEX)','OANDA:NL25EUR','OANDA'], ['Hang Seng','OANDA:HK33HKD','OANDA'], ['China A50','FOREXCOM:CHN50','FOREX.com'],
+  ['Australia 200 (ASX 200)','FOREXCOM:AUS200','FOREX.com'], ['Singapore 30','OANDA:SG30SGD','OANDA']])
+  tvOnly[name] = {name, group:'Indexes', tv, by, src: tv.startsWith('NASDAQ:') ? 'ONEQ fund price' : `${by} price`};
+// Live TradingView charts for markets we also draw ourselves. Rates have none: the widget refuses the US yield feeds.
+const TV_SYM = {'Gold (XAU/USD)':'OANDA:XAUUSD','Silver (XAG/USD)':'OANDA:XAGUSD','Copper':'OANDA:XCUUSD','Aluminium':'CAPITALCOM:ALUMINUM',
+  'Nickel':'CAPITALCOM:NICKEL','Lead':'CAPITALCOM:LEAD','WTI crude oil':'TVC:USOIL','Brent crude oil':'TVC:UKOIL','Natural gas (Henry Hub)':'OANDA:NATGASUSD',
+  'Wheat':'OANDA:WHEATUSD','Corn':'OANDA:CORNUSD','Sugar':'OANDA:SUGARUSD','Coffee':'CAPITALCOM:COFFEE','Cocoa':'CAPITALCOM:COCOA',
+  'Nikkei 225':'OANDA:JP225USD','VIX (S&P 500 volatility)':'CAPITALCOM:VIX',
+  'Bitcoin (BTC/USD)':'BINANCE:BTCUSDT','Ethereum (ETH/USD)':'BINANCE:ETHUSDT','Solana (SOL/USD)':'BINANCE:SOLUSDT'};
+// Pairs OANDA doesn't list on TradingView (checked 17 Dec 2026)
+const TV_NOFX = new Set('USDRON USDISK USDBRL USDCNY USDIDR USDILS USDINR USDKRW USDMYR USDPHP EURRON EURISK EURBRL EURCNY EURIDR EURILS EURINR EURKRW EURMXN EURMYR EURPHP EURTHB'.split(' '));
+const tvSym = name => { const t = tvOnly[name]?.tv || TV_SYM[name]; if (t) return t; const m = /^([A-Z]{3})\/([A-Z]{3})$/.exec(name); if (!m) return null; const p = m[1]+m[2]; return TV_NOFX.has(p) ? null : 'OANDA:'+p; };
+// Shares: the exchange from the company's SEC filing. Roku has no chart in the widget (checked 18 Dec 2026).
+const TV_NOCO = new Set(['ROKU']);
+const tvShare = (tk, c) => TV_NOCO.has(tk) ? null : (/^Nasdaq/.test(c.exchange||'') ? 'NASDAQ:' : 'NYSE:') + tk.replace('-', '.');
+const TV_TZ = 'Etc/UTC America/New_York America/Chicago America/Los_Angeles America/Toronto America/Sao_Paulo Europe/London Europe/Berlin Europe/Paris Europe/Madrid Europe/Rome Europe/Warsaw Europe/Zurich Europe/Athens Europe/Bucharest Europe/Helsinki Europe/Riga Europe/Istanbul Europe/Moscow Asia/Dubai Asia/Kolkata Asia/Singapore Asia/Hong_Kong Asia/Shanghai Asia/Tokyo Asia/Seoul Australia/Sydney Pacific/Auckland Pacific/Honolulu'.split(' ');
+const tvTz = () => TV_TZ.includes(TZ) ? TZ : (TV_TZ.find(z => tzOff(z) === tzOff(TZ)) || 'Etc/UTC');
+const TV_BY = {OANDA:'OANDA', CAPITALCOM:'Capital.com', FOREXCOM:'FOREX.com', TVC:'TradingView', BINANCE:'Binance'};
+// TradingView's own chart in the box, in the site's background and grid colours. Kept when nothing changed, so
+// switching a company's revenue tab doesn't reload it; a new theme or time zone draws it again.
+function tvChart(box, symbol, interval, none) {
+  const key = [symbol, interval, css('--bg'), css('--panel'), TZ].join('|');
+  if (box.dataset.k === key && box.firstChild) return;
+  box.dataset.k = key; box.innerHTML = '';
+  if (!symbol) { box.innerHTML = `<div class="cmsg">${esc(none)}</div>`; return; }
+  if (!LIVE_OK) { box.innerHTML = '<div class="cmsg">TradingView charts open on the hosted Owlstreet website. This preview inside Claude can\'t embed them.</div>'; return; }
+  const w = document.createElement('div'); w.className = 'tradingview-widget-container';
+  w.innerHTML = `<div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/symbols/${esc(symbol.replace(':','-'))}/" rel="noopener nofollow" target="_blank">${esc(symbol)} chart by TradingView</a></div>`;
+  const sc = document.createElement('script');
+  sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; sc.async = true;
+  sc.textContent = JSON.stringify({autosize:true, symbol, interval, timezone:tvTz(), theme: lum(css('--bg')) > .5 ? 'light' : 'dark', style:'1', locale:'en',
+    backgroundColor: css('--panel'), gridColor: css('--line'), allow_symbol_change:false, hide_side_toolbar:innerWidth < 600, withdateranges:true,
+    details:false, calendar:false, support_host:'https://www.tradingview.com'});
+  w.appendChild(sc); box.appendChild(w);
+}
+const tvOff = box => { box.innerHTML = ''; delete box.dataset.k; };
+const mOptions = tv => GROUPS.map(g=>{ const ks=[...(tv?Object.keys(tvOnly):[]), ...Object.keys(markets)].filter(k=>(markets[k]||tvOnly[k]).group===g); return ks.length?`<optgroup label="${esc(g)}">${ks.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('')}</optgroup>`:''; }).join('');
 const STABLE = /^(USDT|USDC|USDS|USDE|DAI|FDUSD|PYUSD|USD1|BUIDL|FIGR_HELOC|LEO|WBTC|STETH|WSTETH|WEETH|WBETH)$/;
 const tradable = (D.coins||[]).filter(c=>!STABLE.test(c.sym));
 const chg = (s,n=1) => s && s.length>n ? (s[s.length-1][1]/s[s.length-1-n][1]-1)*100 : null;
@@ -993,7 +1056,7 @@ try{ const s=JSON.parse(localStorage.getItem('owl.cal')); if(s){cal.imp=new Set(
 function calLink() { const m = /^#calendar(?:-(all|economic|earnings|ipos))?(?:-(\d{4}-\d\d-\d\d))?$/.exec(location.hash); if (!m) return; if (m[1]) cal.tab = m[1]; if (Date.parse(m[2]+'T12:00Z')) cal.day = addDays(m[2],0); }
 
 // ---------- markets ----------
-const mk = {sel:'EUR/USD', range:'1Y', style:'area'};
+const mk = {sel:'EUR/USD', range:'1Y', style:'area', mode:'own'};
 // Our own charts only. Intraday prices: the one free source that allows showing them on a public website is
 // CoinGecko (with "Powered by CoinGecko"), for crypto and the gold and silver tokens. They are fetched in the
 // visitor's browser when the chart opens, never on a timer: CoinGecko's keyless feed allows about 5 calls a minute.
@@ -1055,9 +1118,27 @@ const mkStats = rows => { $('mkStats').innerHTML = rows.map(([l,v,c])=>`<div cla
 const RANGES = {'1M':31,'3M':92,'6M':183,'1Y':365,'3Y':1100,'All':1e6};
 function marketsView() {
   const pick = $('mkPick');
-  if (!pick.options.length) pick.innerHTML = mOptions();
+  if (!pick.options.length) pick.innerHTML = mOptions(true);
   pick.value = mk.sel;
-  const m = markets[mk.sel]; if(!m) return;
+  const t = tvOnly[mk.sel], m = markets[mk.sel] || t; if(!m) return;
+  const sym = tvSym(mk.sel), live = !!t || (mk.mode==='tv' && !!sym);
+  $('modePick').hidden = !sym || !!t;
+  $('modePick').innerHTML = [['own','Our chart'],['tv','TradingView live']].map(([k,l])=>`<button data-m="${k}" aria-pressed="${(k==='tv')===live}">${l}</button>`).join('');
+  $('rangePick').hidden = $('stylePick').hidden = $('mkStats').hidden = $('mkChart').hidden = live;
+  $('mkLive').hidden = !live;
+  if (live) {
+    $('mkTitle').textContent = mk.sel;
+    mk.tok = {};
+    charts.splice(0).forEach(c=>{try{c.remove()}catch{}});
+    $('mkSub').textContent = `${t ? t.src : sym} on TradingView`;
+    $('mkNote').textContent = (t
+      ? (t.tv.startsWith('NASDAQ:') ? `The index's own values can only be shown on TradingView's site, so this chart shows ${t.by}, whose price follows the Nasdaq Composite. Fund prices here are delayed.`
+        : `The index's own values can only be shown on TradingView's site, so this chart shows ${t.by}'s price that follows it.`)
+      : `Prices from ${TV_BY[sym.split(':')[0]]||sym.split(':')[0]} through TradingView, so they can differ a little from our chart's ${m.src.split(',')[0]}.`)
+      + ' Live chart by TradingView: pick any timeframe from 1 minute to monthly in its toolbar.';
+    return tvChart($('mkLive'), sym, '15');
+  }
+  tvOff($('mkLive'));
   const cg = CG_ID[mk.sel], ranges = [...(cg?['1D','1W']:[]), ...Object.keys(RANGES)];
   const range = ranges.includes(mk.range) ? mk.range : '1M', it = cg && INTRA[range];
   $('rangePick').innerHTML = ranges.map(r=>`<button data-r="${r}" aria-pressed="${range===r}" title="${INTRA[r]&&cg?INTRA[r].step+' from CoinGecko':m.monthly?'Monthly prices':'Daily prices'}">${r}</button>`).join('');
@@ -1126,6 +1207,7 @@ async function intraView(m, id, range, it, tok, fresh) {
 $('mkPick').onchange = e => { mk.sel=e.target.value; marketsView(); };
 $('rangePick').onclick = e => { const b=e.target.closest('button'); if(b){mk.range=b.dataset.r; marketsView();} };
 $('stylePick').onclick = e => { const b=e.target.closest('button'); if(b){mk.style=b.dataset.s; marketsView();} };
+$('modePick').onclick = e => { const b=e.target.closest('button'); if(b){mk.mode=b.dataset.m; marketsView();} };
 
 // ---------- company ----------
 // Supply chain, from each company's latest annual report (10-K) and its own news releases. Typed in by hand:
@@ -1393,6 +1475,7 @@ function company() {
   ];
   $('coStats').innerHTML = stats.map(([l,v,y,d])=>`<div class="card stat"><div class="l">${l}</div><div class="v num">${esc(v)}</div>
     <div class="small"><span class="${cls(y)}">${y==null?'':pct(y)+' vs a year ago · '}</span><span class="mute">period to ${esc(d||'–')}</span></div></div>`).join('');
+  tvChart($('coLive'), tvShare(co.tk, c), 'D', "TradingView's free chart has no prices for this company's shares.");
   $('coMetric').innerHTML = [['rev','Revenue'],['ni','Net income'],['eps','EPS']].map(([k,l])=>`<button data-m="${k}" aria-pressed="${co.metric===k}">${l}</button>`).join('');
   const s = co.metric==='rev'?r:co.metric==='ni'?ni:e;
   $('coNote').textContent = (s.length ? '' : 'This company doesn\'t file this figure in a form we can read. ')
@@ -1502,7 +1585,7 @@ $('sTape').onchange = e => { S.tape = e.target.checked; changed(); };
 $('sMotion').onchange = e => { S.motion = e.target.checked; changed(); };
 $('sReset').onclick = () => { S = {...DEF}; changed(); };
 applyDisplay(); applyTheme();
-function footer(){ $('srcs').innerHTML = `Data: economic calendar from ${esc(SRC.name)} (${esc(ago(D.at?.calendar))}, <a href="#calendar-economic">credits</a>) · ECB reference rates (${esc(ago(D.at?.fx))}) · <a href="https://www.coingecko.com/" target="_blank" rel="noopener">Powered by CoinGecko</a> (${esc(ago(D.at?.crypto))}) · FRED: Federal Reserve, EIA, Cboe, IMF and Nikkei data · SEC EDGAR (${esc(ago(D.at?.companies))}). Times in ${esc(tzLabel())}. Charts: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a>, Copyright (c) 2025 TradingView, Inc.`; }
+function footer(){ $('srcs').innerHTML = `Data: economic calendar from ${esc(SRC.name)} (${esc(ago(D.at?.calendar))}, <a href="#calendar-economic">credits</a>) · ECB reference rates (${esc(ago(D.at?.fx))}) · <a href="https://www.coingecko.com/" target="_blank" rel="noopener">Powered by CoinGecko</a> (${esc(ago(D.at?.crypto))}) · FRED: Federal Reserve, EIA, Cboe, IMF and Nikkei data · SEC EDGAR (${esc(ago(D.at?.companies))}) · live index, share and market charts: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> widgets. Times in ${esc(tzLabel())}. Charts: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a>, Copyright (c) 2025 TradingView, Inc.`; }
 /* Themed dropdowns: each <select> stays in the page as the source of truth; the visible menu follows the colour theme. */
 const VAL = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
 const COARSE = matchMedia('(pointer: coarse)').matches;
