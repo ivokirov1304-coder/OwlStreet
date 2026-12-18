@@ -94,7 +94,9 @@ The supply chain figures are typed in by hand, in `CHAIN` in `site/index.html`, 
 
 Why no intraday prices for forex, indexes or stocks: no free source allows a public website to show them (see the providers' terms; the cheapest paid licence for public display is about $499 a month). CoinGecko's free keyless feed does allow it for crypto with a visible "Powered by CoinGecko" link, but it is meant for prototypes and allows about 5 requests a minute per visitor, so the page fetches only when a chart opens. A commercial launch needs a paid CoinGecko plan.
 
-FRED series marked "Copyrighted: Pre-Approval Required" (the S&P 500, Nasdaq and Dow Jones indexes) are left out until their owners give permission. Series marked "Citation Required" name their source next to the chart and in the footer.
+FRED series marked "Copyrighted: Pre-Approval Required" (the S&P 500, Nasdaq and Dow Jones indexes) are left out of our own charts until their owners give permission. Series marked "Citation Required" name their source next to the chart and in the footer.
+
+The S&P 500, Nasdaq, Dow and other stock indexes, the "TradingView live" option on the Charts page, and the share price chart on company pages use TradingView's free chart widget, with TradingView's name and link kept on each chart as its terms ask. The widget refuses the official index feeds, so the index charts show FOREX.com, OANDA and Capital.com prices that follow each index, and the Nasdaq Composite shows the Fidelity fund that tracks it (ONEQ). The Dow Jones Transportation and Utilities averages and US Treasury yields have no chart there. TradingView's terms allow the widget on a free site; a paid Owlstreet would need an agreement with TradingView first. Every symbol was checked in the widget on 18 Dec 2026.
 
 Charts are drawn with TradingView Lightweight Charts™ (Apache 2.0). Its licence asks for TradingView's notice and a link to tradingview.com, which are in the footer.
 
