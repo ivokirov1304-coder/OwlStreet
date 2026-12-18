@@ -10,7 +10,7 @@ This is the first prototype. It is a static website: no server, no database and 
 | --- | --- |
 | Home (`#home`) | Next high-impact event, a chart, crypto movers, latest company filings and the high-impact countdown queue |
 | Calendar (`#calendar`) | One month grid for economic events and the earnings reports of about 160 large US companies. Filter by impact and currency, search everything, and click a day for its full list. Links can open a tab and a day, for example `#calendar-earnings-2027-01-28` |
-| Charts (`#markets`) | 94 markets. **Live** mode embeds TradingView's free chart (1 minute to monthly). **History** mode draws our own daily data with Lightweight Charts, as an area, a line or candles built from the daily prices |
+| Charts (`#markets`) | 88 markets, drawn by us with Lightweight Charts in the site's colour theme, as an area, a line or candles. Crypto, gold and silver go down to 5-minute prices (1D) and hourly prices (1W to 3M) from CoinGecko, loaded in the visitor's browser when the chart opens; everything else is daily or monthly, the finest its free source publishes |
 | Companies (`#company-aapl` and so on) | Live share price, quarterly revenue, profit and EPS, SEC filings, and a supply chain map: named suppliers, revenue by product and by region, and big customers, from the latest 10-K and the company's own news releases |
 
 Settings (gear icon) holds the time zone, 12/24-hour clock, logo and colour style, and display options. They are saved in the visitor's browser.
@@ -72,7 +72,11 @@ The GitHub Actions workflow in `.github/workflows/pages.yml` runs the script eve
 
 The supply chain figures are typed in by hand, in `CHAIN` in `site/index.html`, because the SEC turns scripts away from the filing archive where the revenue breakdowns are. Update a company when its next 10-K is out: revenue by product and by region (this year and the year before, in $ millions) come from the revenue notes, and suppliers and customers only from what the 10-K or the company's own news releases name, each with its source link. The page shows a note when a newer 10-K is listed in the company's filings.
 
-Live charts are TradingView widgets. They load straight from TradingView in the visitor's browser and must keep the TradingView attribution link under the chart.
+Why no intraday prices for forex, indexes or stocks: no free source allows a public website to show them (see the providers' terms; the cheapest paid licence for public display is about $499 a month). CoinGecko's free keyless feed does allow it for crypto with a visible "Powered by CoinGecko" link, but it is meant for prototypes and allows about 5 requests a minute per visitor, so the page fetches only when a chart opens. A commercial launch needs a paid CoinGecko plan.
+
+FRED series marked "Copyrighted: Pre-Approval Required" (the S&P 500, Nasdaq and Dow Jones indexes) are left out until their owners give permission. Series marked "Citation Required" name their source next to the chart and in the footer.
+
+Charts are drawn with TradingView Lightweight Charts™ (Apache 2.0). Its licence asks for TradingView's notice and a link to tradingview.com, which are in the footer.
 
 ## Run it locally
 
