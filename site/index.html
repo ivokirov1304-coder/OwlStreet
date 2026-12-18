@@ -544,7 +544,26 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
 <script>
 {
 const D = window.OWL || {};
-const AUTO = (()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch{return 'UTC'}})();
+// The visitor's own zone. Windows has one setting for several cities (for example "Helsinki, Kyiv, Riga, Sofia, Tallinn,
+// Vilnius") and browsers report the first of them, so the browser's languages pick the visitor's city among the
+// zones that keep the same time all year (a Bulgarian browser on that setting gets Sofia, not Kyiv).
+const DEV = (()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch{return 'UTC'}})();
+const CC_TZ = {BG:'Europe/Sofia', FI:'Europe/Helsinki', UA:'Europe/Kyiv', LV:'Europe/Riga', EE:'Europe/Tallinn', LT:'Europe/Vilnius', RO:'Europe/Bucharest', GR:'Europe/Athens', CY:'Asia/Nicosia',
+  DE:'Europe/Berlin', AT:'Europe/Vienna', CH:'Europe/Zurich', IT:'Europe/Rome', NL:'Europe/Amsterdam', SE:'Europe/Stockholm', NO:'Europe/Oslo', DK:'Europe/Copenhagen', FR:'Europe/Paris', BE:'Europe/Brussels',
+  ES:'Europe/Madrid', LU:'Europe/Luxembourg', PL:'Europe/Warsaw', CZ:'Europe/Prague', SK:'Europe/Bratislava', HU:'Europe/Budapest', SI:'Europe/Ljubljana', HR:'Europe/Zagreb', RS:'Europe/Belgrade',
+  BA:'Europe/Sarajevo', MK:'Europe/Skopje', ME:'Europe/Podgorica', AL:'Europe/Tirane', MT:'Europe/Malta', PT:'Europe/Lisbon', IE:'Europe/Dublin', GB:'Europe/London'};
+const LANG_CC = {bg:'BG', fi:'FI', uk:'UA', lv:'LV', et:'EE', lt:'LT', ro:'RO', el:'GR', de:'DE', it:'IT', nl:'NL', sv:'SE', nb:'NO', nn:'NO', no:'NO', da:'DK', fr:'FR', es:'ES', lb:'LU', pl:'PL',
+  cs:'CZ', sk:'SK', hu:'HU', sl:'SI', hr:'HR', sr:'RS', bs:'BA', mk:'MK', sq:'AL', mt:'MT', pt:'PT', ga:'IE'};
+const offAt = (z, t) => { try { return new Intl.DateTimeFormat('en-US', {timeZone:z, timeZoneName:'longOffset'}).formatToParts(t).find(x => x.type === 'timeZoneName').value; } catch { return ''; } };
+const AUTO = (() => {
+  const y = new Date().getUTCFullYear(), when = [0, 2, 3, 5, 8, 9, 10].map(m => new Date(Date.UTC(y, m, 28, 12)));
+  for (const l of navigator.languages || [navigator.language]) {
+    const [lang, reg] = String(l).split('-'), z = CC_TZ[(reg || '').toUpperCase()] || CC_TZ[LANG_CC[lang.toLowerCase()]];
+    if (z && when.every(t => offAt(z, t) === offAt(DEV, t))) return z;
+  }
+  return DEV;
+})();
+const canon = z => { try { return new Intl.DateTimeFormat('en', {timeZone:z}).resolvedOptions().timeZone; } catch { return z; } };
 const BASES = [
   ['black','Black','#0A0A0B','#141416','#26272B','#1E1F23','#ECEEF1','#8D929A'],
   ['charcoal','Charcoal','#17181B','#202226','#33363C','#2A2D32','#EDEEF0','#9A9EA6'],
@@ -1834,7 +1853,7 @@ const dlg = $('setDlg');
 const allCur = [...new Set(events.map(e=>e.cur))].filter(c=>c!=='All').sort();
 function applyDisplay(){ $('tape').style.display = S.tape?'':'none'; document.documentElement.classList.toggle('calm', !S.motion); }
 function drawSettings(){
-  const zl = [...new Set([AUTO, ...ZONES])];
+  const zl = ZONES.filter(z => okTz(z) && canon(z) !== canon(AUTO));  // the local zone is the first option, not repeated
   $('sTz').innerHTML = `<option value="">Local · ${esc(tzName(AUTO))} (${esc(tzOff(AUTO))})</option>` + zl.map(z=>`<option value="${esc(z)}">${esc(tzName(z))} (${esc(tzOff(z))})</option>`).join('');
   $('sTz').value = S.tz && okTz(S.tz) ? S.tz : '';
   $('sClock').innerHTML = [[false,'24 hour'],[true,'12 hour']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${S.h12===v}">${l}</button>`).join('');
