@@ -68,10 +68,23 @@ def ecb():
 
 
 def crypto():
-    top = json.loads(get("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=15&page=1&price_change_percentage=24h,7d"))
+    top = json.loads(get("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=15&page=1&price_change_percentage=24h,7d&sparkline=true"))
     coins = [{"id": c["id"], "sym": c["symbol"].upper(), "name": c["name"], "price": c["current_price"],
               "cap": c["market_cap"], "vol": c["total_volume"], "ch24": c.get("price_change_percentage_24h"),
               "ch7": c.get("price_change_percentage_7d_in_currency")} for c in top]
+    # The last 24 hours, one price an hour (the end of CoinGecko's 7-day sparkline), for the coins and the gold and
+    # silver tokens: the "how the day went" line on Owlstreet Classic's Market page.
+    last24 = {}
+    try:
+        time.sleep(8)
+        metals = json.loads(get("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=pax-gold,kinesis-silver&sparkline=true"))
+    except Exception as e:
+        print("  skip gold and silver day", e, file=sys.stderr)
+        metals = []
+    for c in top + metals:
+        hourly = [x for x in ((c.get("sparkline_in_7d") or {}).get("price") or []) if x]
+        if len(hourly) >= 25:
+            last24[c["id"]] = [float(f"{x:.6g}") for x in hourly[-25:]]
     hist = {}
     for cid in ["bitcoin", "ethereum", "solana", "pax-gold", "kinesis-silver"]:
         time.sleep(8)
@@ -85,7 +98,7 @@ def crypto():
             day = dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).date().isoformat()
             seen[day] = round(p, 4)
         hist[cid] = sorted(seen.items())
-    return coins, hist
+    return coins, hist, last24
 
 
 # FRED (St. Louis Fed) public CSVs, no key. id: (name, group, unit, source). The source is named next to each
@@ -601,7 +614,8 @@ def main():
         r = section(name, fn, *age)
         data["at"][name] = r["at"]
         if name == "crypto":
-            data["coins"], data["coin_hist"] = r["v"] or ([], {})
+            v = r["v"] or ([], {}, {})
+            data["coins"], data["coin_hist"], data["coin_day"] = v[0], v[1], (v[2] if len(v) > 2 else {})
         elif name == "profiles":  # company pages, kept as "companies" in data.js
             data["companies"], data["at"]["companies"] = r["v"], r["at"]
             del data["at"]["profiles"]
