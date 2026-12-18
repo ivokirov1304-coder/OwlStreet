@@ -1,6 +1,6 @@
 # Owlstreet
 
-Market information for everyday traders: an economic calendar with live countdowns, charts for forex, indexes, metals, energy, rates and crypto, and company profiles built from SEC filings.
+Market information for everyday traders: one calendar for economic events and company earnings, live countdowns, charts for forex, indexes, metals, energy, rates and crypto, and company profiles built from SEC filings.
 
 This is the first prototype. It is a static website: no server, no database and no API keys.
 
@@ -9,7 +9,7 @@ This is the first prototype. It is a static website: no server, no database and 
 | Page | What it shows |
 | --- | --- |
 | Home (`#home`) | Next high-impact event, a chart, crypto movers, latest company filings and the high-impact countdown queue |
-| Calendar (`#calendar`) | This week's Forex Factory economic calendar, filterable by impact and currency |
+| Calendar (`#calendar`) | One month grid for economic events and the earnings reports of about 160 large US companies. Filter by impact and currency, search everything, and click a day for its full list. Links can open a tab and a day, for example `#calendar-earnings-2027-01-28` |
 | Charts (`#markets`) | 94 markets. **Live** mode embeds TradingView's free chart (1 minute to monthly). **History** mode draws our own daily data with Lightweight Charts |
 | Companies (`#company-aapl` and so on) | Live share price, quarterly revenue, profit and EPS, SEC filings and a supply chain sketch |
 
@@ -21,13 +21,52 @@ Settings (gear icon) holds the time zone, 12/24-hour clock, logo and colour styl
 
 | Source | Used for |
 | --- | --- |
-| Forex Factory weekly feed (nfs.faireconomy.media) | Economic calendar |
+| Central banks and national statistics agencies (list below) | Economic calendar: release times and actual figures |
 | ECB euro reference rates | About 30 currencies, daily |
 | FRED (St. Louis Fed) CSV downloads | Stock indexes, oil and gas, US yields, VIX, monthly IMF metal and farm prices |
 | CoinGecko public API | Crypto prices; gold and silver through the PAX Gold and Kinesis Silver tokens |
-| SEC EDGAR | Company details, filings and XBRL financials |
+| SEC EDGAR | Company details, filings, XBRL financials, and past and expected earnings dates |
 
 Each source's last good result is kept in `cache/`, so one failing source does not empty the page.
+
+### Economic calendar
+
+The economic calendar uses official sources only, in `calendar_sources.py`. It shows release times and actual figures; it has no forecasts, because official sources don't publish them. The High, Medium and Low impact ratings are our own.
+
+| Source | Dates | Actual figures |
+| --- | --- | --- |
+| Federal Reserve (FOMC) | typed in | target range, from each statement |
+| ECB | typed in | deposit facility rate (ECB data portal) |
+| Bank of England | typed in | Bank Rate (Bank of England database) |
+| Bank of Canada | typed in | policy rate (Valet API) |
+| Swiss National Bank | typed in | policy rate (SNB data portal, monthly, so it fills in about a month later) |
+| Bank of Japan, RBA, RBNZ | typed in | dates only for now |
+| U.S. Bureau of Labor Statistics | typed in | CPI and core CPI y/y, payrolls, unemployment, PPI m/m, JOLTS (BLS API v1) |
+| U.S. Bureau of Economic Analysis | BEA calendar feed | dates only for now |
+| U.S. Census Bureau | economic indicator calendar page | dates only for now |
+| Eurostat | euro indicators calendar feed | dates only for now; the feed has days but not times, so times show with ≈ |
+| Office for National Statistics | ONS release calendar API | CPI y/y, unemployment rate |
+| Statistics Canada | key indicators schedule | CPI y/y, unemployment rate |
+| Australian Bureau of Statistics | release calendar pages | dates only for now |
+
+**Once a year, add the next year's typed-in dates.** The central banks and BLS turn scripts away from their schedule pages (or have no feed), so their dates are in `BANKS` and `BLS` at the top of `calendar_sources.py`. Each bank publishes next year's meetings in the summer or autumn, and BLS publishes its schedule in the autumn. The page shows "The official calendars don't reach this day yet" past the last date.
+
+Each source is fetched on its own. If one fails, the last good copy of that source is kept and the rest still update. Dates refresh every few hours, and figures refresh right after a release and every 6 hours. The site lists each source with the credit its licence asks for and a link to its terms, under the calendar ("Sources and licences").
+
+Licence notes for when the site charges money: the Bank of Japan asks to be contacted about commercial use, the SNB's copyrighted publications are non-commercial only (its data is not), and the Bank of Canada asks that paying users be told its content is free on its website.
+
+### Earnings dates
+
+The SEC publishes what companies have reported, not when they will report next. So `build_data.py`:
+
+1. finds each report from the past year (8-K filings with item 2.02, matched to the quarter's 10-Q or 10-K),
+2. estimates the next one from last year's date for the same quarter, moved 52 weeks, or 53 when the company's financial year has an extra week.
+
+On 1,216 reports from December 2024 to December 2026, the estimate was the exact day 55% of the time and within a week 97% of the time. The companies have not confirmed these dates, so the site always marks them as expected.
+
+EPS is empty when a company doesn't file one figure for the whole company (for example Visa and Berkshire Hathaway), and when a later stock split means a quarter can't be compared with newer ones. Fourth-quarter EPS is the full year minus the first three quarters.
+
+The company list is `EARNINGS` in `build_data.py`. This step makes about 320 requests and takes two to three minutes, so it only runs when its last good copy is more than 5 hours old.
 
 The GitHub Actions workflow in `.github/workflows/pages.yml` runs the script every hour and on every push, then publishes `site/` to GitHub Pages.
 
@@ -43,5 +82,5 @@ open site/index.html       # or just double-click it
 ## Keys and licences
 
 - There are no API keys in this repository. If a keyed source is added later (for example Finnhub or Twelve Data), keep the key in a GitHub Actions secret or a server-side proxy. Never put it in `site/`, because everything there is public.
-- The free data plans used here are for personal or non-commercial use. Move to licensed data before charging for the site.
+- Some free sources used here are for personal or non-commercial use (FRED's terms, used for the charts, among them). Check each source's terms, or move to licensed data, before charging for the site.
 - The site is information only, not investment advice.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Owlstreet</title>
-<meta name="claude:search" content="Owlstreet is a market information website prototype for everyday traders. It has a home dashboard, a weekly economic calendar with impact filters, interactive price charts for currencies and crypto, and company profiles with quarterly results, supply chain links and SEC filings. It looks like a dark trading terminal with amber highlights, similar to a simplified financial terminal.">
+<meta name="claude:search" content="Owlstreet is a market information website prototype for everyday traders. It has a home dashboard, a month calendar of economic events from central banks and statistics agencies and company earnings dates, with actual figures, impact filters and search, interactive price charts for currencies and crypto, and company profiles with quarterly results, supply chain links and SEC filings. It looks like a dark trading terminal with amber highlights, similar to a simplified financial terminal.">
 <link rel="icon" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -121,7 +121,8 @@ html{accent-color:var(--amber);scrollbar-color:var(--line) transparent}
 .next .row{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
 .next .row b{display:block;font-size:12px;opacity:.7;font-weight:600}
 
-.ev{display:grid;grid-template-columns:62px 44px 12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:var(--tw,42px) 42px 10px minmax(0,1fr);gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ev .fp{grid-column:4;text-align:left;white-space:normal}.fp i{font-style:normal;white-space:nowrap}
 .ev:first-child{border-top:0}
 #homeEvents .ev{grid-template-columns:64px 44px 10px minmax(0,1fr)}
 td.nm{white-space:normal}
@@ -188,10 +189,56 @@ td.nm{white-space:normal}
 .dot.High{background:var(--hi)}.dot.Medium{background:var(--md)}.dot.Low{background:var(--lo)}.dot.Holiday{background:var(--mute)}
 .cur{font:600 13px "JetBrains Mono",monospace;background:var(--chip);border-radius:6px;padding:2px 0;text-align:center}
 .fp{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
-.day{margin-top:22px;scroll-margin-top:120px}
-.day h3{padding:10px 0;border-bottom:2px solid var(--line);display:flex;justify-content:space-between}
-.day.today h3{border-color:var(--amber)}
-@media(max-width:600px){.ev{grid-template-columns:52px 40px 10px minmax(0,1fr)}.ev .fp{grid-column:4;text-align:left}}
+button.ev{width:100%;grid-template-columns:42px 10px minmax(0,1fr);background:none;border:solid var(--line);border-width:1px 0 0;text-align:left;cursor:pointer}
+button.ev .fp{grid-column:3}button.ev:hover{color:var(--amber)}
+
+.ctools{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center;padding:14px 18px;margin-bottom:18px}
+#calFil{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center}
+.ctools .dd-q{flex:1 1 220px;width:auto;max-width:340px;min-height:44px;margin-left:auto}
+.calg{grid-template-rows:auto 1fr}.calg .qside{grid-area:1/2/3}
+.mhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.mhead h2{min-width:176px;text-align:center}
+.nv{min-width:42px;min-height:40px;padding:4px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer}
+.nv:hover:enabled{border-color:var(--mute)}.nv:disabled{opacity:.35;cursor:default}
+.mg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.6fr));gap:6px}
+.wd{font-size:12px;font-weight:600;color:var(--mute);padding-left:8px}
+.db{display:flex;flex-direction:column;gap:4px;min-height:108px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:left;font-size:12px;line-height:1.45;cursor:pointer;overflow:hidden}
+.db:hover{border-color:var(--mute)}
+.db[aria-pressed=true]{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.db.out{background:transparent}.db.out>*{opacity:.45}
+.db.past .dls,.dl.gone{opacity:.6}
+.no{font:500 13px/22px "JetBrains Mono",monospace;min-width:26px;text-align:center;align-self:flex-start;border-radius:7px;color:var(--mute)}
+.today>.no{background:var(--silver);color:var(--on)}
+.dls{display:flex;flex-direction:column;gap:2px}
+.dl{--c:var(--lo);border-left:3px solid var(--c);border-radius:3px;padding:0 4px;background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl.High{--c:var(--hi)}.dl.Medium{--c:var(--md)}.dl.Holiday{--c:var(--mute)}
+.dl b{font:500 11px "JetBrains Mono",monospace;margin-right:5px}
+.mo{color:var(--mute);font-size:11px;padding-left:4px}
+.tks{display:flex;flex-wrap:wrap;gap:3px}
+.tn{display:none}
+.tk{display:inline-block;font:500 11px/17px "JetBrains Mono",monospace;padding:0 4px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:5px;white-space:nowrap}
+.tk.exp{border-style:dashed}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-top:20px}
+.sh:first-child{margin-top:4px}
+.wh{font-size:12px;font-weight:600;color:var(--mute);margin:14px 0 0}
+.er{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
+.wh+.er{border-top:0}
+.er .small{display:block}.er a:hover{color:var(--amber)}.er .tk{font-size:12px;line-height:20px}.er>span:last-child{text-align:right}
+.srcl{margin:4px 0 0}.srcl summary{cursor:pointer;padding:6px 0}.srcl ul{margin:6px 0 0;padding-left:18px;display:grid;gap:6px}.srcl a{text-decoration:underline}
+.ev .fp a{color:inherit;text-decoration:underline;text-underline-offset:2px}.ev .fp a:hover{color:var(--amber)}
+.low summary{padding:10px 0;border-top:1px solid var(--line);color:var(--mute);font-size:14px;cursor:pointer}
+.go{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:42px;align-items:center;margin-top:6px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;font-size:14px;text-align:left;cursor:pointer}
+.go:hover{border-color:var(--mute)}
+.ph{display:none}
+@media(max-width:1100px){.calg .qside{grid-area:auto}.find .mcal{display:none}}
+@media(max-width:700px){
+ .ctools{padding:12px}.ctools .dd-q{max-width:none;flex-basis:100%}.ctools .pill{gap:4px}.ctools .pill button{padding:4px 9px;font-size:13px}.ph{display:inline}
+ .mhead h2{min-width:0;flex:1;font-size:19px}
+ .mg{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.wd{padding:0;text-align:center}
+ .db{min-height:60px;padding:4px 2px;align-items:center}.no{align-self:center}
+ .dls{flex-direction:row;gap:3px}.dl{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:var(--c);font-size:0}.dl b,.dl:nth-child(n+5),.dls+.mo,.tks .tk,.tks .mo{display:none}
+ .tn{display:block;font:500 11px/16px "JetBrains Mono",monospace;padding:0 5px;border:1px solid var(--mute);border-radius:5px}
+}
 
 table{width:100%;border-collapse:collapse}
 th,td{text-align:right;padding:10px 8px;border-top:1px solid var(--line);white-space:nowrap}
@@ -265,16 +312,23 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
 
   <!-- CALENDAR -->
   <section class="view" id="v-calendar">
-    <div class="head">
-      <div><h1>Economic calendar</h1><p class="mute" id="calSub" style="margin:8px 0 0"></p></div>
+    <div class="head"><div><h1>Calendar</h1><p class="mute" id="calSub" style="margin:8px 0 0"></p></div></div>
+    <div class="card ctools">
+      <div class="pill" id="calTab" role="group" aria-label="Show"></div>
+      <div id="calFil"><div class="pill" id="impPick" role="group" aria-label="Impact"></div><select id="curPick" aria-label="Currency"></select></div>
+      <input type="search" class="dd-q" id="calQ" placeholder="Find an event or company" aria-label="Find an event or company" autocomplete="off" spellcheck="false">
     </div>
-    <div class="card" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
-      <div class="pill" id="impPick" aria-label="Impact"></div>
-      <select id="curPick" aria-label="Currency"></select>
-      <label class="small mute" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hidePast"> Hide past events</label>
-      <div class="pill" style="margin-left:auto"><button id="toToday">Jump to today</button></div>
+    <div class="homeg calg">
+      <div class="mcal">
+        <div class="mhead"><button class="nv" id="mPrev" aria-label="Previous month">‹</button><h2 id="mT" aria-live="polite"></h2><button class="nv" id="mNext" aria-label="Next month">›</button><button class="nv" id="toToday">Today</button></div>
+        <div class="mg" id="mg"></div>
+      </div>
+      <aside class="card qside" id="daySide">
+        <div class="head" style="margin-bottom:10px;flex-wrap:nowrap"><h2 id="dayT" aria-live="polite"></h2><span id="dayNav" style="display:flex;gap:6px;flex:none"><button class="nv" id="dPrev" aria-label="Previous day">‹</button><button class="nv" id="dNext" aria-label="Next day">›</button></span></div>
+        <div id="dayList"></div>
+      </aside>
+      <div class="note" id="calNote" style="margin:0"></div>
     </div>
-    <div id="calDays"></div>
   </section>
 
   <!-- MARKETS -->
@@ -297,7 +351,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
   <!-- COMPANY -->
   <section class="view" id="v-company">
     <div class="head">
-      <div><h1 id="coName"></h1><p class="mute" id="coSub" style="margin:8px 0 0"></p></div>
+      <div><h1 id="coName"></h1><p class="mute" id="coSub" style="margin:8px 0 0"></p><p class="small" id="coNext" style="margin:6px 0 0" hidden></p></div>
       <select id="coPick" aria-label="Company"></select>
     </div>
     <div class="grid g4" id="coStats" style="margin-bottom:18px"></div>
@@ -449,6 +503,10 @@ const px = v => v>=1000?v.toLocaleString('en',{maximumFractionDigits:0}):v>=1?v.
 const ago = iso => iso ? new Date(iso).toLocaleString('en-GB',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : 'not yet';
 
 // ---------- data shaping ----------
+const SRC = D.calendar_src || {name:'the economic calendar', note:'', sources:{}};  // set in build_data.py and calendar_sources.py
+const srcOf = e => SRC.sources?.[e.src] || {short:'', name:'', url:''};
+// Actual and previous figures; a dash where the source hasn't published one. No forecasts: official sources don't make them.
+const figs = e => e.act||e.prev ? `<i>A ${esc(e.act||'–')}</i> · <i>P ${esc(e.prev||'–')}</i>` : '';
 const events = (D.calendar||[]).map(e => ({...e, d:new Date(e.t)})).sort((a,b)=>a.d-b.d);
 const FX = D.fx || {};
 // ECB quotes 1 EUR = x CCY. Build familiar pairs.
@@ -516,19 +574,20 @@ function home() {
   const upcoming = events.filter(e => e.d > now && e.impact==='High' && follow(e));
   const n = upcoming[0];
   if (n) {
-    const same = upcoming.filter(e => +e.d === +n.d);
+    const same = upcoming.filter(e => +e.d === +n.d && e.cur === n.cur), s = srcOf(n);
     $('next').innerHTML = `<div class="k">Next high impact event</div>
       <h1>${same.map(e=>esc(e.title)).join(' · ')}</h1>
       <div class="cd num" id="cd"></div>
-      <div class="row"><div><b>Currency</b>${esc(n.cur)}</div><div><b>When (${esc(tzName(TZ))})</b>${esc(fmtDay(n.d))}, ${fmtT(n.d)}</div>
-      <div><b>Forecast</b>${esc(n.fc||'–')}</div><div><b>Previous</b>${esc(n.prev||'–')}</div></div>`;
+      <div class="row"><div><b>Currency</b>${esc(n.cur)}</div><div><b>When (${esc(tzName(TZ))})</b>${esc(fmtDay(n.d))}, ${evTime(n)}</div>
+      <div><b>Previous</b>${esc(n.prev||'–')}${n.per?` <span class="small">(${esc(n.per)})</span>`:''}</div>
+      <div><b>Source</b>${s.url?`<a href="${esc(n.url||s.url)}" target="_blank" rel="noopener">${esc(s.short)}</a>`:'–'}</div></div>`;
     $('cd').dataset.cd = +n.d;
   } else {
-    $('next').innerHTML = `<div class="k">This week</div><h1>No more high impact events this week</h1><p>The calendar refreshes with next week's events on Sunday.</p>`;
+    $('next').innerHTML = `<div class="k">This week</div><h1>No more high impact events this week</h1><p>${esc(SRC.note)}</p>`;
   }
   renderQueue();
   const lastEv = events.at(-1)?.d;
-  $('cdNote').textContent = lastEv && lastEv - now < 7*864e5 ? `Forex Factory has published events up to ${fmtDay(lastEv)} so far. Next week's events appear when they publish them, usually at the weekend.` : '';
+  $('cdNote').textContent = lastEv && lastEv - now < 7*864e5 ? `${SRC.name} has published events up to ${fmtDay(lastEv)} so far. ${SRC.note}` : '';
 
   const coins = [...tradable].sort((a,b)=>Math.abs(b.ch24)-Math.abs(a.ch24)).slice(0,8);
   $('homeCoins').innerHTML = '<tr><th>Coin</th><th>Price</th><th>24h</th></tr>' + coins.map(c=>`<tr><td class="nm"><b>${esc(c.sym)}</b> <span class="mute small">${esc(c.name)}</span></td><td class="num">$${esc(px(c.price))}</td><td class="num ${cls(c.ch24)}">${pct(c.ch24)}</td></tr>`).join('');
@@ -567,13 +626,13 @@ function renderQueue() {
   $('qT').textContent = S.qImp.length===1&&S.qImp[0]==='High' ? 'The high impact queue' : 'The countdown queue';
   $('qSub').textContent = up.length ? `${up.length} in line over the next 7 days` : 'Queue empty';
   const row = (g, i, kind, prev) => {
-    const fp = g.es.filter(e=>e.fc||e.prev).map(e=>`F ${esc(e.fc||'–')} · P ${esc(e.prev||'–')}`).join(' &nbsp; ');
+    const fp = g.es.filter(e=>e.act||e.prev).map(figs).join(' &nbsp; ');
     const tag = kind==='out' ? 'RELEASED' : i===0 ? 'NEXT UP' : 'IN LINE';
     const ck = kind==='out' ? `<div class="ck mute">${fmtT(new Date(g.d))}</div>`
       : i===0 ? `<div class="ck" data-seg="${g.d}">${['days','hours','min','sec'].map(u=>`<div class="seg"><b>00</b><small>${u}</small></div>`).join('')}</div>`
       : `<div class="ck" data-cd="${g.d}">${cdText(g.d-now)}</div>`;
     return `<div class="q ${esc(g.es[0].impact)} ${kind==='out'?'out':i===0?'head':''}">
-      <div><div class="m"><span class="tag">${tag}</span><span class="cur" style="padding:2px 6px">${esc(g.cur)}</span><span>${esc(dmy(new Date(g.d)))}, ${fmtT(new Date(g.d))}</span>${i>0&&kind!=='out'?`<span>· after ${esc(up[i-1].es[0].title)}</span>`:''}</div>
+      <div><div class="m"><span class="tag">${tag}</span><span class="cur" style="padding:2px 6px">${esc(g.cur)}</span><span>${esc(dmy(new Date(g.d)))}, ${g.es[0].approx?'≈ ':''}${fmtT(new Date(g.d))}</span>${i>0&&kind!=='out'?`<span>· after ${esc(up[i-1].es[0].title)}</span>`:''}</div>
         <div class="n">${g.es.map(e=>esc(e.title)).join(' · ')}</div>${fp?`<div class="fp num mute">${fp}</div>`:''}</div>
       ${ck}
       ${kind==='out'?'':`<div class="qb"><i data-from="${prev}" data-to="${g.d}"></i></div>`}
@@ -595,14 +654,14 @@ function tickAll() {
   document.querySelectorAll('[data-to]').forEach(el=>{ const f=+el.dataset.from,t=+el.dataset.to; el.style.width = Math.min(100,Math.max(0,(now-f)/(t-f)*100))+'%'; });
   if ((renderQueue.head && now >= renderQueue.head) || now - (renderQueue.at||now) > 60e3) renderQueue();
 }
-function evRow(e) {
-  const now = new Date(), past = e.d < now, soon = !past && e.d - now < 3600e3;
-  const cd = !past && inQ(e) && e.d - now < 7*864e5 ? `<span class="cdn" data-cd="${+e.d}">${cdText(e.d-now)}</span>` : '';
-  return `<div class="ev ${past?'past':''} ${soon?'now':''}">
-    <span class="num small">${dayKey(e.d)===dayKey(now)?fmtT(e.d):new Intl.DateTimeFormat('en-GB',{timeZone:TZ,weekday:'short'}).format(e.d)+' '+fmtT(e.d)}</span>
-    <span class="cur">${esc(e.cur)}</span><span class="dot ${esc(e.impact)}" title="${esc(e.impact)} impact"></span>
-    <span>${esc(e.title)}${cd}</span>
-    <span class="fp num">${e.fc||e.prev?`F ${esc(e.fc||'–')} · P ${esc(e.prev||'–')}`:''}</span></div>`;
+const evTime = e => (e.approx ? '≈ ' : '') + fmtT(e.d);  // ≈: the source fixes the day, the time is its usual one
+function evRow(e, find) {
+  const now = Date.now(), past = e.d < now, soon = !past && e.d - now < 3600e3;
+  const cd = !past && inQ(e) && e.d - now < WEEK ? `<span class="cdn" data-cd="${+e.d}">${cdText(e.d-now)}</span>` : '';
+  const s = srcOf(e), fp = [e.per && `<i>${esc(e.per)}</i>`, figs(e)].filter(Boolean).join(' · ');
+  const what = `<span class="cur">${esc(e.cur)}</span><span class="dot ${esc(e.impact)}" title="${esc(e.impact)} impact"></span>`;
+  return find ? `<button class="ev ${past?'past':''}" data-go="${e.k}" data-imp="${esc(e.impact)}" data-cur="${esc(e.cur)}">${what}<span>${esc(e.title)}</span><span class="fp num">${esc(dmy(e.d))}, ${evTime(e)}${fp?' · '+fp:''} · ${esc(s.short)}</span></button>`
+    : `<div class="ev ${past?'past':''} ${soon?'now':''}"><span class="num small">${evTime(e)}</span>${what}<span>${esc(e.title)} ${cd}</span><span class="fp num">${fp?fp+' · ':''}<a href="${esc(e.url||s.url)}" target="_blank" rel="noopener" title="${esc(s.name)}">${esc(s.short)}</a></span></div>`;
 }
 const ITEMS = {'2.02':'Earnings results','5.07':'Shareholder vote results','5.02':'Executive or board change','1.01':'Major agreement signed','7.01':'Investor update','8.01':'Company announcement','2.03':'New debt issued','5.03':'Bylaw changes','2.05':'Restructuring costs','1.02':'Agreement ended','3.02':'Share sale'};
 function filRow(f, tk) {
@@ -612,26 +671,146 @@ function filRow(f, tk) {
 }
 
 // ---------- calendar ----------
-const cal = {imp:new Set(['High','Medium','Low','Holiday']), cur:'All', hidePast:false};
-function calendar() {
-  const curs = [...new Set(['All', ...events.map(e=>e.cur)])].sort((a,b)=>a==='All'?-1:b==='All'?1:a.localeCompare(b));
-  if (!$('curPick').options.length) $('curPick').innerHTML = curs.map(c=>`<option>${esc(c)}</option>`).join('');
-  $('impPick').innerHTML = ['High','Medium','Low','Holiday'].map(i=>`<button data-i="${i}" aria-pressed="${cal.imp.has(i)}"><span class="dot ${i}" style="display:inline-block;margin-right:6px"></span>${i}</button>`).join('');
-  const now = new Date();
-  const list = events.filter(e => follow(e) && cal.imp.has(e.impact) && (cal.cur==='All'||e.cur===cal.cur) && !(cal.hidePast && e.d<now));
-  const days = {};
-  for (const e of list) (days[dayKey(e.d)] ||= []).push(e);
-  $('calDays').innerHTML = Object.entries(days).map(([k,es]) => `<div class="day ${k===dayKey(now)?'today':''}">
-    <h3><span>${esc(fmtDay(es[0].d))}${k===dayKey(now)?' · today':''}</span><span class="small mute">${es.length} event${es.length>1?'s':''}</span></h3>
-    ${es.map(evRow).join('')}</div>`).join('') || '<p class="mute" style="margin-top:22px">No events match these filters.</p>';
-  $('calSub').textContent = `This week from Forex Factory, ${events.length} events. Times are ${esc(tzLabel())}.${S.cur.length?` Showing only ${S.cur.join(', ')} (change in settings).`:''} F = forecast, P = previous. Updated ${ago(D.at?.calendar)}.`;
+// One month grid for economic events and company earnings. A day is a 'YYYY-MM-DD' string.
+// Economic events sit on their day in the visitor's time zone, earnings on their US date.
+// Coming earnings dates are estimates from build_data.py, never confirmed ones, so they always look different.
+const cal = {tab:'all', imp:new Set(['High','Medium','Low']), cur:'All', day:'', q:'', low:false};
+const TABS = {all:'All', economic:'Economic', earnings:'Earnings'}, RANK = {High:0, Medium:1, Low:2};
+const dateF = (k, o) => new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...o}).format(new Date(k+'T12:00Z'));
+const addDays = (k, n) => new Date(Date.parse(k+'T12:00Z')+n*864e5).toISOString().slice(0,10);
+const todayUS = () => new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());
+const usd = v => (v<0?'-':'')+'$'+Math.abs(v).toFixed(2);
+const count = (n, one, many) => `${n} ${n===1?one:many}`;
+const reports = Object.entries(D.earnings||{}).flatMap(([tk,c]) => [...c.past.map(r=>({...r,done:true})), ...(c.next?[c.next]:[])].map(r=>({...r,tk,name:c.name})));
+const byDay = (list, day) => { const m = new Map(); for (const x of list) { const k = day(x); m.has(k) ? m.get(k).push(x) : m.set(k,[x]); } return m; };
+// Each event's day, and the first and last month with something in it. Worked out once per time zone.
+function calDays() {
+  if (calDays.tz === TZ) return;
+  const f = new Intl.DateTimeFormat('en-CA',{timeZone:TZ}), today = f.format(new Date());
+  for (const e of events) e.k = f.format(e.d);
+  const ks = [today, ...events.map(e=>e.k), ...reports.map(r=>r.date)].sort();
+  cal.lo = ks[0].slice(0,7); cal.hi = ks.at(-1).slice(0,7); calDays.tz = TZ;
 }
+const inCal = k => k.slice(0,7) >= cal.lo && k.slice(0,7) <= cal.hi;
+const ticker = r => `<span class="tk ${!r.done?'exp':r.eps==null||r.eps_ya==null?'':cls(r.eps-r.eps_ya)}" title="${esc(r.name)}${r.done?'':', expected'}">${esc(r.tk)}</span>`;
+function calendar() {
+  calDays();
+  const now = new Date(), today = dayKey(now), us = todayUS(), t = cal.q.trim().toLowerCase();
+  if (!cal.day || !inCal(cal.day)) cal.day = today;
+  const month = cal.day.slice(0,7), curs = [...new Set(events.map(e=>e.cur))].filter(c=>c!=='All').sort();
+  if (!curs.includes(cal.cur)) cal.cur = 'All';
+  // The tab and filters decide what is shown, or the search text when there is one.
+  const evs = events.filter(e => follow(e) && (t ? e.title.toLowerCase().includes(t) || e.cur.toLowerCase()===t
+    : cal.tab!=='earnings' && cal.imp.has(e.impact) && (cal.cur==='All'||e.cur===cal.cur)));
+  const cos = reports.filter(r => t ? r.name.toLowerCase().includes(t) || r.tk.toLowerCase().startsWith(t) : cal.tab!=='economic');
+  // An expected report whose date has passed moves to today, until the company reports.
+  const ev = cal.ev = byDay(evs, e=>e.k), er = cal.er = byDay(cos, r => !r.done && r.date<us ? today : r.date);
+
+  if (!$('curPick').options.length) $('curPick').innerHTML = '<option value="All">All currencies</option>' + curs.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('curPick').value = cal.cur;
+  $('calTab').innerHTML = Object.entries(TABS).map(([k,l])=>`<button data-t="${k}" aria-pressed="${cal.tab===k}">${l}</button>`).join('');
+  $('impPick').innerHTML = Object.keys(RANK).map(i=>`<button data-i="${i}" aria-pressed="${cal.imp.has(i)}"><span class="dot ${i}" style="display:inline-block;margin-right:6px"></span>${i}</button>`).join('');
+  $('calFil').hidden = cal.tab==='earnings';
+  $('calSub').textContent = `Economic events and ${reports.length?`the earnings reports of ${Object.keys(D.earnings).length} large US companies`:'company earnings'}. Times are ${tzLabel()}.${S.cur.length?` Events only for ${S.cur.join(', ')}, as chosen on Home.`:''}`;
+
+  const label = new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'});
+  const box = k => {
+    const es = ev.get(k)||[], cs = er.get(k)||[], lines = [];
+    for (const e of [...es].sort((a,b)=>RANK[a.impact]-RANK[b.impact]||a.d-b.d)) if (!lines.some(x=>+x.d===+e.d&&x.cur===e.cur)) lines.push(e);
+    const top = lines.slice(0, cs.length?3:5), max = es.length?6:12, chips = cs.slice(0, cs.length>max?max-1:max), high = es.filter(e=>e.impact==='High').length;
+    const say = [es.length&&count(es.length,'economic event','economic events')+(high?`, ${high} high impact`:''), cs.length&&count(cs.length,'company','companies')+' reporting'].filter(Boolean).join(', ');
+    return `<button class="db ${k.startsWith(month)?'':'out'} ${k<today?'past':k===today?'today':''}" data-d="${k}" tabindex="${k===cal.day?0:-1}" aria-pressed="${k===cal.day}" aria-label="${label.format(new Date(k+'T12:00Z'))}${k===today?', today':''}: ${say||'nothing'}">
+      <span class="no">${+k.slice(8)}</span>
+      ${top.length?`<span class="dls">${top.map(e=>`<span class="dl ${esc(e.impact)} ${k===today&&e.d<now?'gone':''}" title="${evTime(e)} ${esc(e.title)}"><b>${esc(e.cur)}</b>${esc(e.title)}</span>`).join('')}</span>${es.length>top.length?`<span class="mo">+${es.length-top.length} more</span>`:''}`:''}
+      ${cs.length?`<span class="tks"><i class="tn">${cs.length}</i>${chips.map(ticker).join('')}${cs.length>chips.length?`<span class="mo">+${cs.length-chips.length}</span>`:''}</span>`:''}</button>`;
+  };
+  const first = month+'-01'; let k = addDays(first, -((new Date(first+'T12:00Z').getUTCDay()+6)%7)), boxes = '';
+  do { for (let i=0; i<7; i++, k=addDays(k,1)) boxes += box(k); } while (k.startsWith(month));
+  $('mT').textContent = dateF(first,{month:'long',year:'numeric'});
+  $('mPrev').disabled = month<=cal.lo; $('mNext').disabled = month>=cal.hi;
+  $('mg').innerHTML = 'Mon Tue Wed Thu Fri Sat Sun'.split(' ').map(d=>`<span class="wd">${d}</span>`).join('') + boxes;
+  $('calNote').innerHTML = ['<span class="ph">In each day, dots are economic events and the number is how many companies report.</span>',
+    cal.tab!=='economic' && reports.length && `<span class="tk exp">ABC</span> next report expected, <span class="tk up">ABC</span> reported with higher EPS (profit per share) than a year ago, <span class="tk down">ABC</span> lower. Expected dates are our estimate from last year's date, not confirmed by the company. On 1,216 past reports it was the exact day 55% of the time and within a week 97% of the time. Results come from the companies' SEC filings, updated ${ago(D.at?.earnings)}. Fourth-quarter EPS is the full year minus the first three quarters.`,
+    cal.tab!=='earnings' && `Economic events come from ${esc(SRC.name)}, checked ${ago(D.at?.calendar)}. ${esc(SRC.note)} The impact ratings are ours. ≈ marks a time that is the source's usual one, where it fixes only the day.`].filter(Boolean).map(x=>`<p style="margin:0 0 8px">${x}</p>`).join('')
+    + (cal.tab!=='earnings' && SRC.sources ? `<details class="srcl"><summary>Sources and licences</summary><ul>${Object.values(SRC.sources).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a> (${esc(s.short)}). ${esc(s.credit)} <a href="${esc(s.lic)}" target="_blank" rel="noopener">Terms</a></li>`).join('')}</ul></details>` : '');
+
+  $('v-calendar').classList.toggle('find', !!t); $('dayNav').hidden = !!t;
+  $('dayT').textContent = t ? 'Search results' : dateF(cal.day,{weekday:'long',day:'numeric',month:'long'});
+  $('dPrev').disabled = !inCal(addDays(cal.day,-1)); $('dNext').disabled = !inCal(addDays(cal.day,1));
+  $('dayList').style.setProperty('--tw', S.h12?'66px':'46px');
+  $('dayList').innerHTML = t ? findList(evs, cos, today, us) : dayList(cal.day, ev.get(cal.day)||[], er.get(cal.day)||[], today, us);
+}
+// A New York clock time on a US date, as a Date. New York is 4 or 5 hours behind UTC.
+const nyHM = new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'});
+const nyTime = (k, hm) => [4,5].map(h=>new Date(Date.parse(`${k}T${hm}Z`)+h*36e5)).find(d=>nyHM.format(d)===hm);
+function dayList(k, es, cs, today, us) {
+  const part = (title, n, body) => `<h3 class="sh"><span>${title}</span><span class="small mute">${n}</span></h3>${body}`;
+  let html = '';
+  if (cal.tab!=='earnings') {
+    const low = es.filter(e=>e.impact==='Low'), main = es.filter(e=>e.impact!=='Low'), hid = events.filter(e=>e.k===k).length-es.length;
+    const body = !main.length ? low.map(e=>evRow(e)).join('') : main.map(e=>evRow(e)).join('') + (low.length ? `<details class="low" ${cal.low?'open':''}><summary>${count(low.length,'low impact event','low impact events')}</summary>${low.map(e=>evRow(e)).join('')}</details>` : '');
+    const none = es.length||hid ? '' : !events.length ? 'Economic events have not loaded yet.' : k>events.at(-1).k ? 'The official calendars don’t reach this day yet.' : k<events[0].k ? `Economic events here go back to ${dateF(events[0].k,{day:'numeric',month:'long',year:'numeric'})}.` : 'No economic events.';
+    html += part('Economic events', es.some(e=>e.act||e.prev) ? 'A = actual, P = previous' : '', body + (none||hid ? `<p class="note">${none || count(hid,'event','events')+' hidden by your filters.'}</p>` : ''));
+  }
+  if (cal.tab!=='economic') {
+    const late = cs.filter(r=>!r.done&&r.date<us), rest = cs.filter(r=>!late.includes(r));
+    const at = (hm) => { const d = nyTime(k,hm); return d ? `, ${fmtT(d)}${dayKey(d)>k?' the next day':''}` : ''; };
+    const groups = [['Before the US market opens'+at('09:30'), rest.filter(r=>r.when==='pre')], ['After the US market closes'+at('16:00'), rest.filter(r=>r.when==='post')], ['Time not known', rest.filter(r=>r.when==='mid')], ['Expected earlier, not reported yet', late]];
+    html += part('Company earnings', cs.length ? 'EPS = profit per share' : '', groups.filter(g=>g[1].length).map(([h,rs])=>`<div class="wh">${h}</div>${rs.map(coRow).join('')}`).join('')
+      || `<p class="note">${!reports.length ? 'Earnings dates have not loaded yet.' : `No company on our list ${k<us?'reported':'has its next report expected'} on this day.`}</p>`);
+  }
+  return html;
+}
+function coRow(r) {
+  const ya = r.eps_ya==null ? '' : `<span class="small mute">${usd(r.eps_ya)} a year ago</span>`;
+  const name = (D.companies||{})[r.tk] ? `<a href="#company-${esc(r.tk.toLowerCase())}">${esc(r.name)}</a>` : esc(r.name);
+  return `<div class="er"><span>${ticker(r)}</span><span><b>${name}</b><span class="small mute">Quarter to ${dateF(r.end,{month:'short',year:'numeric'})}${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">Report</a>`:''}</span></span>
+    <span>${!r.done ? `<span class="mute">${r.date===cal.day?'Expected':'≈ '+esc(dateF(r.date,{day:'numeric',month:'short'}))}</span>${ya}` : r.eps==null ? '<span class="small mute">No EPS figure</span>' : `<b class="num ${r.eps_ya==null?'':cls(r.eps-r.eps_ya)}">${usd(r.eps)}</b>${ya}`}</span></div>`;
+}
+function findList(evs, cos, today, us) {
+  const tks = [...new Set(cos.map(r=>r.tk))], d = k => esc(dateF(k,{weekday:'short',day:'numeric',month:'short',year:'numeric'})), now = new Date(), MAX = 40;
+  const co = tks.slice(0,MAX).map(tk => { const c = D.earnings[tk], l = c.past.at(-1), n = c.next;
+    return `<div class="er" style="display:block"><span class="tk">${esc(tk)}</span> <b>${esc(c.name)}</b>
+      ${n?`<button class="go" data-go="${n.date<us?today:n.date}"><span>Next report</span><span class="num">≈ ${d(n.date)}</span></button>`:''}${l?`<button class="go" data-go="${l.date}"><span>Last report</span><span class="num">${d(l.date)}</span></button>`:''}</div>`; }).join('');
+  const list = [...evs.filter(e=>e.d>=now), ...evs.filter(e=>e.d<now).reverse()];
+  return (co ? `<h3 class="sh"><span>Companies</span><span class="small mute">${tks.length}</span></h3>${co}` : '')
+    + (list.length ? `<h3 class="sh"><span>Economic events</span><span class="small mute">${list.length}</span></h3>${list.slice(0,MAX).map(e=>evRow(e,true)).join('')}` : '')
+    + (tks.length>MAX||list.length>MAX ? `<p class="note">Showing the first ${MAX}. Type more to narrow it down.</p>` : '')
+    || '<p class="note">Nothing found. Search covers the economic events and companies on this calendar.</p>';
+}
+function pickDay(k, from) {
+  if (!inCal(k)) return;
+  cal.day = k; cal.q = $('calQ').value = '';
+  calendar();
+  if (from) $('mg').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  const top = $('daySide').getBoundingClientRect().top;  // on small screens the list is below the grid
+  if (from && from!=='key' && top > innerHeight*.6) scrollTo({top:scrollY+top-document.querySelector('header').offsetHeight-12, behavior:S.motion?'smooth':'auto'});
+}
+function goMonth(n) {
+  const m = addDays(cal.day.slice(0,8)+(n>0?'28':'01'), n>0?4:-1).slice(0,7), today = dayKey(new Date());
+  let k = m+'-01'; while (k.startsWith(m) && !cal.ev.has(k) && !cal.er.has(k)) k = addDays(k,1);
+  pickDay(today.startsWith(m) ? today : k.startsWith(m) ? k : m+'-01');
+}
+$('calTab').onclick = e => { const b=e.target.closest('button'); if(b){ cal.tab=b.dataset.t; save(); calendar(); } };
 $('impPick').onclick = e => { const b=e.target.closest('button'); if(!b) return; const i=b.dataset.i; cal.imp.has(i)?cal.imp.delete(i):cal.imp.add(i); save(); calendar(); };
 $('curPick').onchange = e => { cal.cur=e.target.value; save(); calendar(); };
-$('toToday').onclick = () => document.querySelector('.day.today')?.scrollIntoView({behavior:'smooth',block:'start'});
-$('hidePast').onchange = e => { cal.hidePast=e.target.checked; save(); calendar(); };
-function save(){ try{localStorage.setItem('owl.cal', JSON.stringify({imp:[...cal.imp],cur:cal.cur,hidePast:cal.hidePast}))}catch{} }
-try{ const s=JSON.parse(localStorage.getItem('owl.cal')); if(s){cal.imp=new Set(s.imp);cal.cur=s.cur;cal.hidePast=s.hidePast;} }catch{}
+$('calQ').oninput = e => { cal.q=e.target.value; calendar(); };
+$('calQ').onkeydown = e => { if (e.key==='Enter') $('dayList').querySelector('[data-go]')?.click(); };
+$('mPrev').onclick = () => goMonth(-1); $('mNext').onclick = () => goMonth(1);
+$('dPrev').onclick = () => pickDay(addDays(cal.day,-1)); $('dNext').onclick = () => pickDay(addDays(cal.day,1));
+$('toToday').onclick = () => pickDay(dayKey(new Date()));
+$('mg').onclick = e => { const b=e.target.closest('button'); if(b) pickDay(b.dataset.d, 'click'); };
+$('mg').onkeydown = e => { const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key]; if(n){ e.preventDefault(); pickDay(addDays(cal.day,n), 'key'); } };
+$('dayList').addEventListener('toggle', e => { cal.low = e.target.open; }, true);
+$('dayList').onclick = e => { const b=e.target.closest('[data-go]'); if(!b) return;
+  const {imp, cur, go} = b.dataset;  // open the tab and filters that would hide what was picked
+  if (cal.tab!=='all' && cal.tab!==(imp?'economic':'earnings')) cal.tab = 'all';
+  if (imp) { cal.imp.add(imp); if (cal.cur!==cur) cal.cur = 'All'; }
+  pickDay(go, 'find'); };
+function save(){ try{localStorage.setItem('owl.cal', JSON.stringify({imp:[...cal.imp],cur:cal.cur,tab:cal.tab}))}catch{} }
+try{ const s=JSON.parse(localStorage.getItem('owl.cal')); if(s){cal.imp=new Set(s.imp);cal.cur=s.cur;if(TABS[s.tab])cal.tab=s.tab;} }catch{}
+// Links can open a tab or a day: #calendar-earnings, #calendar-2027-01-28, #calendar-earnings-2027-01-28
+function calLink() { const m = /^#calendar(?:-(all|economic|earnings))?(?:-(\d{4}-\d\d-\d\d))?$/.exec(location.hash); if (!m) return; if (m[1]) cal.tab = m[1]; if (Date.parse(m[2]+'T12:00Z')) cal.day = addDays(m[2],0); }
 
 // ---------- markets ----------
 const mk = {sel:'EUR/USD', range:'1Y', style:'area', mode: LIVE_OK ? 'live' : 'hist'};
@@ -721,6 +900,9 @@ function company() {
   liveChart($('coLive'), 'NASDAQ:'+co.tk, 'D');
   $('coName').textContent = `${c.name} (${co.tk})`;
   $('coSub').textContent = [c.sic, c.exchange, c.hq && 'HQ '+c.hq.replace(/\b\w+/g,w=>w.length>2?w[0]+w.slice(1).toLowerCase():w), `Fiscal year ends ${c.fy_end.slice(2)}/${c.fy_end.slice(0,2)}`].filter(Boolean).join(' · ');
+  const nx = D.earnings?.[co.tk]?.next, late = nx && nx.date < todayUS();
+  $('coNext').hidden = !nx;
+  if (nx) $('coNext').innerHTML = `Next earnings report: <b>${late?'any day now':'around '+esc(dateF(nx.date,{weekday:'long',day:'numeric',month:'long'}))}</b> (our estimate). <a href="#calendar-earnings-${late?dayKey(new Date()):nx.date}">See it on the calendar</a>`;
   const r=c.rev_q, ni=c.ni_q, e=c.eps_q;
   const yoy = (s) => { if(s.length<5) return null; const last=s.at(-1), prev=s.find(x=>Math.abs(new Date(last[0])-new Date(x[0])-365*864e5)<20*864e5); return prev?(last[1]/prev[1]-1)*100:null; };
   const stats = [
@@ -755,15 +937,15 @@ function route() {
   const h = location.hash.slice(1) || 'home';
   let v = h;
   if (h.startsWith('company-')) { v='company'; const t=h.slice(8).toUpperCase(); if((D.companies||{})[t]) co.tk=t; }
+  if (h.startsWith('calendar')) v='calendar';
   if (!['home','calendar','markets','company'].includes(v)) v='home';
   charts.splice(0).forEach(c=>{try{c.remove()}catch{}});
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v));
-  document.querySelectorAll('#nav a').forEach(a=>{const t=a.getAttribute('href').slice(1); (t===h||(v==='company'&&t.startsWith('company'))) ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current');});
-  $('hidePast').checked = cal.hidePast;
+  document.querySelectorAll('#nav a').forEach(a=>{a.getAttribute('href').slice(1).split('-')[0]===v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current');});
   ({home, calendar, markets:marketsView, company})[v]();
   window.scrollTo(0,0);
 }
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => { calLink(); route(); });
 new MutationObserver(route).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 
 const dlg = $('setDlg');
@@ -801,7 +983,7 @@ $('sTape').onchange = e => { S.tape = e.target.checked; changed(); };
 $('sMotion').onchange = e => { S.motion = e.target.checked; changed(); };
 $('sReset').onclick = () => { S = {...DEF}; changed(); };
 applyDisplay(); applyTheme();
-function footer(){ $('srcs').innerHTML = `Data: Forex Factory calendar (${esc(ago(D.at?.calendar))}) · ECB reference rates (${esc(ago(D.at?.fx))}) · CoinGecko (${esc(ago(D.at?.crypto))}) · SEC EDGAR (${esc(ago(D.at?.companies))}). Times in ${esc(tzLabel())}.`; }
+function footer(){ $('srcs').innerHTML = `Data: economic calendar from ${esc(SRC.name)} (${esc(ago(D.at?.calendar))}, <a href="#calendar-economic">credits</a>) · ECB reference rates (${esc(ago(D.at?.fx))}) · CoinGecko (${esc(ago(D.at?.crypto))}) · SEC EDGAR (${esc(ago(D.at?.companies))}). Times in ${esc(tzLabel())}.`; }
 /* Themed dropdowns: each <select> stays in the page as the source of truth; the visible menu follows the colour theme. */
 const VAL = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
 const COARSE = matchMedia('(pointer: coarse)').matches;
@@ -914,6 +1096,7 @@ $('setDlg').addEventListener('close', () => ddOpen && ddOpen(false));
 document.querySelectorAll('select').forEach(enhance);
 footer();
 tape();
+calLink();
 route();
 }
 </script>
