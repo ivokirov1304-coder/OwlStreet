@@ -567,13 +567,16 @@ function mkChart(el, opts={}) {
 const toPts = s => s.map(([t,v]) => ({time:t, value:v}));
 // Candles from one price a day (or a month). Each candle opens at the last price before it and closes at its own
 // last price; its wicks are the highest and lowest of those prices. There are no intraday highs and lows in this data.
-const CPER = {'1M':'day','3M':'day','6M':'week','1Y':'week','3Y':'month','All':'month'};
+// Candle length for daily prices. Every candle needs several prices inside it to get a top and a bottom wick,
+// so with one price a day the shortest candle is a week (and with one a month, a quarter).
+const CPER = {'1M':'week','3M':'week','6M':'week','1Y':'week','3Y':'month','All':'month'};
 const weekStart = d => { const t = new Date(d+'T00:00Z'); t.setUTCDate(t.getUTCDate() - (t.getUTCDay()+6)%7); return t.toISOString().slice(0,10); };
 function toCandles(all, from, per) {
-  const key = d => per==='week' ? weekStart(d) : per==='month' ? d.slice(0,8)+'01' : d;
-  const out = []; let prev = null;
+  const key = d => per==='week' ? weekStart(d) : per==='month' ? d.slice(0,8)+'01'
+    : per==='quarter' ? d.slice(0,5)+String(Math.floor((+d.slice(5,7)-1)/3)*3+1).padStart(2,'0')+'-01' : d;
+  const start = key(from), out = []; let prev = null;
   for (const [d, v] of all) {
-    if (d >= from) {
+    if (d >= start) {
       const k = key(d), o = out.at(-1);
       if (o && o.time === k) { o.close = v; o.high = Math.max(o.high, v); o.low = Math.min(o.low, v); }
       else { const op = prev ?? v; out.push({time:k, open:op, high:Math.max(op,v), low:Math.min(op,v), close:v}); }
@@ -584,7 +587,7 @@ function toCandles(all, from, per) {
 }
 function addCandles(c) {
   const up = css('--up'), dn = css('--down');
-  return c.addCandlestickSeries({upColor:up, downColor:dn, borderVisible:false, wickUpColor:up, wickDownColor:dn});
+  return c.addCandlestickSeries({upColor:up, downColor:dn, borderUpColor:up, borderDownColor:dn, wickUpColor:up, wickDownColor:dn});
 }
 function addLine(c, s, style='area') {
   const amber = css('--amber');
@@ -853,18 +856,34 @@ const mk = {sel:'EUR/USD', range:'1Y', style:'area'};
 // Everything else (forex from the ECB, rates, oil and indexes from FRED) is published once a day at most.
 const CG_ID = {'Bitcoin (BTC/USD)':'bitcoin','Ethereum (ETH/USD)':'ethereum','Solana (SOL/USD)':'solana','Gold (XAU/USD)':'pax-gold','Silver (XAG/USD)':'kinesis-silver'};
 // days: what to ask CoinGecko for (1 day gives 5-minute prices, 2 to 90 days hourly); span: seconds shown; cs: candle length.
-const INTRA = {'1D':{days:1, span:864e2, step:'Prices every 5 minutes', for:'the last 24 hours', cs:900, cl:'15 minutes'},
-  '1W':{days:90, span:6048e2, step:'Hourly prices', for:'the last 7 days', cs:7200, cl:'2 hours'},
-  '1M':{days:90, span:2592e3, step:'Hourly prices', for:'the last 30 days', cs:28800, cl:'8 hours'},
+// ohlc: real candles from CoinGecko's free OHLC feed, with each period's true high and low (30 minutes for 1 day,
+// 4 hours for up to 30 days). 3M builds daily candles from hourly prices, as the free OHLC feed goes to 4 days there.
+const INTRA = {'1D':{days:1, span:864e2, step:'Prices every 5 minutes', for:'the last 24 hours', cs:1800, cl:'30 minutes', ohlc:{days:1, size:1800}},
+  '1W':{days:90, span:6048e2, step:'Hourly prices', for:'the last 7 days', cs:14400, cl:'4 hours', ohlc:{days:7, size:14400}},
+  '1M':{days:90, span:2592e3, step:'Hourly prices', for:'the last 30 days', cs:14400, cl:'4 hours', ohlc:{days:30, size:14400}},
   '3M':{days:90, span:7776e3, step:'Hourly prices', for:'the last 90 days', cs:86400, cl:'day'}};
 const cgCache = {};
-async function cgChart(id, days, fresh) {
-  const k = id+'|'+days, c = cgCache[k];
+// kind: market_chart gives [[time, price]]; ohlc gives [[end time, open, high, low, close]]. Times in seconds.
+async function cgGet(kind, id, days, fresh) {
+  const k = kind+'|'+id+'|'+days, c = cgCache[k];
   if (c && !fresh && Date.now()-c.at < 120e3) return c;
-  const r = await fetch(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=${days}`);
+  const r = await fetch(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(id)}/${kind}?vs_currency=usd&days=${days}`);
   if (!r.ok) throw new Error(r.status===429 ? 'busy' : 'down');
-  const j = await r.json(); if (!j.prices?.length) throw new Error('down');
-  return cgCache[k] = {at:Date.now(), p:j.prices.map(([t,v]) => [Math.floor(t/1000), v])};
+  const j = await r.json(), rows = kind==='ohlc' ? j : j.prices;
+  if (!Array.isArray(rows) || !rows.length) throw new Error('down');
+  return cgCache[k] = {at:Date.now(), p:rows.map(([t,...v]) => [Math.floor(t/1000), ...v])};
+}
+const cgFresh = (kind, id, days) => { const c = cgCache[kind+'|'+id+'|'+days]; return c && Date.now()-c.at < 120e3; };
+// Real candles for a range: the 4-hour (or 30-minute) candles, plus the 4-hour candle still forming, built from
+// the 30-minute candles since the last one closed.
+async function cgCandles(id, o, fresh) {
+  const big = await cgGet('ohlc', id, o.days, fresh);
+  const rows = big.p.map(([t,op,hi,lo,cl]) => ({t:t-o.size, open:op, high:hi, low:lo, close:cl}));
+  if (o.days > 1) {
+    const end = big.p.at(-1)[0], small = (await cgGet('ohlc', id, 1, fresh)).p.filter(([t]) => t > end);
+    if (small.length) rows.push({t:end, open:small[0][1], high:Math.max(...small.map(x=>x[2])), low:Math.min(...small.map(x=>x[3])), close:small.at(-1)[4], upTo:small.at(-1)[0]});
+  }
+  return {at:big.at, rows, upTo:rows.at(-1).upTo ?? big.p.at(-1)[0]};
 }
 // The chart draws times as UTC, so shift each one by the site time zone's offset at that moment.
 const offSec = sec => { const d = new Date(sec*1000), p = Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));
@@ -902,9 +921,9 @@ function marketsView() {
   $('mkTitle').textContent = mk.sel;
   mk.tok = {};
   if (it) return intraView(m, cg, range, it, mk.tok);
-  const per = m.monthly ? 'month' : CPER[range], perW = m.monthly ? 'month' : per;
+  const per = m.monthly ? 'quarter' : CPER[range], unit = m.monthly ? 'monthly' : 'daily';
   $('mkNote').innerHTML = esc(mk.style==='candles'
-      ? `One candle per ${perW}. This history has one price a ${m.monthly?'month':'day'}, so each candle runs from the last price before it to its own last price, and ${per==='day'||m.monthly?'has no wicks':'its wicks show the highest and lowest daily price in it'}.`
+      ? `One candle per ${per}. It opens at the last price before it and closes at its last price; its top and bottom wicks reach the highest and lowest ${unit} price inside it. With one price a ${m.monthly?'month':'day'}, a candle needs at least a ${per} to have wicks.`
       : `${m.monthly?'Monthly':'Daily closing'} prices.`)
     + ' ' + (cg ? `Pick 1D to 3M for prices every 5 minutes or every hour. ${cgLink}.` : esc(`${m.monthly?'Monthly':'Daily'} is the finest this market's free source publishes; no free source allows a public website to show its intraday prices.`))
     + ' Scroll or pinch to zoom, drag to move through time.';
@@ -914,7 +933,7 @@ function marketsView() {
   const rch = (last/s[0][1]-1)*100;
   mkStats([['Last',px(last),''],[m.monthly?'Month change':'Day change',pct(chg(m.s)),cls(chg(m.s))],[`${range} change`,pct(rch),cls(rch)],[`${range} range`,`${px(loV)} – ${px(hiV)}`,'']]);
   const c = mkChart($('mkChart')); if(!c) return;
-  if (mk.style==='candles') addCandles(c).setData(toCandles(m.s, s[0][0], m.monthly ? 'day' : per));
+  if (mk.style==='candles') addCandles(c).setData(toCandles(m.s, s[0][0], per));
   else addLine(c, s, mk.style).setData(toPts(s));
   c.timeScale().fitContent();
 }
@@ -924,28 +943,39 @@ async function intraView(m, id, range, it, tok, fresh) {
   $('mkSub').textContent = `${what}. ${it.step}.`;
   const wait = msg => { charts.splice(0).forEach(c=>{try{c.remove()}catch{}}); $('mkChart').innerHTML = `<div class="cmsg">${msg}</div>`;
     mkStats([['Last','–',''],['24h change','–',''],[`${range} change`,'–',''],[`${range} range`,'–','']]); };
-  const c0 = cgCache[id+'|'+it.days];
-  if (!c0 || fresh || Date.now()-c0.at >= 120e3) { wait('Loading prices from CoinGecko…'); $('mkNote').innerHTML = cgLink + '.'; }
+  const oc = mk.style==='candles' && it.ohlc;
+  const ready = oc ? cgFresh('ohlc', id, oc.days) && (oc.days===1 || cgFresh('ohlc', id, 1)) : cgFresh('market_chart', id, it.days);
+  if (!ready || fresh) { wait('Loading prices from CoinGecko…'); $('mkNote').innerHTML = cgLink + '.'; }
   let d;
-  try { d = await cgChart(id, it.days, fresh); }
+  try { d = oc ? await cgCandles(id, oc, fresh) : await cgGet('market_chart', id, it.days, fresh); }
   catch (e) {
     if (!live()) return;
     wait('No prices right now.');
-    $('mkNote').innerHTML = `CoinGecko's free price feed ${e.message==='busy'?'is busy (it allows a few requests a minute)':'could not be reached'}. <button class="lnk" id="mkRetry">Try again</button>, or pick 6M or longer for daily prices. ${cgLink}.`;
+    $('mkNote').innerHTML = `CoinGecko's free price feed didn't answer. It allows only a few requests a minute, so wait a moment and <button class="lnk" id="mkRetry">try again</button>, or pick 6M or longer for daily prices. ${cgLink}.`;
     $('mkRetry').onclick = () => intraView(m, id, range, it, tok, true);
     return;
   }
   if (!live()) return;
-  const end = d.p.at(-1)[0], raw = d.p.filter(([t]) => t >= end - it.span);
-  const pts = raw.map(([t,v]) => [t + offSec(t), v]);
-  const last = pts.at(-1)[1], first = pts[0][1], day = d.p.find(([t]) => t >= end - 864e2)?.[1];
-  const vals = pts.map(x=>x[1]), rch = (last/first-1)*100, dch = day ? (last/day-1)*100 : null;
-  mkStats([['Last',px(last),''],['24h change',pct(dch),cls(dch)],[`${range} change`,pct(rch),cls(rch)],[`${range} range`,`${px(Math.min(...vals))} – ${px(Math.max(...vals))}`,'']]);
+  let last, first, day, hiV, loV, put, note;
+  if (oc) {
+    const end = d.upTo, rows = d.rows.filter(r => r.t + oc.size > end - it.span);
+    last = rows.at(-1).close; first = rows[0].open; day = rows.find(r => r.t >= end - 864e2)?.open;
+    hiV = Math.max(...rows.map(r=>r.high)); loV = Math.min(...rows.map(r=>r.low));
+    put = c => addCandles(c).setData(rows.map(r => ({time:r.t + offSec(r.t), open:r.open, high:r.high, low:r.low, close:r.close})));
+    note = `Candles of ${it.cl} for ${it.for}, up to ${fmtT(new Date(end*1000))}, from CoinGecko's price candles: each wick reaches that period's highest and lowest price.`;
+  } else {
+    const end = d.p.at(-1)[0], pts = d.p.filter(([t]) => t >= end - it.span).map(([t,v]) => [t + offSec(t), v]);
+    last = pts.at(-1)[1]; first = pts[0][1]; day = d.p.find(([t]) => t >= end - 864e2)?.[1];
+    hiV = Math.max(...pts.map(x=>x[1])); loV = Math.min(...pts.map(x=>x[1]));
+    put = mk.style==='candles' ? c => addCandles(c).setData(toCandlesT(pts, it.cs)) : c => addLine(c, null, mk.style).setData(pts.map(([t,v]) => ({time:t, value:v})));
+    note = `${it.step} for ${it.for}, as of ${fmtT(new Date(d.at))}.` + (mk.style==='candles' ? ` One candle per ${it.cl}; its top and bottom wicks reach the highest and lowest hourly price in it.` : '');
+  }
+  const rch = (last/first-1)*100, dch = day ? (last/day-1)*100 : null;
+  mkStats([['Last',px(last),''],['24h change',pct(dch),cls(dch)],[`${range} change`,pct(rch),cls(rch)],[`${range} range`,`${px(loV)} – ${px(hiV)}`,'']]);
   const c = mkChart($('mkChart'), intraOpts()); if(!c) return;
-  if (mk.style==='candles') addCandles(c).setData(toCandlesT(pts, it.cs));
-  else addLine(c, null, mk.style).setData(pts.map(([t,v]) => ({time:t, value:v})));
+  put(c);
   c.timeScale().fitContent();
-  $('mkNote').innerHTML = esc(`${it.step} for ${it.for}, as of ${fmtT(new Date(d.at))}. ${mk.style==='candles'?`One candle per ${it.cl}; its wicks are the highest and lowest of those prices. `:''}Times in ${tzLabel()}.`)
+  $('mkNote').innerHTML = esc(`${note} Times in ${tzLabel()}.`)
     + ` <button class="lnk" id="mkRetry">Refresh</button> · ${cgLink}.`;
   $('mkRetry').onclick = () => intraView(m, id, range, it, tok, true);
 }
