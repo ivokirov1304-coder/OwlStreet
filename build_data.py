@@ -10,7 +10,7 @@ Sources (all free, no API key):
 
 Run:  python3 build_data.py   (writes site/data.js next to index.html)
 """
-import csv, io, json, os, subprocess, sys, time, zipfile, datetime as dt
+import csv, email.utils, html, io, json, os, re, subprocess, sys, time, zipfile, datetime as dt
 import urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
@@ -497,6 +497,76 @@ def ipos():
     return sorted(out, key=lambda x: x["priced"] or x["effect"] or x["amended"] or x["filed"], reverse=True)
 
 
+# News: the latest headlines from central banks' and statistics agencies' own feeds. Only each headline, its time
+# and its link are kept, and the release stays on the source's site. Their reuse terms are in calendar_sources.py.
+# The Bank of England feed has speeches and transcripts as well as press releases. Not here: the Reserve Bank of
+# Australia and the BLS, whose feeds turn scripts away, and Eurostat, which has no feed of its releases.
+NEWS_FEEDS = [
+    ("fed", "bank", "https://www.federalreserve.gov/feeds/press_all.xml"),
+    ("fed", "bank", "https://www.federalreserve.gov/feeds/speeches.xml"),
+    ("ecb", "bank", "https://www.ecb.europa.eu/rss/press.html"),
+    ("boe", "bank", "https://www.bankofengland.co.uk/rss/news"),
+    ("boj", "bank", "https://www.boj.or.jp/en/rss/whatsnew.xml"),
+    ("boc", "bank", "https://www.bankofcanada.ca/content_type/press-releases/feed/"),
+    ("snb", "bank", "https://www.snb.ch/public/en/rss/pressrel"),
+    ("rbnz", "bank", "https://www.rbnz.govt.nz/feeds/news"),
+    ("bea", "stats", "https://apps.bea.gov/rss/rss.xml"),
+    ("census", "stats", "https://www.census.gov/economic-indicators/indicator.xml"),
+    ("ons", "stats", "https://www.ons.gov.uk/releasecalendar?rss"),
+]
+NEWS_DAYS = 30
+
+
+def feed_field(item, *names):
+    for n in names:
+        m = re.search(rf"<{n}\b[^>]*>(.*?)</{n}>", item, re.S)
+        if m and m.group(1).strip():
+            return re.sub(r"\s+", " ", html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", m.group(1)))).strip()
+    return ""
+
+
+def news():
+    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=NEWS_DAYS)
+    out, seen, ok = [], set(), 0
+    for src, kind, url in NEWS_FEEDS:
+        try:
+            xml = get(url, tries=2).decode("utf-8", "replace")
+        except Exception as e:
+            print("  news skip", src, e, file=sys.stderr)
+            continue
+        ok += 1
+        for item in re.findall(r"<(?:item|entry)\b.*?</(?:item|entry)>", xml, re.S)[:80]:
+            title = re.sub(r"^\d{4}-\d\d-\d\d - ", "", feed_field(item, "title"))  # the SNB starts titles with the date
+            link = feed_field(item, "link") or (re.search(r'<link[^>]*href="([^"]+)"', item) or [None, ""])[1]
+            link = re.sub(r"^http://", "https://", link)  # the Bank of Japan's feed links over plain http
+            if not title or not link.startswith("https://") or link in seen or title.endswith(" time series"):
+                continue
+            stamp, day = feed_field(item, "pubDate", "dc:date", "published", "updated"), ""
+            try:
+                t = email.utils.parsedate_to_datetime(stamp)
+            except (TypeError, ValueError):
+                try:
+                    t = dt.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+                except ValueError:  # the Fed's feeds leave the date empty; it is in the link
+                    m = re.search(r"(20\d\d)(\d\d)(\d\d)", link)
+                    if not m:
+                        continue
+                    day = f"{m[1]}-{m[2]}-{m[3]}"
+                    t = dt.datetime.fromisoformat(day + "T12:00:00+00:00")
+            if t.tzinfo is None:
+                t = t.replace(tzinfo=dt.timezone.utc)
+            if not day and (t.hour, t.minute) == (0, 0):  # midnight means the feed gives only the day
+                day = t.date().isoformat()
+            if t < since:
+                continue
+            seen.add(link)
+            out.append({"src": src, "kind": kind, "title": title[:300], "url": link,
+                        **({"day": day} if day else {"t": t.astimezone(dt.timezone.utc).isoformat(timespec="minutes")})})
+    if not ok:
+        raise RuntimeError("no news feed answered")
+    return sorted(out, key=lambda x: x.get("t") or x["day"] + "T23:59", reverse=True)
+
+
 CACHE = os.path.join(HERE, "cache")
 
 
@@ -527,7 +597,7 @@ def main():
     data = {"built": dt.datetime.now(SOFIA).isoformat(timespec="minutes"), "at": {},
             "calendar_src": {**CALENDAR_SRC, "sources": calendar_sources.SOURCES}}
     for name, fn, *age in [("economic", economic), ("fx", ecb), ("fred", fred), ("crypto", crypto), ("profiles", companies),
-                           ("earnings", earnings, 5), ("ipos", ipos, 6)]:
+                           ("earnings", earnings, 5), ("ipos", ipos, 6), ("news", news)]:
         r = section(name, fn, *age)
         data["at"][name] = r["at"]
         if name == "crypto":
