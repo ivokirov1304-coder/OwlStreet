@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owlstreet Classic: economic calendar</title>
-<meta name="description" content="Owlstreet Classic: a plain, table-first economic calendar for forex traders, with official release dates from central banks and statistics agencies, bank holidays, headlines and market prices.">
+<meta name="description" content="Owlstreet Classic: a plain economic calendar for forex traders, with official release dates from central banks and statistics agencies, bank holidays, headlines and market prices.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* Owlstreet Classic: the classic forex calendar layout (one dense table) in Owlstreet's own look.
+/* Owlstreet Classic: a calendar-first version of the site in Owlstreet's own look: each day's events as cards along a timeline.
    The colours come from the visitor's style on the main site (Settings, "Logo and colours"), shared through the same saved settings. */
 :root{color-scheme:dark;--bg:#0A0A0B;--panel:#141416;--line:#26272B;--ink:#ECEEF1;--mute:#8D929A;--amber:#C9CED6;--up:#2FBF71;--down:#F0524F;--hi:#F0524F;--md:#E0A030;--lo:#D8D06A;--chip:#1E1F23;--silver:linear-gradient(135deg,#F4F6F8 0%,#B9BFC8 45%,#DDE1E6 55%,#8A9099 100%);--on:#0A0A0B;--l1:#F4F6F8;--l2:#B9BFC8;--l3:#DDE1E6;--l4:#8A9099}
 [hidden]{display:none!important}
@@ -72,36 +72,16 @@ input[type=checkbox]{accent-color:var(--amber);width:16px;height:16px;margin:0}
 .srch input{border:0;background:none;padding:5px 0;outline:0;width:170px;font-size:13px;color:var(--ink)}
 .srch input::-webkit-search-cancel-button{cursor:pointer}
 .lnk{border:0;background:none;color:var(--amber);padding:0;cursor:pointer;font-size:13px}.lnk:hover{text-decoration:underline}
-/* the calendar table */
+/* the calendar */
 .cal{display:grid}
-.r{display:grid;grid-template-columns:86px 74px 48px 58px minmax(0,1fr) 54px 100px 100px;align-items:center;border-top:1px solid var(--line);min-height:36px}
-.r>div{padding:6px 8px}
-.r.h{background:var(--chip);font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;border-top:0;min-height:30px}
-.r.h .c-act,.r.h .c-prev{text-align:right;font:inherit;color:inherit}
-.r.first{border-top:1px solid color-mix(in srgb,var(--mute) 45%,var(--line))}
-.r.ev{cursor:pointer}.r.ev:hover{background:color-mix(in srgb,var(--chip) 70%,transparent)}
-.r.nx{background:color-mix(in srgb,var(--amber) 11%,transparent);box-shadow:inset 3px 0 var(--amber)}
-.r.open{background:var(--chip)}
-.r.past:not(.open) .c-ev b{color:color-mix(in srgb,var(--ink) 80%,var(--mute))}
-.c-date{align-self:start;line-height:1.25;padding-top:9px!important}.c-date span{display:block;font-size:11px;color:var(--mute)}.c-date b{white-space:nowrap;font:500 14px "Space Grotesk",sans-serif}
-.c-time{white-space:nowrap;font-size:13px;color:var(--mute)}.c-cur{font-weight:600;font-size:13px}
-.c-ev b{font-weight:400}.r.hi .c-ev b{font-weight:600}
-.c-ev .per{color:var(--mute);font-size:12px;margin-left:8px;white-space:nowrap}
 .nxb{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--silver);color:var(--on);font-size:11px;font-weight:600;white-space:nowrap;vertical-align:1px}
-.c-act,.c-prev{text-align:right;white-space:nowrap;font-size:13px}.c-act{color:var(--ink)}.c-prev{color:var(--mute)}
-.c-det{text-align:center}
-.det{width:30px;height:26px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;padding:0;display:inline-grid;place-items:center;color:var(--mute)}
-.det:hover{color:var(--ink);border-color:var(--mute)}
-.r.open .det{background:var(--silver);border-color:var(--amber);color:var(--on)}
-.det svg{width:15px;height:15px}
 /* impact: a small folder in the impact's colour */
 .imp{display:inline-block;width:17px;height:13px;border-radius:2px;background:var(--mute);position:relative;vertical-align:middle;box-shadow:inset 0 -3px rgba(0,0,0,.18)}
 .imp::before{content:"";position:absolute;left:1px;top:-3px;width:7px;height:4px;border-radius:2px 2px 0 0;background:inherit}
 .imp.High{background:var(--hi)}.imp.Medium{background:var(--md)}.imp.Low{background:var(--lo)}.imp.Holiday{background:var(--mute)}
-.daybar{display:none}
 .empty{padding:26px 14px;color:var(--mute);text-align:center;border-top:1px solid var(--line)}
 /* details under an event */
-.dx{border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,var(--panel));padding:14px 16px 16px 150px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 28px}
+.dx{border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,var(--panel));padding:12px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 28px}
 .dx h4{margin:0 0 8px;font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}
 .dx dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:5px 12px;font-size:13px}.dx dt{color:var(--mute)}.dx dd{margin:0}
 .dx table{border-collapse:collapse;width:100%;font-size:13px}.dx th,.dx td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
@@ -109,7 +89,6 @@ input[type=checkbox]{accent-color:var(--amber);width:16px;height:16px;margin:0}
 .dx .cr{grid-column:1/-1;color:var(--mute);font-size:12px}
 .dx a{text-decoration:underline;text-underline-offset:3px}
 /* the timeline layout: each day a column of cards along a line, the dot on the line shows the impact */
-.lay svg{width:15px;height:15px}
 .tday{display:flex;align-items:baseline;gap:10px;padding:18px 16px 6px;border-top:1px solid var(--line)}
 .tday:first-child{border-top:0}
 .tday b{font:600 17px "Space Grotesk",sans-serif}.tday span{color:var(--mute);font-size:13px}.tday em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute)}
@@ -205,16 +184,8 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   nav a{flex:none;padding:11px 10px;white-space:nowrap}nav a.main{margin-left:auto}
   main{padding-top:14px}.wrap{padding:0 12px}
   .bhead{padding:12px}
-  .r{grid-template-columns:62px 38px 24px minmax(0,1fr) 38px;grid-template-areas:"t c i e d" ". . . f f";row-gap:0}
-  .r>div{padding:5px 5px}
-  .c-date{display:none}.c-time{grid-area:t;font-size:12px}.c-cur{grid-area:c}.c-imp{grid-area:i}.c-ev{grid-area:e}.c-det{grid-area:d;padding:5px 6px 5px 2px!important}
-  .c-act,.c-prev{grid-area:f;text-align:left;font-size:12px;padding-top:0!important}
-  .c-act{justify-self:start}.c-prev{justify-self:end}
-  .c-act:not(:empty)::before{content:"Actual ";color:var(--mute);font-family:Inter,sans-serif}.c-prev:not(:empty)::before{content:"Previous ";font-family:Inter,sans-serif}
-  .r.h{display:none}.r.first{border-top:1px solid var(--line)}
-  .daybar{display:block;padding:7px 10px;background:var(--chip);font:500 14px "Space Grotesk",sans-serif;border-top:1px solid var(--line)}
   .dx{padding:12px;grid-template-columns:1fr}
-  .tli{grid-template-columns:50px 22px minmax(0,1fr);padding:0 10px 0 4px}.tt{font-size:12px}.tday{padding:16px 12px 6px}.lay span{display:none}
+  .tli{grid-template-columns:50px 22px minmax(0,1fr);padding:0 10px 0 4px}.tt{font-size:12px}.tday{padding:16px 12px 6px}
   .tools{margin-left:0}
   .ni{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:10px 12px}.ni .go{display:none}.av{width:40px;height:40px}
   .nfeat{padding:12px}.nfg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.nf{scroll-snap-align:start;min-height:140px}
@@ -230,10 +201,7 @@ nav a[aria-current]{box-shadow:inset 0 -2px var(--amber)}
 .brand small{border-color:color-mix(in srgb,var(--amber) 55%,var(--line));color:var(--at)}
 .box::before{content:"";display:block;height:2px;background:var(--silver)}
 .bhead h1,.dh h2{background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
-.r.td{background:color-mix(in srgb,var(--amber) 6%,transparent)}
-.r.td .c-date b{color:var(--at)}
 .dx{box-shadow:inset 3px 0 var(--amber)}
-@media(max-width:760px){.daybar.td{box-shadow:inset 3px 0 var(--amber);color:var(--at)}}
 </style>
 </head>
 <body>
@@ -255,7 +223,7 @@ nav a[aria-current]{box-shadow:inset 0 -2px var(--amber)}
         <h1>Calendar</h1>
         <div class="range"><button class="tbtn" id="prev" aria-label="Earlier">‹</button><span id="rangeT"></span><button class="tbtn" id="next" aria-label="Later">›</button></div>
         <div class="quick" id="quick"></div>
-        <div class="tools"><div class="pill sm lay" id="lay" role="group" aria-label="Layout"></div><label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="fQ" placeholder="Payrolls, CPI, rate…" aria-label="Search events"></label></div>
+        <div class="tools"><label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="fQ" placeholder="Payrolls, CPI, rate…" aria-label="Search events"></label></div>
       </div>
       <div class="filt" id="filt">
         <div class="fbody" id="fBody">
@@ -309,7 +277,7 @@ const D = window.OWL || {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // The calendar filters are Classic's own; the style, time zone and clock are shared with the main site ('owl.set').
-const ST = {imp:['High','Medium','Low','Holiday'], cur:[], q:'', fold:false, lay:'table'};  // fold: the filter bar is folded away (open by default); lay: 'table' or 'tl' (timeline)
+const ST = {imp:['High','Medium','Low','Holiday'], cur:[], q:'', fold:false};  // fold: the filter bar is folded away (open by default)
 try { const o = JSON.parse(localStorage.getItem('owl.classic') || '{}'); for (const k in ST) if (k in o) ST[k] = o[k]; ST.cur = ST.cur.filter(c => c !== '-'); if (!ST.imp.length) ST.imp = ['High']; } catch {}
 const save = () => { try { localStorage.setItem('owl.classic', JSON.stringify(ST)); } catch {} };
 const DEF = {theme:'silver-black', tz:'', h12:false};
@@ -424,7 +392,6 @@ const step = n => { if (V.u === 'day') V.k = addDays(V.k, n); else if (V.u === '
 const QUICK = [['Yesterday', () => ({u:'day', k:addDays(today(), -1)})], ['Today', () => ({u:'day', k:today()})], ['Tomorrow', () => ({u:'day', k:addDays(today(), 1)})],
   ['This week', () => ({u:'week', k:sunOf(today())})], ['Next week', () => ({u:'week', k:addDays(sunOf(today()), 7)})], ['This month', () => ({u:'month', k:today().slice(0, 8) + '01'})]];
 const open = new Set();
-const ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 4.5h5l1.5 1.5h6.5v7.5h-13z"/><path d="M4.5 9h7M4.5 11.2h5"/></svg>';
 function calendar() {
   const [a, b] = span(), now = Date.now(), t0 = today();
   $('rangeT').textContent = V.u === 'day' ? kFmt(a, {weekday:'short', month:'short', day:'numeric', year:'numeric'})
@@ -436,24 +403,7 @@ function calendar() {
     .sort((x, y) => x.k.localeCompare(y.k) || (x.hol ? (y.hol ? x.cur.localeCompare(y.cur) : -1) : y.hol ? 1 : x.d - y.d));
   // The next release still to come (and any at the same moment) is marked "up next".
   const nx = EV.filter(pass).find(e => +e.d > now), nxT = nx ? +nx.d : null;
-  $('lay').innerHTML = LAYS.map(([l, n, ic]) => `<button data-l="${l}" aria-pressed="${ST.lay === l}" title="${n}">${ic}<span>${n}</span></button>`).join('');
-  if (ST.lay === 'tl') return finish(rows.length ? timeline(rows, nxT, now, t0) : '');
-  let html = '<div class="r h" role="row"><div>Date</div><div>Time</div><div>Cur.</div><div>Impact</div><div>Event</div><div class="c-det">Detail</div><div class="c-act">Actual</div><div class="c-prev">Previous</div></div>';
-  let lastK = '', lastT = '', nxShown = false;
-  for (const e of rows) {
-    const first = e.k !== lastK, tm = e.hol ? 'All Day' : tFmt(e.d), showT = first || tm !== lastT, past = !e.hol && +e.d < now, isNx = !e.hol && +e.d === nxT;
-    if (first) html += `<div class="daybar ${e.k === t0 ? 'td' : ''}">${esc(kFmt(e.k, {weekday:'long', month:'short', day:'numeric'}))}${e.k === t0 ? ' · Today' : ''}</div>`;
-    html += `<div class="r ev ${e.impact === 'High' ? 'hi' : ''} ${past ? 'past' : ''} ${first ? 'first' : ''} ${isNx ? 'nx' : ''} ${e.k === t0 ? 'td' : ''} ${open.has(e.id) ? 'open' : ''}" data-id="${e.id}" role="row">
-      <div class="c-date">${first ? `<span>${esc(kFmt(e.k, {weekday:'short'}))}${e.k === t0 ? ' · Today' : ''}</span><b>${esc(kFmt(e.k, {month:'short', day:'numeric'}))}</b>` : ''}</div>
-      <div class="c-time num">${showT ? esc(tm) : ''}</div><div class="c-cur">${esc(e.cur)}</div>
-      <div class="c-imp"><span class="imp ${esc(e.impact)}" title="${IMP[e.impact]}" role="img" aria-label="${IMP[e.impact]}"></span></div>
-      <div class="c-ev"><b>${esc(e.title)}</b>${e.hol ? '<span class="per">Bank holiday</span>' : e.per ? `<span class="per">${esc(e.per)}</span>` : ''}${isNx && !nxShown ? `<span class="nxb" data-cd="${nxT}"></span>` : ''}</div>
-      <div class="c-det"><button class="det" aria-expanded="${open.has(e.id)}" aria-label="Details: ${esc(e.title)}" title="Details">${ICON}</button></div>
-      <div class="c-act num">${past ? esc(e.act || '') : ''}</div><div class="c-prev num">${e.hol ? '' : esc(e.prev || '')}</div></div>`;
-    if (open.has(e.id)) html += detail(e);
-    lastK = e.k; lastT = tm; nxShown ||= isNx;
-  }
-  finish(html);
+  finish(rows.length ? timeline(rows, nxT, now, t0) : '');
 }
 // Puts the events on the page (with a note when nothing matches) and the time zone note under them.
 function finish(html) {
@@ -463,9 +413,7 @@ function finish(html) {
     There is no Forecast column: official sources don't publish forecasts. Bank holidays are the days banks close in each currency's country.`;
   tick();
 }
-// The timeline layout: a heading per day, then each event as a card on a line; the dot on the line is its impact.
-const LAYS = [['table', 'Table', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12"/></svg>'],
-  ['tl', 'Timeline', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 1.5v13"/><circle cx="4" cy="4.5" r="1.6" fill="currentColor"/><circle cx="4" cy="11.5" r="1.6" fill="currentColor"/><path d="M8 4.5h6M8 11.5h6"/></svg>']];
+// The events: a heading per day, then each event as a card on a line; the dot on the line is its impact.
 const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 // The same bank holiday in several currencies on one day is one card.
 function timeline(rows0, nxT, now, t0) {
@@ -526,9 +474,8 @@ $('cal').addEventListener('click', e => {
   if (e.target.closest('#clr')) { ST.q = ''; ST.cur = []; ST.imp = ['High','Medium','Low','Holiday']; save(); filters(); return calendar(); }
   const r = e.target.closest('.ev[data-id]'); if (!r || e.target.closest('a, .dx')) return;
   open.has(r.dataset.id) ? open.delete(r.dataset.id) : open.add(r.dataset.id); calendar();
-  document.querySelector(`.ev[data-id="${r.dataset.id}"] :is(.det, .tgo)`)?.focus({preventScroll:true});
+  document.querySelector(`.ev[data-id="${r.dataset.id}"] .tgo`)?.focus({preventScroll:true});
 });
-$('lay').onclick = e => { const b = e.target.closest('[data-l]'); if (!b || ST.lay === b.dataset.l) return; ST.lay = b.dataset.l; save(); calendar(); $('lay').querySelector(`[data-l="${ST.lay}"]`)?.focus({preventScroll:true}); };
 $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
 $('quick').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { V = QUICK[+b.dataset.q][1](); calendar(); } };
 // The filter bar: impact buttons (at least one stays on) and currency buttons ("All", or any you pick), as on the main site.
@@ -686,7 +633,7 @@ function route() {
 }
 addEventListener('hashchange', route);
 const used = [...new Set([...EV, ...HOL].map(e => e.src))].map(k => SRC[k]).filter(Boolean);
-$('foot').innerHTML = `<p>Owlstreet Classic is a plain, table-first version of <a href="index.html">Owlstreet</a>. Data built ${esc(ago(D.built))}. No forecasts, no broker data: release dates and figures come from the official sources below.</p>
+$('foot').innerHTML = `<p>Owlstreet Classic is a plain, calendar-first version of <a href="index.html">Owlstreet</a>. Data built ${esc(ago(D.built))}. No forecasts, no broker data: release dates and figures come from the official sources below.</p>
   <p>Calendar sources: ${used.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.short)}</a>`).join(', ')}. Currencies: <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">ECB reference rates</a>. Prices: <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED</a>, <a href="https://www.coingecko.com/" target="_blank" rel="noopener">Powered by CoinGecko</a>. Company filings: <a href="https://www.sec.gov/" target="_blank" rel="noopener">SEC EDGAR</a>.</p>`;
 filters(); route();
 }
