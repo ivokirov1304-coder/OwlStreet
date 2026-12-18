@@ -361,7 +361,25 @@ function applyTheme(){
 }
 applyTheme();
 const okTz = z => { try { new Intl.DateTimeFormat('en', {timeZone:z}); return true; } catch { return false; } };
-const AUTO = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+// The visitor's own zone. Windows has one setting for several cities (for example "Helsinki, Kyiv, Riga, Sofia, Tallinn,
+// Vilnius") and browsers report the first of them, so the browser's languages pick the visitor's city among the
+// zones that keep the same time all year (a Bulgarian browser on that setting gets Sofia, not Kyiv).
+const DEV = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
+const CC_TZ = {BG:'Europe/Sofia', FI:'Europe/Helsinki', UA:'Europe/Kyiv', LV:'Europe/Riga', EE:'Europe/Tallinn', LT:'Europe/Vilnius', RO:'Europe/Bucharest', GR:'Europe/Athens', CY:'Asia/Nicosia',
+  DE:'Europe/Berlin', AT:'Europe/Vienna', CH:'Europe/Zurich', IT:'Europe/Rome', NL:'Europe/Amsterdam', SE:'Europe/Stockholm', NO:'Europe/Oslo', DK:'Europe/Copenhagen', FR:'Europe/Paris', BE:'Europe/Brussels',
+  ES:'Europe/Madrid', LU:'Europe/Luxembourg', PL:'Europe/Warsaw', CZ:'Europe/Prague', SK:'Europe/Bratislava', HU:'Europe/Budapest', SI:'Europe/Ljubljana', HR:'Europe/Zagreb', RS:'Europe/Belgrade',
+  BA:'Europe/Sarajevo', MK:'Europe/Skopje', ME:'Europe/Podgorica', AL:'Europe/Tirane', MT:'Europe/Malta', PT:'Europe/Lisbon', IE:'Europe/Dublin', GB:'Europe/London'};
+const LANG_CC = {bg:'BG', fi:'FI', uk:'UA', lv:'LV', et:'EE', lt:'LT', ro:'RO', el:'GR', de:'DE', it:'IT', nl:'NL', sv:'SE', nb:'NO', nn:'NO', no:'NO', da:'DK', fr:'FR', es:'ES', lb:'LU', pl:'PL',
+  cs:'CZ', sk:'SK', hu:'HU', sl:'SI', hr:'HR', sr:'RS', bs:'BA', mk:'MK', sq:'AL', mt:'MT', pt:'PT', ga:'IE'};
+const offAt = (z, t) => { try { return new Intl.DateTimeFormat('en-US', {timeZone:z, timeZoneName:'longOffset'}).formatToParts(t).find(x => x.type === 'timeZoneName').value; } catch { return ''; } };
+const AUTO = (() => {
+  const y = new Date().getUTCFullYear(), when = [0, 2, 3, 5, 8, 9, 10].map(m => new Date(Date.UTC(y, m, 28, 12)));
+  for (const l of navigator.languages || [navigator.language]) {
+    const [lang, reg] = String(l).split('-'), z = CC_TZ[(reg || '').toUpperCase()] || CC_TZ[LANG_CC[lang.toLowerCase()]];
+    if (z && when.every(t => offAt(z, t) === offAt(DEV, t))) return z;
+  }
+  return DEV;
+})();
 // "Local time" is the visitor's own device zone; a saved zone that is the same place counts as local too.
 const canon = z => { try { return new Intl.DateTimeFormat('en', {timeZone:z}).resolvedOptions().timeZone; } catch { return z; } };
 const LOCAL = canon(AUTO), isLocal = z => !z || canon(z) === LOCAL;
@@ -374,7 +392,7 @@ const addDays = (k, n) => new Date(Date.parse(k + 'T12:00:00Z') + n * 864e5).toI
 const sunOf = k => addDays(k, -kDate(k).getUTCDay());                                     // weeks run Sunday to Saturday
 const tFmt = d => { const s = new Intl.DateTimeFormat('en-US', {timeZone:TZ, hour:'numeric', minute:'2-digit', hourCycle: S.h12 ? 'h12' : 'h23'}).format(d);
   return S.h12 ? s.replace(' AM', 'am').replace(' PM', 'pm') : s; };
-const zName = z => isLocal(z) ? 'Local time' : z.replace(/_/g, ' ').split('/').pop();
+const zName = z => z.replace(/_/g, ' ').split('/').pop();
 const zOff = z => { const p = new Intl.DateTimeFormat('en-US', {timeZone:z, timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x => x.type === 'timeZoneName'); return p ? p.value.replace('GMT', 'UTC') : ''; };
 const ZONES = ['Pacific/Honolulu','America/Los_Angeles','America/Chicago','America/New_York','America/Toronto','America/Sao_Paulo','UTC','Europe/London','Europe/Berlin','Europe/Paris','Europe/Zurich','Europe/Sofia','Europe/Kyiv','Europe/Istanbul','Europe/Moscow','Asia/Dubai','Asia/Kolkata','Asia/Singapore','Asia/Hong_Kong','Asia/Shanghai','Asia/Tokyo','Australia/Sydney','Pacific/Auckland'];
 const SRC = D.calendar_src?.sources || {};
@@ -427,7 +445,7 @@ function calendar() {
   }
   if (!rows.length) html += `<div class="empty">No events match your filters ${V.u === 'day' ? 'on this day' : V.u === 'week' ? 'this week' : 'this month'}.${ST.q || ST.cur.length || ST.imp.length < 4 ? ' <button class="lnk" id="clr">Clear the filters</button>' : ''}</div>`;
   $('cal').innerHTML = html;
-  $('calNote').innerHTML = `Times are ${isLocal(TZ) ? 'your local time' : `${esc(zName(TZ))} time`} (${esc(zOff(TZ))}). Release dates come from each central bank's and statistics agency's own published calendar, and Actual and Previous are the figures they published.
+  $('calNote').innerHTML = `Times are ${esc(zName(TZ))} time (${esc(zOff(TZ))})${isLocal(TZ) ? ', your local time' : ''}. Release dates come from each central bank's and statistics agency's own published calendar, and Actual and Previous are the figures they published.
     There is no Forecast column: official sources don't publish forecasts. Bank holidays are the days banks close in each currency's country.`;
   tick();
 }
@@ -489,7 +507,7 @@ $('fQ').oninput = () => { ST.q = $('fQ').value.trim(); save(); calendar(); };
 // Settings: the same time zone, clock and style choices as the main site's Settings.
 const dlg = $('setDlg');
 function drawSettings() {
-  $('sTz').innerHTML = `<option value="">Local time (${esc(zOff(AUTO))})</option>` + ZONES.filter(z => okTz(z) && !isLocal(z)).map(z => `<option value="${esc(z)}">${esc(zName(z))} (${esc(zOff(z))})</option>`).join('');
+  $('sTz').innerHTML = `<option value="">Local · ${esc(zName(AUTO))} (${esc(zOff(AUTO))})</option>` + ZONES.filter(z => okTz(z) && !isLocal(z)).map(z => `<option value="${esc(z)}">${esc(zName(z))} (${esc(zOff(z))})</option>`).join('');
   $('sTz').value = S.tz;
   $('sClock').innerHTML = [[false, '24 hour'], [true, '12 hour']].map(([v, l]) => `<button data-v="${v}" aria-pressed="${S.h12 === v}">${l}</button>`).join('');
   const cur = OLD[S.theme] || S.theme, ct = THEMES.find(t => t[0] === cur) || THEMES[0];
