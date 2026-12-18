@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owlstreet Classic: economic calendar</title>
+<meta name="description" content="Owlstreet Classic: a plain, table-first economic calendar for forex traders, with official release dates from central banks and statistics agencies, bank holidays, headlines and market prices.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+/* Owlstreet Classic: a light, dense, table-first layout in the style of the classic forex calendar sites. */
+:root{--bg:#e8ecf1;--card:#fff;--ink:#1c2633;--mute:#687585;--line:#d5dde6;--line2:#a9b8c8;--head:#dfe6ee;--bar:#1b2a41;--bar2:#26395a;--link:#1d5fbf;
+  --hi:#d8342c;--md:#ef8a17;--lo:#e9c21b;--hol:#9aa6b2;--up:#14894a;--down:#c8302a;--next:#fff6d3;--sel:#f3f7fc}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 Verdana,Tahoma,"Segoe UI",system-ui,sans-serif}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 12px}
+/* header */
+header{background:var(--bar);color:#fff}
+.top{display:flex;align-items:center;gap:14px;min-height:52px}
+.brand{display:flex;align-items:center;gap:8px;color:#fff;font:700 19px/1 Georgia,"Times New Roman",serif;letter-spacing:.2px}.brand:hover{text-decoration:none}
+.brand img{width:30px;height:30px}.brand small{font:400 11px Verdana,sans-serif;color:#aab8cc;margin-left:2px;align-self:flex-end;padding-bottom:3px}
+.clock{margin-left:auto;text-align:right;font-size:12px;color:#cfd9e6;line-height:1.3}.clock b{color:#fff;font-size:14px}
+nav{background:var(--bar2);border-top:1px solid #33496d}
+nav .wrap{display:flex;gap:2px;overflow-x:auto}
+nav a{display:block;padding:9px 16px;color:#dfe7f2;font-weight:700;white-space:nowrap;border-top:3px solid transparent}
+nav a:hover{background:#30476e;text-decoration:none}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);border-top-color:#e9a23b}
+nav a.main{margin-left:auto;font-weight:400;color:#aab8cc}
+main{padding:14px 0 30px}
+.box{background:var(--card);border:1px solid var(--line2);border-radius:3px}
+.bhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(#f6f8fb,#e6ecf2);border-bottom:1px solid var(--line2)}
+.bhead h1{font:700 16px Verdana,sans-serif;margin:0 6px 0 0}
+.view{display:none}.view.on{display:block}
+.note{color:var(--mute);font-size:12px;margin:10px 2px 0}
+.tbtn{border:1px solid var(--line2);background:#fff;border-radius:3px;padding:4px 9px;cursor:pointer;white-space:nowrap}
+.tbtn:hover{background:var(--sel)}.tbtn[aria-pressed=true]{background:var(--bar2);border-color:var(--bar2);color:#fff}
+.range{display:flex;align-items:center;gap:4px;font-weight:700}
+.range .tbtn{padding:3px 8px;font-weight:700}
+.quick{display:flex;gap:4px;flex-wrap:wrap}
+.tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+select{font:inherit;border:1px solid var(--line2);border-radius:3px;padding:3px 4px;background:#fff;max-width:230px}
+/* filter panel */
+.filt{display:none;padding:10px;border-bottom:1px solid var(--line2);background:#f8fafc}.filt.on{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:start}
+.filt h3{margin:3px 0 0;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.chk{display:flex;flex-wrap:wrap;gap:4px 14px}.chk label{display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.filt input[type=search]{font:inherit;border:1px solid var(--line2);border-radius:3px;padding:4px 7px;width:min(320px,100%)}
+.lnk{border:0;background:none;color:var(--link);padding:0;cursor:pointer}.lnk:hover{text-decoration:underline}
+/* calendar table */
+.cal{display:grid}
+.r{display:grid;grid-template-columns:86px 70px 46px 56px minmax(0,1fr) 52px 96px 96px;align-items:center;border-top:1px solid var(--line);min-height:30px}
+.r>div{padding:5px 6px}
+.r.h{background:var(--head);font-weight:700;font-size:11px;color:#3e4b5b;border-top:0;min-height:26px}
+.r.h>div{padding:4px 6px}.r.h .c-act,.r.h .c-prev{text-align:right}
+.r.first{border-top:2px solid var(--line2)}
+.r.ev{cursor:pointer}.r.ev:hover{background:var(--sel)}
+.r.nx{background:var(--next)}.r.nx:hover{background:#fff0b8}
+.r.open{background:var(--sel)}
+.c-date{align-self:start;line-height:1.25}.c-date span{display:block;font-size:11px;color:var(--mute)}.c-date b{white-space:nowrap}
+.c-time{white-space:nowrap}.c-cur{font-weight:700}
+.c-ev b{font-weight:400}.r.hi .c-ev b{font-weight:700}
+.c-ev .per{color:var(--mute);font-size:11px;margin-left:6px;white-space:nowrap}
+.c-ev .up{display:inline-block;margin-left:6px;padding:0 5px;border-radius:2px;background:#e9a23b;color:#fff;font-size:10px;font-weight:700;white-space:nowrap;vertical-align:1px}
+.c-act,.c-prev{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.c-act{font-weight:700}.c-prev{color:#3e4b5b}
+.c-det{text-align:center}
+.det{width:26px;height:22px;border:1px solid var(--line2);border-radius:3px;background:#fff;cursor:pointer;padding:0;display:inline-grid;place-items:center;color:#5b6a7c}
+.det:hover,.r.open .det{background:var(--bar2);border-color:var(--bar2);color:#fff}
+.det svg{width:14px;height:14px}
+/* impact marks: a small folder in the impact's colour */
+.imp{display:inline-block;width:17px;height:13px;border-radius:2px;background:var(--hol);position:relative;vertical-align:middle;box-shadow:inset 0 -3px rgba(0,0,0,.12)}
+.imp::before{content:"";position:absolute;left:1px;top:-3px;width:7px;height:4px;border-radius:2px 2px 0 0;background:inherit}
+.imp.High{background:var(--hi)}.imp.Medium{background:var(--md)}.imp.Low{background:var(--lo)}.imp.Holiday{background:var(--hol)}
+.daybar{display:none}
+.empty{padding:22px 12px;color:var(--mute);text-align:center;border-top:1px solid var(--line)}
+/* details under an event */
+.dx{border-top:1px solid var(--line);background:#f4f7fb;padding:12px 14px 14px 140px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 26px}
+.dx h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--mute)}
+.dx dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:4px 10px}.dx dt{color:var(--mute)}.dx dd{margin:0}
+.dx table{border-collapse:collapse;width:100%;font-size:12px}.dx th,.dx td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right}
+.dx th:first-child,.dx td:first-child{text-align:left}.dx th{color:var(--mute);font-weight:400}
+.dx .cr{grid-column:1/-1;color:var(--mute);font-size:11px}
+/* news */
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.nday{padding:5px 10px;background:var(--head);font-weight:700;font-size:12px;border-top:1px solid var(--line2)}
+.ni{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:8px 10px;border-top:1px solid var(--line);align-items:baseline}
+.ni:hover{background:var(--sel)}
+.ni .src{font-size:11px;color:var(--mute)}.ni .src b{display:inline-block;padding:0 5px;border:1px solid var(--line2);border-radius:2px;color:#3e4b5b;font-weight:700;margin-bottom:2px}
+.ni a{font-weight:700}.ni .k{display:block;color:var(--mute);font-size:11px;margin-top:2px}
+/* market */
+.mk{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.mk th{background:var(--head);font-size:11px;color:#3e4b5b;text-align:right;padding:5px 8px;white-space:nowrap}.mk th:first-child{text-align:left}
+.mk td{padding:6px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.mk td:first-child{text-align:left;white-space:normal}
+.mk tr.g td{background:#eef2f7;font-weight:700;font-size:12px;text-align:left;border-top:2px solid var(--line2)}
+.mk tbody tr:not(.g):hover td{background:var(--sel)}
+.mk .nm b{display:block}.mk .nm span{font-size:11px;color:var(--mute)}
+.mk svg{display:block;margin-left:auto}
+.up{color:var(--up)}.down{color:var(--down)}
+.scroll{overflow-x:auto}
+footer{color:var(--mute);font-size:11px;padding:4px 0 26px}footer p{margin:6px 0}
+/* phones: the date moves to a bar above each day, and each event takes two lines */
+@media(max-width:760px){
+  .top{min-height:46px}.brand{font-size:17px}.brand small{display:none}
+  .r{grid-template-columns:64px 38px 24px minmax(0,1fr) 30px;grid-template-areas:"t c i e d" ". . . f f";row-gap:0}
+  .r>div{padding:4px 5px}
+  .c-date{display:none}.c-time{grid-area:t;font-size:12px}.c-cur{grid-area:c}.c-imp{grid-area:i}.c-ev{grid-area:e}.c-det{grid-area:d}
+  .c-act,.c-prev{grid-area:f;text-align:left;font-size:12px;padding-top:0!important}
+  .c-act{justify-self:start}.c-prev{justify-self:end}
+  .c-act:not(:empty)::before{content:"Actual ";font-weight:400;color:var(--mute)}.c-prev:not(:empty)::before{content:"Previous ";color:var(--mute)}
+  .r.h{display:none}.r.first{border-top:1px solid var(--line)}
+  .daybar{display:block;padding:5px 8px;background:var(--head);font-weight:700;border-top:2px solid var(--line2)}
+  .dx{padding:10px;grid-template-columns:1fr}
+  .tools{margin-left:0}
+  .ni{grid-template-columns:1fr;gap:2px}
+  .filt.on{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#calendar"><img src="logo.svg" alt="" width="30" height="30">Owlstreet<small>Classic</small></a>
+    <div class="clock" id="clock"></div>
+  </div>
+  <nav aria-label="Pages"><div class="wrap">
+    <a href="#calendar">Calendar</a><a href="#news">News</a><a href="#market">Market</a>
+    <a class="main" href="index.html" title="The main Owlstreet site">Main site ›</a>
+  </div></nav>
+</header>
+
+<main class="wrap">
+  <!-- CALENDAR -->
+  <section class="view" id="v-calendar">
+    <div class="box">
+      <div class="bhead">
+        <h1>Calendar</h1>
+        <div class="range"><button class="tbtn" id="prev" aria-label="Earlier">‹</button><span id="rangeT"></span><button class="tbtn" id="next" aria-label="Later">›</button></div>
+        <div class="quick" id="quick"></div>
+        <div class="tools">
+          <button class="tbtn" id="filtB" aria-expanded="false" aria-controls="filt">Filter</button>
+          <select id="tz" aria-label="Time zone"></select>
+          <button class="tbtn" id="h24" aria-pressed="false" title="24-hour clock">24h</button>
+        </div>
+      </div>
+      <div class="filt" id="filt">
+        <h3>Impact</h3><div class="chk" id="fImp"></div>
+        <h3>Currencies</h3><div><div class="chk" id="fCur"></div><button class="lnk" id="fAll">All</button> · <button class="lnk" id="fNone">None</button></div>
+        <h3>Search</h3><div><input type="search" id="fQ" placeholder="Event name, like payrolls or CPI" aria-label="Search events"></div>
+      </div>
+      <div class="cal" id="cal"></div>
+    </div>
+    <p class="note" id="calNote"></p>
+  </section>
+
+  <!-- NEWS -->
+  <section class="view" id="v-news">
+    <div class="box">
+      <div class="bhead"><h1>News</h1><div class="tabs" id="nTabs"></div>
+        <div class="tools"><input type="search" id="nQ" placeholder="Search headlines" aria-label="Search headlines" style="font:inherit;border:1px solid var(--line2);border-radius:3px;padding:3px 7px"></div></div>
+      <div id="nList"></div>
+    </div>
+    <p class="note">Headlines from the last 30 days, each linking to the release on its source's own site: central banks, statistics agencies, and the 8-K, 10-Q and 10-K filings of the companies on Owlstreet's earnings calendar (SEC EDGAR, public).</p>
+  </section>
+
+  <!-- MARKET -->
+  <section class="view" id="v-market">
+    <div class="box">
+      <div class="bhead"><h1>Market</h1><span class="note" style="margin:0" id="mkAt"></span></div>
+      <div class="scroll"><table class="mk" id="mk"></table></div>
+    </div>
+    <p class="note">Daily closing prices from free official and open sources, not live quotes: ECB reference rates for currencies; FRED (Federal Reserve Bank of St. Louis) for oil, gas, metals, indexes and US Treasury yields; CoinGecko for crypto (updated about hourly). Yields change in percentage points. Trend is the last 3 months, or the last year for prices published monthly. <a href="index.html#markets">Charts on the main site ›</a></p>
+  </section>
+</main>
+<footer class="wrap" id="foot"></footer>
+
+<script src="data.js"></script>
+<script>
+{
+// ---------- data and settings ----------
+const D = window.OWL || {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST = {tz:'', h24:false, imp:['High','Medium','Low','Holiday'], cur:[], q:''};
+try { Object.assign(ST, JSON.parse(localStorage.getItem('owl.classic') || '{}')); } catch {}
+const save = () => { try { localStorage.setItem('owl.classic', JSON.stringify(ST)); } catch {} };
+const okTz = z => { try { new Intl.DateTimeFormat('en', {timeZone:z}); return true; } catch { return false; } };
+const AUTO = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+let TZ = ST.tz && okTz(ST.tz) ? ST.tz : AUTO;
+const dayKey = d => new Intl.DateTimeFormat('en-CA', {timeZone:TZ}).format(d);          // YYYY-MM-DD in the chosen zone
+const kDate = k => new Date(k + 'T12:00:00Z');
+const kFmt = (k, o) => new Intl.DateTimeFormat('en-US', {timeZone:'UTC', ...o}).format(kDate(k));
+const addDays = (k, n) => new Date(Date.parse(k + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const sunOf = k => addDays(k, -kDate(k).getUTCDay());                                     // weeks run Sunday to Saturday
+const tFmt = d => { const s = new Intl.DateTimeFormat('en-US', {timeZone:TZ, hour:'numeric', minute:'2-digit', hourCycle: ST.h24 ? 'h23' : 'h12'}).format(d);
+  return ST.h24 ? s : s.replace(' AM', 'am').replace(' PM', 'pm'); };
+const zName = z => z.replace(/_/g, ' ').split('/').pop();
+const zOff = z => { const p = new Intl.DateTimeFormat('en-US', {timeZone:z, timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x => x.type === 'timeZoneName'); return p ? p.value.replace('GMT', 'UTC') : ''; };
+const ZONES = ['Pacific/Honolulu','America/Los_Angeles','America/Chicago','America/New_York','America/Toronto','America/Sao_Paulo','UTC','Europe/London','Europe/Berlin','Europe/Paris','Europe/Zurich','Europe/Sofia','Europe/Kyiv','Europe/Istanbul','Europe/Moscow','Asia/Dubai','Asia/Kolkata','Asia/Singapore','Asia/Hong_Kong','Asia/Shanghai','Asia/Tokyo','Australia/Sydney','Pacific/Auckland'];
+const SRC = D.calendar_src?.sources || {};
+const srcOf = e => SRC[e.src] || {short:'', name:'', url:''};
+const IMP = {High:'High impact', Medium:'Medium impact', Low:'Low impact', Holiday:'Bank holiday'};
+const EV = (D.calendar || []).map((e, i) => ({...e, id:'e' + i, d:new Date(e.t)})).sort((a, b) => a.d - b.d);
+const HOL = (D.holidays || []).map((h, i) => ({...h, id:'h' + i, impact:'Holiday', hol:true, title:h.title.replace(' (observed)', ''), obs:h.title.endsWith('(observed)')}));
+const CURS = [...new Set([...EV, ...HOL].map(e => e.cur))].filter(c => c && c !== 'All').sort();
+const pass = e => ST.imp.includes(e.impact) && (!ST.cur.length || ST.cur.includes(e.cur)) && (!ST.q || e.title.toLowerCase().includes(ST.q.toLowerCase()));
+const ago = iso => { if (!iso) return 'not yet'; const m = Math.round((Date.now() - Date.parse(iso)) / 6e4); return m < 60 ? `${Math.max(m, 1)} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+
+// ---------- calendar ----------
+// What's shown: one day, one week (Sunday to Saturday) or one month; the arrows step by that much.
+const today = () => dayKey(new Date());
+let V = {u:'week', k:sunOf(today())};
+const span = () => V.u === 'day' ? [V.k, V.k] : V.u === 'week' ? [V.k, addDays(V.k, 6)]
+  : [V.k, addDays(new Date(Date.UTC(+V.k.slice(0, 4), +V.k.slice(5, 7), 1)).toISOString().slice(0, 10), -1)];
+const step = n => { if (V.u === 'day') V.k = addDays(V.k, n); else if (V.u === 'week') V.k = addDays(V.k, 7 * n);
+  else { const d = new Date(Date.UTC(+V.k.slice(0, 4), +V.k.slice(5, 7) - 1 + n, 1)); V.k = d.toISOString().slice(0, 10); } calendar(); };
+const QUICK = [['Yesterday', () => ({u:'day', k:addDays(today(), -1)})], ['Today', () => ({u:'day', k:today()})], ['Tomorrow', () => ({u:'day', k:addDays(today(), 1)})],
+  ['This week', () => ({u:'week', k:sunOf(today())})], ['Next week', () => ({u:'week', k:addDays(sunOf(today()), 7)})], ['This month', () => ({u:'month', k:today().slice(0, 8) + '01'})]];
+const open = new Set();
+const ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 4.5h5l1.5 1.5h6.5v7.5h-13z"/><path d="M4.5 9h7M4.5 11.2h5"/></svg>';
+function calendar() {
+  const [a, b] = span(), now = Date.now(), t0 = today();
+  $('rangeT').textContent = V.u === 'day' ? kFmt(a, {weekday:'short', month:'short', day:'numeric', year:'numeric'})
+    : V.u === 'week' ? `${kFmt(a, {month:'short', day:'numeric'})} – ${kFmt(b, {month:'short', day:'numeric', year:'numeric'})}`
+    : kFmt(a, {month:'long', year:'numeric'});
+  $('quick').innerHTML = QUICK.map(([l, f], i) => { const q = f(); return `<button class="tbtn" data-q="${i}" aria-pressed="${q.u === V.u && q.k === V.k}">${l}</button>`; }).join('');
+  const rows = [...EV.filter(pass).map(e => ({...e, k:dayKey(e.d)})), ...HOL.filter(pass).map(h => ({...h, k:h.d}))]
+    .filter(e => e.k >= a && e.k <= b)
+    .sort((x, y) => x.k.localeCompare(y.k) || (x.hol ? (y.hol ? x.cur.localeCompare(y.cur) : -1) : y.hol ? 1 : x.d - y.d));
+  // The next release still to come (and any at the same moment) is marked "up next".
+  const nx = EV.filter(pass).find(e => +e.d > now), nxT = nx ? +nx.d : null;
+  let html = '<div class="r h" role="row"><div>Date</div><div>Time</div><div>Cur.</div><div>Impact</div><div>Event</div><div class="c-det">Detail</div><div class="c-act">Actual</div><div class="c-prev">Previous</div></div>';
+  let lastK = '', lastT = '';
+  for (const e of rows) {
+    const first = e.k !== lastK, tm = e.hol ? 'All Day' : tFmt(e.d), showT = first || tm !== lastT, past = !e.hol && +e.d < now, isNx = !e.hol && +e.d === nxT;
+    if (first) html += `<div class="daybar">${esc(kFmt(e.k, {weekday:'long', month:'short', day:'numeric'}))}${e.k === t0 ? ' · Today' : ''}</div>`;
+    html += `<div class="r ev ${e.impact === 'High' ? 'hi' : ''} ${first ? 'first' : ''} ${isNx ? 'nx' : ''} ${open.has(e.id) ? 'open' : ''}" data-id="${e.id}" role="row">
+      <div class="c-date">${first ? `<span>${esc(kFmt(e.k, {weekday:'short'}))}${e.k === t0 ? ' · Today' : ''}</span><b>${esc(kFmt(e.k, {month:'short', day:'numeric'}))}</b>` : ''}</div>
+      <div class="c-time">${showT ? esc(tm) : ''}</div><div class="c-cur">${esc(e.cur)}</div>
+      <div class="c-imp"><span class="imp ${esc(e.impact)}" title="${IMP[e.impact]}" role="img" aria-label="${IMP[e.impact]}"></span></div>
+      <div class="c-ev"><b>${esc(e.title)}</b>${e.hol ? '<span class="per">Bank holiday</span>' : e.per ? `<span class="per">${esc(e.per)}</span>` : ''}${isNx ? `<span class="up" data-cd="${nxT}"></span>` : ''}</div>
+      <div class="c-det"><button class="det" aria-expanded="${open.has(e.id)}" aria-label="Details: ${esc(e.title)}" title="Details">${ICON}</button></div>
+      <div class="c-act">${past ? esc(e.act || '') : ''}</div><div class="c-prev">${e.hol ? '' : esc(e.prev || '')}</div></div>`;
+    if (open.has(e.id)) html += detail(e);
+    lastK = e.k; lastT = tm;
+  }
+  if (!rows.length) html += `<div class="empty">No events match your filters ${V.u === 'day' ? 'on this day' : V.u === 'week' ? 'this week' : 'this month'}.${ST.q || ST.cur.length || ST.imp.length < 4 ? ' <button class="lnk" id="clr">Clear the filters</button>' : ''}</div>`;
+  $('cal').innerHTML = html;
+  $('calNote').innerHTML = `Times are ${esc(zName(TZ))} time (${esc(zOff(TZ))}). Release dates come from each central bank's and statistics agency's own published calendar, and Actual and Previous are the figures they published.
+    There is no Forecast column: official sources don't publish forecasts. Bank holidays are the days banks close in each currency's country.`;
+  tick();
+}
+// The details under an event: where it comes from, and its earlier releases from our calendar.
+function detail(e) {
+  const s = srcOf(e), url = e.url || s.url;
+  if (e.hol) return `<div class="dx"><div><h4>Bank holiday</h4><dl><dt>Date</dt><dd>${esc(kFmt(e.k, {weekday:'long', month:'long', day:'numeric', year:'numeric'}))}${e.obs ? ' (observed this day)' : ''}</dd>
+    <dt>Currency</dt><dd>${esc(e.cur)}: banks in its country are closed, so trading in it is usually thin.</dd><dt>Source</dt><dd>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.name || s.short)}</a>` : '–'}</dd></dl></div>
+    ${s.credit ? `<div class="cr">${esc(s.credit)}${s.lic ? ` <a href="${esc(s.lic)}" target="_blank" rel="noopener">Terms</a>` : ''}</div>` : ''}</div>`;
+  const same = EV.filter(x => x.title === e.title && x.cur === e.cur), now = Date.now();
+  const hist = same.filter(x => +x.d < now && (x.act || x.prev)).slice(-6).reverse(), nextR = same.find(x => +x.d > now && x.id !== e.id) || (+e.d > now ? e : null);
+  return `<div class="dx"><div><h4>About this release</h4><dl>
+      <dt>Released by</dt><dd>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.name || s.short)}</a>` : esc(s.name || '–')}</dd>
+      <dt>When</dt><dd>${esc(new Intl.DateTimeFormat('en-US', {timeZone:TZ, weekday:'long', month:'long', day:'numeric', year:'numeric'}).format(e.d))}, ${esc(tFmt(e.d))}</dd>
+      ${e.per ? `<dt>Period</dt><dd>${esc(e.per)}</dd>` : ''}
+      <dt>Impact</dt><dd><span class="imp ${esc(e.impact)}"></span> ${IMP[e.impact]}: how much this release usually moves ${esc(e.cur)}</dd>
+      ${nextR && nextR !== e ? `<dt>Next release</dt><dd>${esc(new Intl.DateTimeFormat('en-US', {timeZone:TZ, month:'short', day:'numeric', year:'numeric'}).format(nextR.d))}, ${esc(tFmt(nextR.d))}</dd>` : ''}
+    </dl></div>
+    <div><h4>History</h4>${hist.length ? `<table><tr><th>Released</th><th>Period</th><th>Actual</th><th>Previous</th></tr>${hist.map(x => `<tr><td>${esc(new Intl.DateTimeFormat('en-US', {timeZone:TZ, month:'short', day:'numeric', year:'numeric'}).format(x.d))}</td><td>${esc(x.per || '–')}</td><td><b>${esc(x.act || '–')}</b></td><td>${esc(x.prev || '–')}</td></tr>`).join('')}</table>`
+      : '<p style="margin:0;color:var(--mute)">No earlier figures in our calendar yet.</p>'}</div>
+    ${s.credit ? `<div class="cr">${esc(s.credit)}${s.lic ? ` <a href="${esc(s.lic)}" target="_blank" rel="noopener">Terms</a>` : ''}</div>` : ''}</div>`;
+}
+const cd = ms => { if (ms <= 0) return 'now'; const m = Math.floor(ms / 6e4), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  return d ? `in ${d}d ${h % 24}h` : h ? `in ${h}h ${m % 60}m` : `in ${m}m`; };
+function tick() {
+  $('clock').innerHTML = `<b>${esc(tFmt(new Date()))}</b><br>${esc(zName(TZ))} (${esc(zOff(TZ))})`;
+  document.querySelectorAll('[data-cd]').forEach(x => { const ms = +x.dataset.cd - Date.now(); x.textContent = `Up next · ${cd(ms)}`; });
+  const nx = document.querySelector('.r.nx'); if (nx && +nx.querySelector('[data-cd]')?.dataset.cd < Date.now() && $('v-calendar').classList.contains('on')) calendar();
+}
+setInterval(tick, 20000);
+$('cal').addEventListener('click', e => {
+  if (e.target.closest('#clr')) { ST.q = ''; ST.cur = []; ST.imp = ['High','Medium','Low','Holiday']; save(); filters(); return calendar(); }
+  const r = e.target.closest('.r.ev'); if (!r || e.target.closest('a')) return;
+  open.has(r.dataset.id) ? open.delete(r.dataset.id) : open.add(r.dataset.id); calendar();
+  document.querySelector(`.r.ev[data-id="${r.dataset.id}"] .det`)?.focus({preventScroll:true});
+});
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('quick').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { V = QUICK[+b.dataset.q][1](); calendar(); } };
+$('filtB').onclick = () => { const on = $('filt').classList.toggle('on'); $('filtB').setAttribute('aria-expanded', on); };
+function filters() {
+  $('fImp').innerHTML = Object.keys(IMP).map(k => `<label><input type="checkbox" value="${k}" ${ST.imp.includes(k) ? 'checked' : ''}><span class="imp ${k}"></span>${k === 'Holiday' ? 'Bank holidays' : k}</label>`).join('');
+  $('fCur').innerHTML = CURS.map(c => `<label><input type="checkbox" value="${esc(c)}" ${!ST.cur.length || ST.cur.includes(c) ? 'checked' : ''}>${esc(c)}</label>`).join('');
+  $('fQ').value = ST.q;
+  const n = (ST.imp.length < 4) + (ST.cur.length > 0) + !!ST.q;
+  $('filtB').textContent = n ? `Filter (${n} on)` : 'Filter';
+}
+$('fImp').onchange = () => { ST.imp = [...$('fImp').querySelectorAll('input:checked')].map(x => x.value); save(); filters(); calendar(); };
+$('fCur').onchange = () => { const on = [...$('fCur').querySelectorAll('input:checked')].map(x => x.value); ST.cur = on.length === CURS.length ? [] : on.length ? on : ['-']; save(); filters(); calendar(); };
+$('fAll').onclick = () => { ST.cur = []; save(); filters(); calendar(); };
+$('fNone').onclick = () => { ST.cur = ['-']; save(); filters(); calendar(); };
+$('fQ').oninput = () => { ST.q = $('fQ').value.trim(); save(); filters(); calendar(); };
+$('tz').innerHTML = [...new Set([AUTO, ...ZONES])].map(z => `<option value="${esc(z)}">${esc(zName(z))} (${esc(zOff(z))})${z === AUTO ? ' · yours' : ''}</option>`).join('');
+$('tz').value = TZ;
+$('tz').onchange = () => { TZ = $('tz').value; ST.tz = TZ === AUTO ? '' : TZ; save(); V = {u:V.u, k:V.u === 'week' ? sunOf(today()) : V.u === 'day' ? today() : today().slice(0, 8) + '01'}; route(); };
+$('h24').onclick = () => { ST.h24 = !ST.h24; save(); $('h24').setAttribute('aria-pressed', ST.h24); route(); };
+$('h24').setAttribute('aria-pressed', ST.h24);
+
+// ---------- news ----------
+const ITEMS = {'2.02':'Earnings results','5.07':'Shareholder vote results','5.02':'Executive or board change','1.01':'Major agreement signed','7.01':'Investor update','8.01':'Company announcement','2.03':'New debt issued','5.03':'Bylaw changes','2.05':'Restructuring costs','1.02':'Agreement ended','3.02':'Share sale'};
+const filLabel = f => { const it = String(f.items || '').split(',').map(i => ITEMS[i.trim()]).filter(Boolean);
+  return f.form === '8-K' ? (it[0] || 'Company event') : f.form === '10-Q' ? 'Quarterly report' : f.form === '10-K' ? 'Annual report' : (f.desc || f.form); };
+const since30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+const NEWS = [...(D.news || []).map(n => ({day:n.day, title:n.title, url:n.url, chip:srcOf(n).short || n.src, who:srcOf(n).name || n.src, kind:n.kind})),
+  ...Object.entries(D.companies || {}).flatMap(([tk, c]) => (c.filings || []).filter(f => ['8-K','10-Q','10-K'].includes(f.form) && f.date >= since30)
+    .map(f => ({day:f.date, title:`${c.short || c.name}: ${filLabel(f)}`, url:f.url, chip:tk, who:`SEC EDGAR, form ${f.form}`, kind:'co'})))]
+  .filter(n => n.day >= since30).sort((a, b) => b.day.localeCompare(a.day));
+const NTABS = {all:'All', bank:'Central banks', stats:'Statistics', co:'Companies'};
+let nTab = 'all';
+function news() {
+  const q = $('nQ').value.trim().toLowerCase(), t0 = today(), y0 = addDays(t0, -1);
+  $('nTabs').innerHTML = Object.entries(NTABS).map(([k, l]) => `<button class="tbtn" data-t="${k}" aria-pressed="${nTab === k}">${l}</button>`).join('');
+  const list = NEWS.filter(n => (nTab === 'all' || n.kind === nTab) && (!q || `${n.title} ${n.who} ${n.chip}`.toLowerCase().includes(q))).slice(0, 300);
+  let html = '', last = '';
+  for (const n of list) {
+    if (n.day !== last) html += `<div class="nday">${n.day === t0 ? 'Today' : n.day === y0 ? 'Yesterday' : esc(kFmt(n.day, {weekday:'long', month:'long', day:'numeric'}))}</div>`;
+    html += `<div class="ni"><div class="src"><b>${esc(n.chip)}</b></div><div><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><span class="k">${esc(n.who)}</span></div></div>`;
+    last = n.day;
+  }
+  $('nList').innerHTML = html || `<div class="empty">${q ? 'No headline in the last 30 days matches.' : 'No headlines yet.'}</div>`;
+}
+$('nTabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { nTab = b.dataset.t; news(); } };
+$('nQ').oninput = news;
+
+// ---------- market ----------
+// Daily prices: currencies from the ECB's reference rates (1 EUR = x), metals, energy, indexes and yields from FRED, coins from CoinGecko.
+const FX = D.fx || {}, usdM = new Map((FX.USD || []).map(([d, v]) => [d, v]));
+const pairOf = (c, inv) => (FX[c] || []).map(([d, v]) => { const u = usdM.get(d); return u ? [d, inv ? u / v : v / u] : null; }).filter(Boolean);
+const FRED = Object.values(D.fred || {});
+const CH = D.coin_hist || {};  // gold and silver: tokens backed by one ounce each, as on the main site
+const MK = [
+  ['Forex', [['EUR/USD', FX.USD, 4], ['GBP/USD', pairOf('GBP', true), 4], ['USD/JPY', pairOf('JPY'), 2], ['USD/CHF', pairOf('CHF'), 4], ['AUD/USD', pairOf('AUD', true), 4], ['NZD/USD', pairOf('NZD', true), 4], ['USD/CAD', pairOf('CAD'), 4],
+    ['EUR/GBP', FX.GBP, 4], ['EUR/JPY', FX.JPY, 2], ['EUR/CHF', FX.CHF, 4]].map(([n, s, dp]) => ({n, s, dp, by:'ECB reference rate'}))],
+  ['Energy', FRED.filter(v => v.group === 'Energy')],
+  ['Metals', [{n:'Gold (XAU/USD)', s:CH['pax-gold'], by:'CoinGecko, PAX Gold token (1 oz of gold)'}, {n:'Silver (XAG/USD)', s:CH['kinesis-silver'], by:'CoinGecko, Kinesis Silver token (1 oz of silver)'}, ...FRED.filter(v => v.group === 'Metals')]],
+  ['Indexes and volatility', FRED.filter(v => v.group === 'Indexes' || v.group === 'Volatility')],
+  ['US Treasury yields', FRED.filter(v => v.group === 'Rates')],
+].map(([g, xs]) => [g, xs.map(x => x.n ? x : {n:x.name, s:x.s, by:`${x.src ? x.src + ' via ' : ''}FRED`, unit:x.unit, rate:x.group === 'Rates', mo:String(x.unit || '').includes('monthly')})]);
+const pct = v => v == null ? '–' : (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+const pts = v => v == null ? '–' : (v > 0 ? '+' : '') + v.toFixed(2);
+const cls = v => v > 0 ? 'up' : v < 0 ? 'down' : '';
+const num = (v, dp) => v.toLocaleString('en-US', dp != null ? {minimumFractionDigits:dp, maximumFractionDigits:dp} : {maximumFractionDigits: v >= 1000 ? 0 : v >= 10 ? 2 : 4});
+function spark(s) {
+  const v = s.map(x => x[1]); if (v.length < 2) return '';
+  const w = 90, h = 24, lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${v.map((y, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 2 - (y - lo) / sp * (h - 4)).toFixed(1)}`).join(' ')}" fill="none" stroke="${v.at(-1) >= v[0] ? 'var(--up)' : 'var(--down)'}" stroke-width="1.5"/></svg>`;
+}
+function market() {
+  // Changes are counted back from each market's latest price, so a monthly series compares month with month.
+  const back = (s, days) => { const k = addDays(s.at(-1)[0], -days); for (let i = s.length - 1; i >= 0; i--) if (s[i][0] <= k) return s[i][1]; return null; };
+  let html = '<thead><tr><th>Market</th><th>Last</th><th>Change</th><th>1 week</th><th>1 month</th><th>1 year</th><th>Trend</th><th>As of</th></tr></thead><tbody>';
+  for (const [g, xs] of MK) {
+    const ok = xs.filter(x => x.s?.length > 1); if (!ok.length) continue;
+    html += `<tr class="g"><td colspan="8">${esc(g)}</td></tr>`;
+    for (const x of ok) {
+      const s = x.s, l = s.at(-1), p = s.at(-2)[1], d = x.rate ? l[1] - p : (l[1] / p - 1) * 100;
+      const ch = days => { const b = back(s, days); return b == null ? null : x.rate ? l[1] - b : (l[1] / b - 1) * 100; };
+      const f = v => x.rate ? pts(v) : pct(v);
+      html += `<tr><td class="nm"><b>${esc(x.n)}</b><span>${esc(x.by)}${x.unit && !x.rate ? ', ' + esc(x.unit) : ''}</span></td><td><b>${esc(num(l[1], x.dp))}${x.rate ? '%' : ''}</b></td>
+        <td class="${cls(d)}">${f(d)}${x.mo ? ' <span style="color:var(--mute)">mo.</span>' : ''}</td><td class="${cls(ch(7))}">${x.mo ? '–' : f(ch(7))}</td><td class="${cls(ch(30))}">${f(ch(30))}</td><td class="${cls(ch(365))}">${f(ch(365))}</td>
+        <td>${spark(s.filter(y => y[0] >= addDays(l[0], x.mo ? -365 : -92)))}</td><td style="color:var(--mute)">${esc(kFmt(l[0], {month:'short', day:'numeric'}))}</td></tr>`;
+    }
+  }
+  const STABLE = /^(USDT|USDC|USDS|USDE|DAI|FDUSD|PYUSD|USD1|BUIDL|LEO|WBTC|STETH|WSTETH|WEETH|WBETH|FIGR_HELOC|BSC-USD|USDT0|SUSDE|CBBTC)$/;
+  const coins = (D.coins || []).filter(c => !STABLE.test(c.sym)).slice(0, 8);
+  if (coins.length) {
+    html += '<tr class="g"><td colspan="8">Crypto</td></tr>';
+    for (const c of coins) html += `<tr><td class="nm"><b>${esc(c.name)} (${esc(c.sym)})</b><span>CoinGecko, US dollars</span></td><td><b>$${esc(num(c.price))}</b></td><td class="${cls(c.ch24)}">${pct(c.ch24)} <span style="color:var(--mute)">24h</span></td>
+      <td class="${cls(c.ch7)}">${pct(c.ch7)}</td><td>–</td><td>–</td><td></td><td style="color:var(--mute)">${esc(ago(D.at?.crypto))}</td></tr>`;
+  }
+  $('mk').innerHTML = html + '</tbody>';
+  $('mkAt').textContent = `Updated ${ago(D.built || D.at?.fx)}`;
+}
+
+// ---------- pages ----------
+function route() {
+  const v = ['calendar', 'news', 'market'].find(x => location.hash.slice(1).startsWith(x)) || 'calendar';
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('nav a[href^="#"]').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  ({calendar, news, market})[v](); tick();
+  if (location.hash !== route.last) { route.last = location.hash; scrollTo(0, 0); }
+}
+addEventListener('hashchange', route);
+const used = [...new Set([...EV, ...HOL].map(e => e.src))].map(k => SRC[k]).filter(Boolean);
+$('foot').innerHTML = `<p>Owlstreet Classic is a plain, table-first version of <a href="index.html">Owlstreet</a>. Data built ${esc(ago(D.built))}. No forecasts, no broker data: release dates and figures come from the official sources below.</p>
+  <p>Calendar sources: ${used.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.short)}</a>`).join(', ')}. Currencies: <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">ECB reference rates</a>. Prices: <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED</a>, <a href="https://www.coingecko.com/" target="_blank" rel="noopener">Powered by CoinGecko</a>. Company filings: <a href="https://www.sec.gov/" target="_blank" rel="noopener">SEC EDGAR</a>.</p>`;
+filters(); route();
+}
+</script>
+</body>
+</html>
