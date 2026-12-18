@@ -10,8 +10,8 @@ This is the first prototype. It is a static website: no server, no database and 
 | --- | --- |
 | Home (`#home`) | Next high-impact event, a chart, crypto movers, latest company filings and the high-impact countdown queue |
 | Calendar (`#calendar`) | One month grid for economic events and the earnings reports of about 160 large US companies. Filter by impact and currency, search everything, and click a day for its full list. Links can open a tab and a day, for example `#calendar-earnings-2027-01-28` |
-| Charts (`#markets`) | 94 markets. **Live** mode embeds TradingView's free chart (1 minute to monthly). **History** mode draws our own daily data with Lightweight Charts |
-| Companies (`#company-aapl` and so on) | Live share price, quarterly revenue, profit and EPS, SEC filings and a supply chain sketch |
+| Charts (`#markets`) | 94 markets. **Live** mode embeds TradingView's free chart (1 minute to monthly). **History** mode draws our own daily data with Lightweight Charts, as an area, a line or candles built from the daily prices |
+| Companies (`#company-aapl` and so on) | Live share price, quarterly revenue, profit and EPS, SEC filings, and a supply chain map: named suppliers, revenue by product and by region, and big customers, from the latest 10-K and the company's own news releases |
 
 Settings (gear icon) holds the time zone, 12/24-hour clock, logo and colour style, and display options. They are saved in the visitor's browser.
 
@@ -69,6 +69,8 @@ EPS is empty when a company doesn't file one figure for the whole company (for e
 The company list is `EARNINGS` in `build_data.py`. This step makes about 320 requests and takes two to three minutes, so it only runs when its last good copy is more than 5 hours old.
 
 The GitHub Actions workflow in `.github/workflows/pages.yml` runs the script every hour and on every push, then publishes `site/` to GitHub Pages.
+
+The supply chain figures are typed in by hand, in `CHAIN` in `site/index.html`, because the SEC turns scripts away from the filing archive where the revenue breakdowns are. Update a company when its next 10-K is out: revenue by product and by region (this year and the year before, in $ millions) come from the revenue notes, and suppliers and customers only from what the 10-K or the company's own news releases name, each with its source link. The page shows a note when a newer 10-K is listed in the company's filings.
 
 Live charts are TradingView widgets. They load straight from TradingView in the visitor's browser and must keep the TradingView attribution link under the chart.
 
