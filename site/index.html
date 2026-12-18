@@ -130,18 +130,37 @@ html{accent-color:var(--amber);scrollbar-color:var(--line) transparent}
 h1 .star{width:40px;height:40px;margin-left:6px}h1 .star svg{width:26px;height:26px}
 .tk.w{outline:1.5px solid var(--amber);outline-offset:1px}
 #calWl button,#nwTab button{display:inline-flex;align-items:center;gap:6px}#calWl svg,#nwTab svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#calWl [aria-pressed=true] svg,#nwTab [aria-pressed=true] svg{fill:currentColor}
-.wladd{position:relative;margin-bottom:6px}
-.wlsug{display:flex;flex-direction:column;gap:4px;margin-top:6px}.wlsug:empty{display:none}
-.wlsug button,.wlpop button{display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:15px;text-align:left;cursor:pointer}
-.wlsug button:hover,.wlsug button:focus-visible,.wlpop button:hover{border-color:var(--amber)}
-.wlsug .a{margin-left:auto;color:var(--mute);font-size:13px}.wlsug button[disabled]{cursor:default;opacity:.6}
-.wlpop{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.wlpop button{min-height:36px;font-size:14px}
-.wr{display:grid;grid-template-columns:58px minmax(0,1fr) 170px 150px 34px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
-.wr .small{display:block}.wr a:hover{color:var(--amber)}.wr .tk{font-size:12px;line-height:20px}.wr>.nx,.wr>.ep{text-align:right}
-.wr.h{font-size:12px;color:var(--mute);padding:4px 0;border-top:0}
-.wr .lb{display:none;color:var(--mute);font-size:12px}
-@media(max-width:600px){.wr{grid-template-columns:52px minmax(0,1fr) auto 30px;row-gap:6px}.wr>:nth-child(2){grid-column:2/4}.wr>.star{grid-column:4;grid-row:1}
- .wr>.nx{grid-column:2;grid-row:2;text-align:left}.wr>.ep{grid-column:3/5;grid-row:2;text-align:right}.wr.h{display:none}.wr .lb{display:block}}
+/* Watchlist, laid out like TradingView's. The --tv-widget-* values style TradingView's ticker list in the site's colours. */
+#wlCard{padding:16px 0 14px;--tv-widget-font-family:Inter,system-ui,sans-serif;--tv-widget-background-color:transparent;--tv-widget-text-color:var(--ink);--tv-widget-price-text-color:var(--ink);--tv-widget-positive-color:var(--up);--tv-widget-negative-color:var(--down);--tv-widget-accent-color:var(--amber);--tv-widget-popup-background-color:var(--panel);--tv-widget-tooltip-background-color:var(--panel);--tv-widget-tooltip-text-color:var(--ink)}
+.wlh{display:flex;align-items:center;gap:10px;padding:0 16px 12px}.wlh h2{margin:0}.wlh .small{margin-right:auto}
+.wlb{display:flex;gap:6px}.wlb button{min-width:36px;height:34px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--mute);font-size:14px;cursor:pointer}
+.wlb button:hover{color:var(--ink);border-color:var(--mute)}.wlb button[aria-pressed=true]{background:var(--silver);color:var(--on);border-color:var(--amber);font-weight:600}#wlAdd{font-size:21px;line-height:1}
+#wlList tv-tickers{display:block;padding:0 4px}
+.wlr{display:grid;grid-template-columns:28px minmax(0,1fr) 86px 66px;gap:8px;align-items:center;width:100%;padding:7px 16px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.wlr>.num{text-align:right}.wlr:hover{background:var(--chip)}.wlr.on{background:var(--chip);box-shadow:inset 3px 0 var(--amber)}
+.wlr.h{cursor:default;font-size:12px;color:var(--mute);padding-block:2px 6px;border-top:0}.wlr.h:hover{background:none}.wlr.h>:first-child{grid-column:1/3}.wlr.h>:not(:first-child){text-align:right}
+.wlc{display:flex;flex-direction:column;min-width:0;line-height:1.3}.wlc b{font:600 13px "JetBrains Mono",monospace}.wlc span{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wlg{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--chip);border:1px solid var(--line);font:600 9.5px "JetBrains Mono",monospace;color:var(--ink);flex:none}
+.wlhint{margin:0;padding:0 16px 8px}
+.wle{display:grid;grid-template-columns:30px 28px minmax(0,1fr) 34px;gap:8px;align-items:center;padding:4px 10px 4px 6px;border-top:1px solid var(--line);background:var(--panel);cursor:grab;user-select:none}
+.wle.drag{position:relative;z-index:2;border-radius:8px;outline:1px solid var(--amber);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.grip{touch-action:none;cursor:grab;width:30px;height:36px;border:0;border-radius:6px;background:transparent;color:var(--mute);font-size:15px;letter-spacing:-3px}.grip:hover,.grip:focus-visible{color:var(--ink);background:var(--chip)}.wle.drag .grip{cursor:grabbing}
+.wlx{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-size:20px;cursor:pointer}.wlx:hover,.wlx:focus-visible{color:var(--down);background:var(--chip)}
+.wlfoot{padding:10px 16px 0;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.wlempty{padding:0 16px}.wlempty p{margin:0 0 12px}
+.wlbtn{min-height:38px;padding:0 14px;margin:0 6px 6px 0;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.wlbtn:first-of-type{background:var(--silver);color:var(--on);border-color:var(--amber);font-weight:600}
+.wlinfo{margin:12px 16px 0;padding-top:12px;border-top:1px solid var(--line)}.wlinfo:empty{display:none}
+.wli-h{display:flex;gap:10px;align-items:center;margin-bottom:8px;line-height:1.35}.wli-h b{font:600 15px "JetBrains Mono",monospace}
+.wli-r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px;line-height:1.4}.wli-r>:first-child{color:var(--mute)}.wli-r>:last-child{text-align:right}.wli-r a:hover{color:var(--amber)}
+.perf{display:grid;grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:6px;margin:6px 0 4px}.perf div{border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center}.perf b{display:block;font-size:13px}
+.wli-s{margin:6px 0 0}
+.wli-l{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px}.wli-l a,.wli-l button{padding:0;border:0;background:none;color:var(--amber);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#wlNote{margin:12px 16px 0}
+.wlds{display:flex;flex-direction:column;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.wlres{max-height:min(58vh,520px);overflow:auto;padding:6px 0 10px}
+.wlres button{display:grid;grid-template-columns:28px minmax(0,1fr) auto 30px;gap:10px;align-items:center;width:100%;padding:8px 22px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.wlres button:hover,.wlres button:focus-visible{background:var(--chip);outline:none}.wla{font-size:19px;color:var(--mute);text-align:center}.wlres button[aria-pressed=true] .wla{color:var(--amber)}
+.wlnone{padding:0 22px}
 .lnk{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lnk:hover{color:var(--ink)}
 
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:stretch;margin-bottom:22px}
@@ -156,13 +175,44 @@ h1 .star{width:40px;height:40px;margin-left:6px}h1 .star svg{width:26px;height:2
 .ev{display:grid;grid-template-columns:var(--tw,42px) 42px 10px minmax(0,1fr);gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .ev .fp{grid-column:4;text-align:left;white-space:normal}.fp i{font-style:normal;white-space:nowrap}
 .ev:first-child{border-top:0}
-#homeEvents .ev{grid-template-columns:64px 44px 10px minmax(0,1fr)}
+
 td.nm{white-space:normal}
-.homeg{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
+.homeg{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
 .hmain{display:flex;flex-direction:column;gap:18px}.hmain .hero{margin:0}
 .hmain .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
 .hmain .next h1{font-size:clamp(24px,2.6vw,36px)}.hmain .next .cd{font-size:clamp(32px,4vw,48px)}
 .qside{position:sticky;top:118px;max-height:calc(100vh - 136px);overflow:auto;padding:18px;scrollbar-width:thin}
+.msum{font-size:clamp(26px,3vw,34px);margin:0}
+.sumtop{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+.feat .head{align-items:flex-start}.feat .chart{height:360px}.fbox{height:400px}
+.fv{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:6px}.fv .p{font:700 28px "Space Grotesk",sans-serif}.fv .c{font-weight:600}
+#homeRange{margin-top:12px}
+.evcard .next{padding:20px;gap:10px}.evcard .next h1{font-size:clamp(22px,2.2vw,28px)}.evcard .next .cd{font-size:clamp(30px,3.4vw,42px)}
+.qfs{margin-bottom:14px}.qfs .qf:last-child{margin-bottom:0}
+.wkh{margin:0 0 12px;align-items:center;flex-wrap:nowrap}.wkh h2{margin:0}.wkh .small{display:block;margin-top:2px}
+.wkn{display:flex;gap:6px}.wkn button{width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;line-height:1;cursor:pointer}.wkn button:hover{border-color:var(--amber)}
+.days{display:grid;grid-template-columns:repeat(5,minmax(104px,1fr)) repeat(2,minmax(84px,.7fr));gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:4px}
+.day{border:1px solid var(--line);border-radius:14px;padding:10px;min-height:180px;display:flex;flex-direction:column;gap:10px;scroll-snap-align:start;min-width:0}
+.day.today{border-color:transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--silver) border-box}.day.past>:not(.dh){opacity:.5}
+.day>.dh{display:flex;flex-direction:column;gap:1px;color:var(--ink);text-decoration:none;padding:0 0 8px;border-bottom:1px solid var(--line);position:static;background:none}.day>.dh b{font:600 15px "Space Grotesk",sans-serif}.day>.dh span{font-size:12px;color:var(--mute);white-space:nowrap}.day>.dh:hover b{color:var(--amber)}.day.today>.dh b{color:var(--amber)}
+.de .dt{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.de .dt .cur{padding:1px 5px;font-size:11px}.de .dn{font-size:13px;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}.de.High .dn{font-weight:600}.de .fp{font-size:11px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}.day:not(.past) .de.out{opacity:.5}
+.dhol{font-size:12px;padding:7px 8px;border-radius:9px;background:var(--chip)}.dhol b{display:block;font-size:13px;margin-bottom:4px}.dhol .hcs{margin:0}.dhol .hcs a{background:var(--panel)}
+.day .none{font-size:12px;color:var(--mute);margin:0}
+@media(max-width:700px){.days{grid-template-columns:repeat(7,minmax(150px,1fr))}}.hcs{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:4px;vertical-align:middle}.hcs a{font:500 11px "JetBrains Mono",monospace;padding:1px 5px;border-radius:5px;background:var(--chip);color:var(--ink);text-decoration:none}.hcs a:hover{color:var(--amber)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.tile{display:flex;flex-direction:column;gap:6px}
+.tile .tt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tile h3{margin:0;font-size:16px}.tile h3 button{all:unset;cursor:pointer}.tile h3 button:hover,.tile h3 button:focus-visible{text-decoration:underline}
+.tile .p{font:700 24px "Space Grotesk",sans-serif}
+.tile svg{width:100%;height:auto;display:block;margin-top:4px;overflow:visible}
+.tile svg text{fill:var(--mute);font-size:12px}
+.dom{display:flex;height:10px;border-radius:6px;overflow:hidden;margin-top:10px;background:var(--chip)}
+.dom i{display:block;height:100%}
+.doml{display:flex;flex-wrap:wrap;gap:4px 12px}.doml span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--c)}
+.hside{position:sticky;top:118px;max-height:calc(100vh - 136px);overflow:auto;scrollbar-width:thin}
+@media(max-width:1100px){.hside{position:static;max-height:none}.hmain{display:contents}.msum{order:1}.sumtop{order:2}.wkcard{order:2}.hside{order:3}.tiles{order:4}.hmain>.g2e{order:5}}
+@media(max-width:1300px){.sumtop{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.feat .chart{height:280px}.fbox{height:360px}}
 @media(max-width:1100px){.homeg{grid-template-columns:minmax(0,1fr)}.qside{position:static;max-height:none}}
 @media(max-width:1300px){.hmain .hero{grid-template-columns:minmax(0,1fr)}}
 .qf{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
@@ -334,21 +384,33 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
 <main class="wrap">
   <!-- HOME -->
   <section class="view" id="v-home"><div class="homeg"><div class="hmain">
-    <div class="hero">
-      <div class="next" id="next"></div>
-      <div class="card">
-        <div class="head"><h2 id="homeChartTitle">EUR/USD, last 12 months</h2>
-          <select id="homePick" aria-label="Home chart market"></select></div>
-        <div class="chart sm" id="homeChart"></div>
+    <h1 class="msum">Market summary</h1>
+    <div class="sumtop">
+      <div class="card feat">
+        <div class="head">
+          <div><h2 id="homeChartTitle">EUR/USD</h2><div class="fv" id="homeVal"></div></div>
+          <select id="homePick" aria-label="Featured chart market"></select>
+        </div>
+        <div class="chart" id="homeChart"></div>
+        <div class="tvbox fbox" id="homeLive" hidden></div>
+        <div class="pill sm" id="homeRange"></div>
         <p class="note" id="homeChartNote"></p>
       </div>
+      <div class="card evcard">
+        <div class="qfs">
+          <div class="qf"><span class="small mute">Show</span><div class="pill sm" id="qImp"></div></div>
+          <div class="qf"><span class="small mute">Currencies</span><div class="pill sm" id="qCur"></div></div>
+        </div>
+        <div class="next" id="next"></div>
+      </div>
     </div>
-    <div class="card" id="wlCard">
-      <div class="head"><h2>Your watchlist</h2><span class="small mute" id="wlSub"></span></div>
-      <div class="wladd"><input type="search" class="dd-q" id="wlQ" placeholder="Add a stock: name or ticker" aria-label="Add a stock to your watchlist" autocomplete="off" spellcheck="false"><div class="wlsug" id="wlSug" role="list"></div></div>
-      <div id="wlList"></div>
-      <p class="note" id="wlNote"></p>
+    <div class="card wkcard">
+      <div class="head wkh"><div><h2 id="qT">This week</h2><span class="small mute" id="qSub"></span></div>
+        <div class="wkn"><button id="wkP" aria-label="Week before">‹</button><button id="wkN" aria-label="Week after">›</button></div></div>
+      <div class="days" id="homeEvents"></div>
+      <p class="note" id="cdNote"></p>
     </div>
+    <div class="tiles" id="homeTiles"></div>
     <div class="grid g2e">
       <div class="card">
         <div class="head"><h2>Crypto movers</h2><span class="small mute">24 hours</span></div>
@@ -360,12 +422,14 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
       </div>
     </div>
     </div>
-    <aside class="card qside">
-      <div class="head" style="margin-bottom:10px"><h2 id="qT">The high impact queue</h2><span class="small mute" id="qSub"></span></div>
-      <div class="qf"><span class="small mute">Impact</span><div class="pill sm" id="qImp"></div></div>
-      <div class="qf"><span class="small mute">Currencies</span><div class="pill sm" id="qCur"></div></div>
-      <div class="qlist" id="homeEvents"></div>
-      <p class="note" id="cdNote"></p>
+    <aside class="hside">
+      <div class="card" id="wlCard">
+        <div class="wlh"><h2>Watchlist</h2><span class="small mute" id="wlSub"></span>
+          <div class="wlb"><button id="wlAdd" title="Add symbol" aria-label="Add symbol">+</button><button id="wlEdit" aria-pressed="false" title="Remove symbols or change their order">Edit</button></div></div>
+        <div id="wlList"></div>
+        <div class="wlinfo" id="wlInfo" aria-live="polite"></div>
+        <p class="note" id="wlNote"></p>
+      </div>
     </aside>
   </div>
   </section>
@@ -461,6 +525,12 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
     <label class="sr"><span>Animations (pulsing dots, blinking badge)</span><input type="checkbox" class="sw" id="sMotion"></label></div>
   <div class="df"><button id="sReset">Reset to defaults</button><button class="pri" id="sDone">Done</button></div>
 </dialog>
+<dialog id="wlDlg" aria-labelledby="wlDT">
+  <div class="dh"><h2 id="wlDT">Add symbol</h2><button id="wlX">Close</button></div>
+  <div class="wlds"><input type="search" class="dd-q" id="wlQ" placeholder="Search: name or symbol, like Apple, EURUSD or gold" aria-label="Search symbols" autocomplete="off" spellcheck="false">
+    <div class="pill sm" id="wlTabs"></div></div>
+  <div class="wlres" id="wlRes" role="list"></div>
+</dialog>
 
 <footer>
   <div class="wrap">
@@ -474,7 +544,26 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
 <script>
 {
 const D = window.OWL || {};
-const AUTO = (()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch{return 'UTC'}})();
+// The visitor's own zone. Windows has one setting for several cities (for example "Helsinki, Kyiv, Riga, Sofia, Tallinn,
+// Vilnius") and browsers report the first of them, so the browser's languages pick the visitor's city among the
+// zones that keep the same time all year (a Bulgarian browser on that setting gets Sofia, not Kyiv).
+const DEV = (()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch{return 'UTC'}})();
+const CC_TZ = {BG:'Europe/Sofia', FI:'Europe/Helsinki', UA:'Europe/Kyiv', LV:'Europe/Riga', EE:'Europe/Tallinn', LT:'Europe/Vilnius', RO:'Europe/Bucharest', GR:'Europe/Athens', CY:'Asia/Nicosia',
+  DE:'Europe/Berlin', AT:'Europe/Vienna', CH:'Europe/Zurich', IT:'Europe/Rome', NL:'Europe/Amsterdam', SE:'Europe/Stockholm', NO:'Europe/Oslo', DK:'Europe/Copenhagen', FR:'Europe/Paris', BE:'Europe/Brussels',
+  ES:'Europe/Madrid', LU:'Europe/Luxembourg', PL:'Europe/Warsaw', CZ:'Europe/Prague', SK:'Europe/Bratislava', HU:'Europe/Budapest', SI:'Europe/Ljubljana', HR:'Europe/Zagreb', RS:'Europe/Belgrade',
+  BA:'Europe/Sarajevo', MK:'Europe/Skopje', ME:'Europe/Podgorica', AL:'Europe/Tirane', MT:'Europe/Malta', PT:'Europe/Lisbon', IE:'Europe/Dublin', GB:'Europe/London'};
+const LANG_CC = {bg:'BG', fi:'FI', uk:'UA', lv:'LV', et:'EE', lt:'LT', ro:'RO', el:'GR', de:'DE', it:'IT', nl:'NL', sv:'SE', nb:'NO', nn:'NO', no:'NO', da:'DK', fr:'FR', es:'ES', lb:'LU', pl:'PL',
+  cs:'CZ', sk:'SK', hu:'HU', sl:'SI', hr:'HR', sr:'RS', bs:'BA', mk:'MK', sq:'AL', mt:'MT', pt:'PT', ga:'IE'};
+const offAt = (z, t) => { try { return new Intl.DateTimeFormat('en-US', {timeZone:z, timeZoneName:'longOffset'}).formatToParts(t).find(x => x.type === 'timeZoneName').value; } catch { return ''; } };
+const AUTO = (() => {
+  const y = new Date().getUTCFullYear(), when = [0, 2, 3, 5, 8, 9, 10].map(m => new Date(Date.UTC(y, m, 28, 12)));
+  for (const l of navigator.languages || [navigator.language]) {
+    const [lang, reg] = String(l).split('-'), z = CC_TZ[(reg || '').toUpperCase()] || CC_TZ[LANG_CC[lang.toLowerCase()]];
+    if (z && when.every(t => offAt(z, t) === offAt(DEV, t))) return z;
+  }
+  return DEV;
+})();
+const canon = z => { try { return new Intl.DateTimeFormat('en', {timeZone:z}).resolvedOptions().timeZone; } catch { return z; } };
 const BASES = [
   ['black','Black','#0A0A0B','#141416','#26272B','#1E1F23','#ECEEF1','#8D929A'],
   ['charcoal','Charcoal','#17181B','#202226','#33363C','#2A2D32','#EDEEF0','#9A9EA6'],
@@ -549,14 +638,14 @@ function applyTheme(){
     '--silver':`linear-gradient(135deg,${g[0]} 0%,${g[1]} 45%,${g[2]} 55%,${g[3]} 100%)`}).forEach(([k,v])=>r.setProperty(k,v));
   r.colorScheme = lum(bg) > .5 ? 'light' : 'dark';
 }
-const DEF = {theme:'silver-black', tz:'', h12:false, qImp:['High'], cur:[], chart:'EUR/USD', tape:true, motion:true};
+const DEF = {theme:'silver-black', tz:'', h12:false, wkImp:['High','Medium','Low','Holiday'], cur:[], chart:'S&P 500', tape:true, motion:true};
 let S = {...DEF};
-try { Object.assign(S, JSON.parse(localStorage.getItem('owl.set')||'{}')); const z = localStorage.getItem('owl.tz'); if (z && !S.tz) S.tz = z; } catch {}
+try { Object.assign(S, JSON.parse(localStorage.getItem('owl.set')||'{}')); delete S.qImp; const z = localStorage.getItem('owl.tz'); if (z && !S.tz) S.tz = z; } catch {}
 const okTz = z => { try { new Intl.DateTimeFormat('en',{timeZone:z}); return true; } catch { return false; } };
 let TZ = S.tz && okTz(S.tz) ? S.tz : AUTO;
 const saveS = () => { try { localStorage.setItem('owl.set', JSON.stringify(S)); localStorage.removeItem('owl.tz'); } catch {} };
 const follow = e => !S.cur.length || S.cur.includes(e.cur);
-const inQ = e => S.qImp.includes(e.impact) && follow(e);
+const inQ = e => S.wkImp.includes(e.impact) && follow(e);
 const ZONES = ['Pacific/Honolulu','America/Los_Angeles','America/Denver','America/Chicago','America/New_York','America/Sao_Paulo','Europe/London','Europe/Berlin','Europe/Paris','Europe/Sofia','Europe/Kyiv','Europe/Istanbul','Europe/Moscow','Asia/Dubai','Asia/Kolkata','Asia/Singapore','Asia/Hong_Kong','Asia/Shanghai','Asia/Tokyo','Australia/Sydney','Pacific/Auckland','UTC'];
 const tzName = z => z.split('/').pop().replace(/_/g,' ');
 const tzOff = z => { try { return new Intl.DateTimeFormat('en-GB',{timeZone:z,timeZoneName:'shortOffset'}).formatToParts(new Date()).find(p=>p.type==='timeZoneName').value; } catch { return ''; } };
@@ -579,6 +668,7 @@ const srcOf = e => SRC.sources?.[e.src] || {short:'', name:'', url:''};
 // Actual and previous figures; a dash where the source hasn't published one. No forecasts: official sources don't make them.
 const figs = e => e.act||e.prev ? `<i>A ${esc(e.act||'–')}</i> · <i>P ${esc(e.prev||'–')}</i>` : '';
 const events = (D.calendar||[]).map(e => ({...e, d:new Date(e.t)})).sort((a,b)=>a.d-b.d);
+const hols = (D.holidays||[]).map(h => ({...h, impact:'Holiday'}));  // bank holidays, a date in their own country
 const FX = D.fx || {};
 // ECB quotes 1 EUR = x CCY. Build familiar pairs.
 const since = days => { const d = new Date(Date.now()-days*864e5); return d.toISOString().slice(0,10); };
@@ -654,6 +744,24 @@ function tvChart(box, symbol, interval, none) {
   w.appendChild(sc); box.appendChild(w);
 }
 const tvOff = box => { box.innerHTML = ''; delete box.dataset.k; };
+const rgba = (h, a) => h.startsWith('#') && h.length === 7 ? `rgba(${[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',')},${a})` : h;
+// TradingView's compact area chart with its own price and ranges (1 day to all), in the site's accent colour.
+function tvOverview(box, name, symbol) {
+  const key = ['ov', symbol, css('--bg'), css('--amber'), TZ].join('|');
+  if (box.dataset.k === key && box.firstChild) return;
+  box.dataset.k = key; box.innerHTML = '';
+  if (!LIVE_OK) { box.innerHTML = '<div class="cmsg">TradingView charts open on the hosted Owlstreet website. This preview inside Claude can\'t embed them.</div>'; return; }
+  const acc = css('--amber'), w = document.createElement('div'); w.className = 'tradingview-widget-container';
+  w.innerHTML = `<div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/symbols/${esc(symbol.replace(':','-'))}/" rel="noopener nofollow" target="_blank">${esc(name)} chart by TradingView</a></div>`;
+  const sc = document.createElement('script');
+  sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js'; sc.async = true;
+  sc.textContent = JSON.stringify({symbols:[[name, symbol+'|1D']], chartOnly:false, width:'100%', height:'100%', autosize:true, locale:'en',
+    colorTheme: lum(css('--bg')) > .5 ? 'light' : 'dark', isTransparent:false, backgroundColor:css('--panel'), showVolume:false, showMA:false, hideDateRanges:false, hideMarketStatus:false,
+    hideSymbolLogo:false, scalePosition:'right', scaleMode:'Normal', fontSize:'10', noTimeScale:false, valuesTracking:'1', changeMode:'price-and-percent',
+    chartType:'area', lineWidth:2, lineType:0, dateRanges:['1d|1','1m|30','3m|60','12m|1D','60m|1W','all|1M'],
+    lineColor:acc, topColor:rgba(acc,.3), bottomColor:rgba(acc,0), fontColor:css('--mute'), gridLineColor:css('--line'), widgetFontColor:css('--ink')});
+  w.appendChild(sc); box.appendChild(w);
+}
 const mOptions = tv => GROUPS.map(g=>{ const ks=[...(tv?Object.keys(tvOnly):[]), ...Object.keys(markets)].filter(k=>(markets[k]||tvOnly[k]).group===g); return ks.length?`<optgroup label="${esc(g)}">${ks.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('')}</optgroup>`:''; }).join('');
 const STABLE = /^(USDT|USDC|USDS|USDE|DAI|FDUSD|PYUSD|USD1|BUIDL|FIGR_HELOC|LEO|WBTC|STETH|WSTETH|WEETH|WBETH)$/;
 const tradable = (D.coins||[]).filter(c=>!STABLE.test(c.sym));
@@ -719,24 +827,9 @@ function tape() {
 
 // ---------- home ----------
 function home() {
-  const now = new Date();
-  const upcoming = events.filter(e => e.d > now && e.impact==='High' && follow(e));
-  const n = upcoming[0];
-  if (n) {
-    const same = upcoming.filter(e => +e.d === +n.d && e.cur === n.cur), s = srcOf(n);
-    $('next').innerHTML = `<div class="k">Next high impact event</div>
-      <h1>${same.map(e=>esc(e.title)).join(' · ')}</h1>
-      <div class="cd num" id="cd"></div>
-      <div class="row"><div><b>Currency</b>${esc(n.cur)}</div><div><b>When (${esc(tzName(TZ))})</b>${esc(fmtDay(n.d))}, ${evTime(n)}</div>
-      <div><b>Previous</b>${esc(n.prev||'–')}${n.per?` <span class="small">(${esc(n.per)})</span>`:''}</div>
-      <div><b>Source</b>${s.url?`<a href="${esc(n.url||s.url)}" target="_blank" rel="noopener">${esc(s.short)}</a>`:'–'}</div></div>`;
-    $('cd').dataset.cd = +n.d;
-  } else {
-    $('next').innerHTML = `<div class="k">This week</div><h1>No more high impact events this week</h1><p>${esc(SRC.note)}</p>`;
-  }
   renderQueue();
   watchView();
-  const lastEv = events.at(-1)?.d;
+  const now = new Date(), lastEv = events.at(-1)?.d;
   $('cdNote').textContent = lastEv && lastEv - now < 7*864e5 ? `${SRC.name} has published events up to ${fmtDay(lastEv)} so far. ${SRC.note}` : '';
 
   const coins = [...tradable].sort((a,b)=>Math.abs(b.ch24)-Math.abs(a.ch24)).slice(0,8);
@@ -745,55 +838,135 @@ function home() {
   const fl = Object.entries(D.companies||{}).flatMap(([tk,c]) => c.filings.filter(f=>f.form!=='4').map(f=>({...f,tk}))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,9);
   $('homeFilings').innerHTML = fl.map(f=>filRow(f, f.tk)).join('');
 
-  const opts = Object.keys(markets);
-  let sel = opts.includes(S.chart) ? S.chart : opts[0];
+  homeTiles();
+
+  // Featured chart: our own chart, or TradingView's for the indexes and shares only it can show (hosted site only).
+  // Shares come from the watchlist: picking one there shows it here.
+  const wlStocks = () => LIVE_OK ? watch.filter(tk => WL[tk]?.tv) : [];
+  const opts = [...(LIVE_OK ? Object.keys(tvOnly) : []), ...Object.keys(markets), ...wlStocks()];
+  let sel = opts.includes(S.chart) ? S.chart : opts.includes('EUR/USD') ? 'EUR/USD' : opts[0];
   const draw = () => {
+    const st = wlStocks();
+    $('homePick').innerHTML = mOptions(LIVE_OK) + (st.length ? `<optgroup label="Shares on your watchlist">${st.map(tk => `<option value="${esc(tk)}">${esc(tk)} · ${esc(WL[tk].name)}</option>`).join('')}</optgroup>` : '');
+    if (!markets[sel] && !(LIVE_OK && tvOnly[sel]) && !st.includes(sel)) sel = 'EUR/USD';
     $('homePick').value = sel;
-    const m = markets[sel]; if(!m) return;
-    $('homeChartTitle').textContent = `${sel.replace(/ \(.*/,'')}, last 12 months`;
-    const s = m.s.filter(x=>x[0]>=since(365)); if (s.length<2) return;
+    const sk = !markets[sel] && !tvOnly[sel] ? WL[sel] : null;
+    const t = tvOnly[sel] || sk, m = markets[sel] || t; if(!m) return;
+    $('homeChartTitle').textContent = sk ? `${sk.code} · ${sk.name}` : sel;
+    $('homeChart').hidden = $('homeRange').hidden = $('homeVal').hidden = !!t; $('homeLive').hidden = !t;
+    if (t) {
+      charts.splice(0).forEach(c=>{try{c.remove()}catch{}});
+      $('homeChartNote').textContent = sk ? `${sk.name}'s share price on ${(D.companies||{})[sel]?.exchange || 'its exchange'}, by TradingView (delayed).`
+        : `${t.tv.startsWith('NASDAQ:') ? 'The ONEQ fund, whose price follows the index (delayed)' : t.by + "'s price that follows the index"}, by TradingView. The index's own values can only be shown on TradingView's site.`;
+      return tvOverview($('homeLive'), sk ? sk.code : sel, t.tv);
+    }
+    tvOff($('homeLive'));
+    const rs = ['1M','3M','6M','1Y','3Y'], r = rs.includes(home.range) ? home.range : '1Y';
+    $('homeRange').innerHTML = rs.map(x=>`<button data-r="${x}" aria-pressed="${x===r}">${x}</button>`).join('');
+    let s = m.s.filter(x=>x[0]>=since(RANGES[r])); if (s.length<2) s = m.s.slice(-2);
     const c = mkChart($('homeChart'), {handleScroll:false, handleScale:false}); if(!c) return;
     addLine(c, s).setData(toPts(s)); c.timeScale().fitContent();
-    const ch = (s.at(-1)[1]/s[0][1]-1)*100;
-    $('homeChartNote').innerHTML = `Last ${esc(px(s.at(-1)[1]))} on ${esc(s.at(-1)[0])}, <span class="${cls(ch)}">${pct(ch)}</span> over the period. Source: ${esc(m.src)}.`;
+    const ch = (s.at(-1)[1]/s[0][1]-1)*100, day = chg(m.s);
+    $('homeVal').innerHTML = `<span class="p num">${esc(px(s.at(-1)[1]))}</span><span class="c num ${cls(day)}">${pct(day)} ${m.monthly?'month':'day'}</span><span class="c num ${cls(ch)}">${pct(ch)} ${r}</span>`;
+    $('homeChartNote').textContent = `Last value ${s.at(-1)[0]}. Source: ${m.src}.`;
   };
-  $('homePick').innerHTML = mOptions();
-  $('homePick').onchange = e => { sel = S.chart = e.target.value; saveS(); draw(); };
+  $('homePick').onchange = e => { sel = S.chart = e.target.value; saveS(); draw(); if (wl.includes(sel)) { wlSel = sel; watchView(); } };
+  home.pick = id => { sel = S.chart = id; saveS(); draw(); };
+  $('homeRange').onclick = e => { const b=e.target.closest('button'); if(b){ home.range=b.dataset.r; draw(); } };
   home.draw = draw; draw();
 }
+// Three small tiles under the featured chart: the whole crypto market, the dollar and the US yield curve.
+const svgEl = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" role="img">${body}</svg>`;
+function spark(s, w=280, h=60) {
+  const v = s.map(x=>x[1]), lo = Math.min(...v), hi = Math.max(...v), sp = hi-lo || 1;
+  const pts = v.map((y,i)=>`${(i/(v.length-1)*w).toFixed(1)},${(h-3-(y-lo)/sp*(h-6)).toFixed(1)}`).join(' ');
+  const col = v.at(-1) >= v[0] ? 'var(--up)' : 'var(--down)';
+  return svgEl(w, h, `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`);
+}
+function curveSvg(cv, w=280, h=130) {
+  const lines = [['year','var(--mute)','4 4'], ['now','var(--amber)','']].filter(([k])=>cv.c[k]);
+  const all = lines.flatMap(([k])=>cv.c[k][1]), lo = Math.floor(Math.min(...all)*4)/4, hi = Math.ceil(Math.max(...all)*4)/4, sp = hi-lo || 1;
+  const L = 34, B = 20, x = i => L + i/(cv.m.length-1)*(w-L-6), y = v => 4 + (hi-v)/sp*(h-B-8);
+  const grid = [lo, (lo+hi)/2, hi].map(v=>`<line x1="${L}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v)+3}">${v.toFixed(2)}</text>`).join('');
+  const labs = cv.m.map((m,i)=> i%2 ? '' : `<text x="${x(i)}" y="${h-4}" text-anchor="middle">${m}</text>`).join('');
+  const pl = lines.map(([k,col,dash])=>`<polyline points="${cv.c[k][1].map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linejoin="round"/>`).join('');
+  return svgEl(w, h, grid + labs + pl);
+}
+function homeTiles() {
+  const t = [], g = D.cglobal, cv = D.curve, dx = markets['US dollar index (broad)'];
+  const head = (title, mkName, right) => `<div class="tt"><h3>${mkName ? `<button data-mk="${esc(mkName)}">${esc(title)} ›</button>` : esc(title)}</h3>${right||''}</div>`;
+  if (g?.cap) {
+    const cols = ['var(--amber)', 'var(--up)', 'var(--md)'], rest = Math.max(0, 100 - g.dom.reduce((a,x)=>a+x[1],0));
+    t.push(`<div class="card tile">${head('Crypto market cap', 'Bitcoin (BTC/USD)')}
+      <div><span class="p num">$${esc(big(g.cap))}</span> <span class="num ${cls(g.ch24)}">${pct(g.ch24)} 24h</span></div>
+      <div class="dom" aria-hidden="true">${g.dom.map((x,i)=>`<i style="width:${x[1]}%;background:${cols[i]}"></i>`).join('')}<i style="width:${rest}%;background:var(--line)"></i></div>
+      <div class="doml small mute">${g.dom.map((x,i)=>`<span style="--c:${cols[i]}">${esc(x[0])} ${x[1].toFixed(1)}%</span>`).join('')}<span style="--c:var(--line)">Other ${rest.toFixed(1)}%</span></div>
+      <p class="note">Share of the whole market. ${cgLink}, ${esc(ago(D.at?.cglobal))}.</p></div>`);
+  }
+  if (dx) {
+    const s = dx.s.filter(x=>x[0]>=since(92)), d = chg(dx.s), r3 = (s.at(-1)[1]/s[0][1]-1)*100;
+    t.push(`<div class="card tile">${head('US dollar index', 'US dollar index (broad)')}
+      <div><span class="p num">${s.at(-1)[1].toFixed(2)}</span> <span class="num ${cls(d)}">${pct(d)} day</span> <span class="num ${cls(r3)}">${pct(r3)} 3M</span></div>
+      ${spark(s)}<p class="note">Last 3 months of the Fed's broad dollar index against the currencies the US trades with most, to ${esc(s.at(-1)[0])}. Source: Federal Reserve via FRED.</p></div>`);
+  }
+  if (cv?.c?.now) {
+    const i10 = cv.m.indexOf('10Y'), i2 = cv.m.indexOf('2Y'), n = cv.c.now[1], spread = n[i10]-n[i2];
+    t.push(`<div class="card tile">${head('US yield curve', 'US 10-year yield')}
+      <div><span class="p num">${n[i10].toFixed(2)}%</span> <span class="mute small">10-year</span> <span class="num ${cls(spread)}">${spread>0?'+':''}${spread.toFixed(2)}</span> <span class="mute small">10Y − 2Y</span></div>
+      ${curveSvg(cv)}
+      <div class="doml small mute"><span style="--c:var(--amber)">${esc(dateF(cv.c.now[0],{day:'numeric',month:'short',year:'numeric'}))}</span>${cv.c.year?`<span style="--c:var(--mute)">${esc(dateF(cv.c.year[0],{day:'numeric',month:'short',year:'numeric'}))}</span>`:''}</div>
+      <p class="note">Treasury yields from 1 month to 30 years. Source: Federal Reserve (H.15) via FRED.</p></div>`);
+  }
+  $('homeTiles').innerHTML = t.join('');
+}
+$('homeTiles').onclick = e => { const b = e.target.closest('[data-mk]'); if (b && markets[b.dataset.mk]) { mk.sel = b.dataset.mk; mk.mode = 'own'; location.hash = 'markets'; } };
 const cdText = ms => { const s=Math.max(0,ms/1000|0); return `${s>=86400?(s/86400|0)+'d ':''}${String((s%86400)/3600|0).padStart(2,'0')}h ${String((s%3600)/60|0).padStart(2,'0')}m ${String(s%60).padStart(2,'0')}s`; };
 setInterval(()=>tickAll(), 1000);
 const WEEK = 7*864e5;
+// Monday of the week a time falls in, in the site's time zone, as YYYY-MM-DD
+const monOf = k => addDays(k, -((new Date(k+'T12:00:00Z').getUTCDay()+6)%7));
+const weekOf = t => monOf(dayKey(new Date(t)));
+let wkOff = 0;  // weeks the visitor has moved away from the default one with the arrows
+function nextView(g) {
+  if (!g) { $('next').innerHTML = `<div class="k">Next high impact event</div><h1>None for these currencies yet</h1><p>${esc(SRC.note)}</p>`; return; }
+  const n = g.es[0], s = srcOf(n);
+  $('next').innerHTML = `<div class="k">Next high impact event</div>
+    <h1>${g.es.map(e=>esc(e.title)).join(' · ')}</h1>
+    <div class="cd num" data-cd="${g.d}">${cdText(g.d-Date.now())}</div>
+    <div class="row"><div><b>Currency</b>${esc(n.cur)}</div><div><b>When (${esc(tzName(TZ))})</b>${esc(fmtDay(n.d))}, ${evTime(n)}</div>
+    <div><b>Previous</b>${esc(n.prev||'–')}${n.per?` <span class="small">(${esc(n.per)})</span>`:''}</div>
+    <div><b>Source</b>${s.url?`<a href="${esc(n.url||s.url)}" target="_blank" rel="noopener">${esc(s.short)}</a>`:'–'}</div></div>`;
+}
 const dmy = d => new Intl.DateTimeFormat('en-GB',{timeZone:TZ,weekday:'short',day:'numeric',month:'short'}).format(d);
 function renderQueue() {
   const box = $('homeEvents'); if (!box) return;
-  const now = Date.now();
-  const grp = [];
-  for (const e of events.filter(inQ)) { const g = grp.find(g => +g.d === +e.d && g.cur === e.cur); g ? g.es.push(e) : grp.push({d:+e.d, cur:e.cur, es:[e]}); }
-  const up = grp.filter(g => g.d > now && g.d - now < WEEK);
-  const out = grp.filter(g => g.d <= now && now - g.d < 864e5).slice(-1);
-  renderQueue.head = up[0]?.d; renderQueue.at = now;
-  $('qT').textContent = S.qImp.length===1&&S.qImp[0]==='High' ? 'The high impact queue' : 'The countdown queue';
-  $('qSub').textContent = up.length ? `${up.length} in line over the next 7 days` : 'Queue empty';
-  const row = (g, i, kind, prev) => {
-    const fp = g.es.filter(e=>e.act||e.prev).map(figs).join(' &nbsp; ');
-    const tag = kind==='out' ? 'RELEASED' : i===0 ? 'NEXT UP' : 'IN LINE';
-    const ck = kind==='out' ? `<div class="ck mute">${fmtT(new Date(g.d))}</div>`
-      : i===0 ? `<div class="ck" data-seg="${g.d}">${['days','hours','min','sec'].map(u=>`<div class="seg"><b>00</b><small>${u}</small></div>`).join('')}</div>`
-      : `<div class="ck" data-cd="${g.d}">${cdText(g.d-now)}</div>`;
-    return `<div class="q ${esc(g.es[0].impact)} ${kind==='out'?'out':i===0?'head':''}">
-      <div><div class="m"><span class="tag">${tag}</span><span class="cur" style="padding:2px 6px">${esc(g.cur)}</span><span>${esc(dmy(new Date(g.d)))}, ${g.es[0].approx?'≈ ':''}${fmtT(new Date(g.d))}</span>${i>0&&kind!=='out'?`<span>· after ${esc(up[i-1].es[0].title)}</span>`:''}</div>
-        <div class="n">${g.es.map(e=>esc(e.title)).join(' · ')}</div>${fp?`<div class="fp num mute">${fp}</div>`:''}</div>
-      ${ck}
-      ${kind==='out'?'':`<div class="qb"><i data-from="${prev}" data-to="${g.d}"></i></div>`}
-    </div>`;
-  };
-  const lastOut = grp.filter(g => g.d <= now).at(-1)?.d ?? now - 864e5;
-  let lastDay = '';
-  const today = dayKey(new Date(now)), tmr = dayKey(new Date(now+864e5));
-  const dayHead = g => { const k = dayKey(new Date(g.d)); if (k === lastDay) return ''; lastDay = k; return `<div class="qday">${k===today?'Today':k===tmr?'Tomorrow':esc(fmtDay(new Date(g.d)))}</div>`; };
-  box.innerHTML = out.map(g=>dayHead(g)+row(g,0,'out')).join('') + (up.map((g,i)=>dayHead(g)+row(g,i,'up', i?up[i-1].d:lastOut)).join('') || '<p class="mute" style="margin-top:12px">Nothing in the queue for these filters in the next 7 days.</p>');
-  $('qImp').innerHTML = ['High','Medium','Low'].map(i=>`<button data-i="${i}" aria-pressed="${S.qImp.includes(i)}"><span class="dot ${i}" style="display:inline-block;margin-right:6px"></span>${i}</button>`).join('');
+  const now = Date.now(), today = dayKey(new Date(now)), tmr = dayKey(new Date(now+864e5));
+  // The big panel: the next high-impact release for the chosen currencies (with any released with it).
+  const hi = events.filter(e => e.impact === 'High' && follow(e) && +e.d > now);
+  const g = hi[0] && {d:+hi[0].d, cur:hi[0].cur, es:hi.filter(e => +e.d === +hi[0].d && e.cur === hi[0].cur)};
+  renderQueue.head = g?.d; renderQueue.at = now;
+  nextView(g);
+  // Below it: all of one week's events and bank holidays, Monday to Sunday in the site's time zone.
+  // The week is the one with the next thing still to come; the arrows move from there.
+  const evs = events.filter(inQ), hs = S.wkImp.includes('Holiday') ? hols.filter(follow) : [];
+  const nextK = [...evs.filter(e => +e.d > now).map(e => dayKey(e.d)), ...hs.filter(h => h.d >= today).map(h => h.d)].sort()[0];
+  const thisWk = weekOf(now), wk = addDays(monOf(nextK || today), 7*wkOff);
+  $('qT').textContent = wk === thisWk ? 'This week' : wk === addDays(thisWk, 7) ? 'Next week' : wk === addDays(thisWk, -7) ? 'Last week' : `Week of ${dateF(wk,{day:'numeric',month:'long'})}`;
+  $('qSub').textContent = `${dateF(wk,{day:'numeric',month:'short'})} – ${dateF(addDays(wk,6),{day:'numeric',month:'short',year:'numeric'})}`;
+  // One box for each day. Holidays with the same name share a line, with the currencies whose banks close
+  // (each links to its source); then the day's events, released ones with their figures.
+  const holBox = hd => [...new Set(hd.map(h => h.title.replace(' (observed)', '')))].map(t => {
+    const hh = hd.filter(h => h.title.replace(' (observed)', '') === t);
+    return `<div class="dhol"><b>${esc(t)}</b><span class="small mute">Bank holiday</span> <span class="hcs">${hh.map(h => { const s = srcOf(h); return `<a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.name)}${h.title.endsWith('(observed)') ? ': observed this day' : ''}">${esc(h.cur)}</a>`; }).join('')}</span></div>`; }).join('');
+  const evBox = e => { const f = e.d < now ? figs(e) : '';
+    return `<div class="de ${esc(e.impact)} ${e.d < now ? 'out' : ''}"><div class="dt"><span class="num">${evTime(e)}</span><span class="cur">${esc(e.cur)}</span><span class="dot ${esc(e.impact)}" title="${esc(e.impact)} impact"></span></div><div class="dn">${esc(e.title)}</div>${f ? `<div class="fp num">${f}</div>` : ''}</div>`; };
+  box.innerHTML = [...Array(7)].map((_, i) => addDays(wk, i)).map((k, i) => {
+    const hd = hs.filter(h => h.d === k), ed = evs.filter(e => dayKey(e.d) === k);
+    return `<div class="day ${k < today ? 'past' : ''} ${k === today ? 'today' : ''}"><a class="dh" href="#calendar-${k}" title="Open this day in the Calendar"><b>${k === today ? 'Today' : esc(dateF(k,{weekday:'short'}))}</b><span>${esc(dateF(k,{day:'numeric',month:'short'}))}</span></a>
+      ${holBox(hd)}${ed.map(evBox).join('')}${!hd.length && !ed.length ? `<p class="none">${i > 4 ? 'Weekend' : 'No events for these filters'}</p>` : ''}</div>`;
+  }).join('');
+  const td = box.querySelector('.day.today'); if (td && box.scrollWidth > box.clientWidth) box.scrollLeft = td.offsetLeft - box.offsetLeft;
+  $('qImp').innerHTML = [['High','High'],['Medium','Medium'],['Low','Low'],['Holiday','Bank holidays']].map(([i,l])=>`<button data-i="${i}" aria-pressed="${S.wkImp.includes(i)}"><span class="dot ${i}" style="display:inline-block;margin-right:6px"></span>${l}</button>`).join('');
   $('qCur').innerHTML = `<button data-c="" aria-pressed="${!S.cur.length}">All</button>` + allCur.map(c=>`<button data-c="${esc(c)}" aria-pressed="${S.cur.includes(c)}">${esc(c)}</button>`).join('');
   tickAll();
 }
@@ -822,61 +995,186 @@ function filRow(f, tk) {
 }
 
 // ---------- calendar ----------
-// Watchlist: the stocks each visitor picks to follow, from the companies on the earnings calendar.
-// Saved in this browser only (no accounts yet), apart from Settings so "Reset to defaults" keeps it.
-let watch = (() => { try { const a = JSON.parse(localStorage.getItem('owl.watch')); return Array.isArray(a) ? a.filter(t => D.earnings?.[t]) : []; } catch { return []; } })();
+// Watchlist, laid out like TradingView's: each visitor's own list of stocks, indexes, forex, commodities and crypto,
+// saved in this browser only (no accounts yet), apart from Settings so "Reset to defaults" keeps it.
+// On the hosted site TradingView's ticker list shows each symbol's price and day's change (shares delayed): no free source
+// lets a public website show share or index prices itself. Inside the Claude preview, where TradingView can't load, our
+// own daily prices fill in for the markets we have.
+const WL_KINDS = ['Stocks','Indexes','Forex','Commodities','Crypto'];
+const WL_ONE = {Stocks:'Stock', Indexes:'Index', Forex:'Forex', Commodities:'Commodity', Crypto:'Crypto'};
+const WL_KIND = {Indexes:'Indexes', Volatility:'Indexes', Metals:'Commodities', Energy:'Commodities', Agriculture:'Commodities', Crypto:'Crypto'};
+const WL = {};  // every symbol a visitor can add: id -> {id, kind, code, name, tv}
+for (const [tk, c] of Object.entries(D.earnings||{})) { const co = (D.companies||{})[tk];
+  WL[tk] = {id:tk, kind:'Stocks', code:tk, name:c.name || co?.name, tv: co ? tvShare(tk, co) : null}; }
+for (const t of Object.values(tvOnly)) WL[t.name] = {id:t.name, kind:'Indexes', code:t.tv.split(':')[1], name:t.name, tv:t.tv};
+// Coins priced in US dollars (the charts use Binance's, priced in Tether).
+const WL_COIN = {'Bitcoin (BTC/USD)':'BITSTAMP:BTCUSD','Ethereum (ETH/USD)':'BITSTAMP:ETHUSD','Solana (SOL/USD)':'COINBASE:SOLUSD'};
+for (const m of Object.values(markets)) { const k = m.group.startsWith('Forex') ? 'Forex' : WL_KIND[m.group], tv = WL_COIN[m.name] || tvSym(m.name);
+  if (k && tv) WL[m.name] = {id:m.name, kind:k, code:tv.split(':')[1], name:m.name, tv}; }
+// The starting list, like TradingView's own: indexes, a few shares, forex, gold, oil and crypto.
+const WL_START = ['S&P 500','Nasdaq 100','Dow Jones 30','AAPL','NVDA','TSLA','EUR/USD','GBP/USD','USD/JPY','Gold (XAU/USD)','WTI crude oil','Bitcoin (BTC/USD)','Ethereum (ETH/USD)'];
+const wlStart = stocks => { const s = WL_START.filter(id => WL[id]), k = id => WL[id].kind;
+  return [...s.filter(id => k(id)==='Indexes'), ...(stocks || s.filter(id => k(id)==='Stocks')), ...s.filter(id => !['Indexes','Stocks'].includes(k(id)))]; };
+let wl = (() => { try { const a = JSON.parse(localStorage.getItem('owl.wl')); if (Array.isArray(a)) return a.filter(id => WL[id]);
+  const old = JSON.parse(localStorage.getItem('owl.watch'));  // the stocks-only watchlist from before keeps its stocks
+  return wlStart(Array.isArray(old) && old.length ? old.filter(t => WL[t]) : null); } catch { return wlStart(); } })();
+let watch = wl.filter(id => WL[id].kind === 'Stocks');  // the stocks on it, for the stars in the Calendar, News and company pages
 const watched = tk => watch.includes(tk);
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.3-4.1 5.9-.8z"/></svg>';
 const star = (tk, name, sm) => `<button class="star${sm?' sm':''}" data-star="${esc(tk)}" aria-pressed="${watched(tk)}" aria-label="Follow ${esc(name)}" title="${watched(tk)?'On your watchlist. Click to remove':'Add to your watchlist'}">${STAR}</button>`;
-function toggleWatch(tk, on = !watched(tk)) {
-  watch = on ? (watched(tk) ? watch : [...watch, tk]) : watch.filter(t => t !== tk);
-  try { localStorage.setItem('owl.watch', JSON.stringify(watch)); } catch {}
+function wlChanged() {
+  watch = wl.filter(id => WL[id].kind === 'Stocks');
+  try { localStorage.setItem('owl.wl', JSON.stringify(wl)); localStorage.setItem('owl.watch', JSON.stringify(watch)); } catch {}
   document.querySelectorAll('[data-star]').forEach(b => { const w = watched(b.dataset.star); b.setAttribute('aria-pressed', w); b.title = w ? 'On your watchlist. Click to remove' : 'Add to your watchlist'; });
   if ($('v-home').classList.contains('on')) watchView();
   if ($('v-calendar').classList.contains('on')) calendar();
   if ($('v-news').classList.contains('on')) newsView();
+  if ($('wlDlg').open) wlFind();
 }
+function toggleWatch(id, on = !wl.includes(id)) { wl = on ? (wl.includes(id) ? wl : [...wl, id]) : wl.filter(t => t !== id); wlChanged(); }
 // Capture, so a star inside a clickable row only stars.
 document.addEventListener('click', e => { const b = e.target.closest('[data-star]'); if (!b) return; e.preventDefault(); e.stopPropagation(); toggleWatch(b.dataset.star); }, true);
-const POPULAR = ['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA','AVGO'];
 const coHref = (tk, k) => (D.companies||{})[tk] ? `#company-${tk.toLowerCase()}` : `#calendar-earnings-${k}`;
-function watchMatches(q) {
-  q = q.trim().toLowerCase(); if (!q) return [];
-  const all = Object.entries(D.earnings||{});
-  return [...all.filter(([t]) => t.toLowerCase().startsWith(q)), ...all.filter(([t,c]) => !t.toLowerCase().startsWith(q) && c.name.toLowerCase().includes(q))].slice(0, 6);
+
+// TradingView's newer widgets are web components: one script each, loaded the first time it's needed.
+const tvMods = {};
+const tvLoad = name => tvMods[name] ||= new Promise(res => {
+  const s = document.createElement('script'); s.type = 'module'; s.src = `https://widgets.tradingview-widget.com/w/en/${name}.js`;
+  s.onerror = () => res(false); document.head.appendChild(s);
+  Promise.race([customElements.whenDefined(name).then(() => true), new Promise(r => setTimeout(() => r(false), 15000))]).then(res); });
+let wlSel = null, wlEditing = false, wlTvFail = false;
+const COIN_OF = {'Bitcoin (BTC/USD)':'bitcoin','Ethereum (ETH/USD)':'ethereum','Solana (SOL/USD)':'solana'};
+// Our own last price and day's change, for the preview and the few symbols TradingView has no price for.
+function wlQuote(id) {
+  const c = COIN_OF[id] && (D.coins||[]).find(x => x.id === COIN_OF[id]);
+  if (c) return {last:c.price, chp:c.ch24};
+  const s = markets[id]?.s; if (!s || s.length < 2) return null;
+  return {last:s.at(-1)[1], chp:(s.at(-1)[1]/s.at(-2)[1]-1)*100};
 }
-function watchSug() {
-  const m = watchMatches($('wlQ').value);
-  $('wlSug').innerHTML = m.map(([t,c]) => `<button role="listitem" data-add="${esc(t)}" ${watched(t)?'disabled':''}><span class="tk">${esc(t)}</span><span>${esc(c.name)}</span><span class="a">${watched(t)?'On your list':'Add'}</span></button>`).join('')
-    || ($('wlQ').value.trim() ? `<p class="note" style="margin:0">No company on our list matches. The watchlist covers the ${Object.keys(D.earnings||{}).length} companies on the earnings calendar.</p>` : '');
-}
+const wlNum = (id, v) => WL[id].kind === 'Forex' ? v.toFixed(/JPY|HUF|ISK|KRW|IDR|INR|PHP|THB|CZK|MXN|ZAR|TRY/.test(id) ? 2 : 4) : px(v);
+const wlBadge = x => `<span class="wlg" aria-hidden="true">${esc(x.code.slice(0, x.kind === 'Forex' ? 3 : 2))}</span>`;
+const wlName = x => `<span class="wlc"><b>${esc(x.code)}</b><span>${esc(x.name)}</span></span>`;
+const wlRows = ids => `<div class="wlr h"><span>Symbol</span><span>Last</span><span>Chg%</span></div>` + ids.map(id => { const x = WL[id], q = wlQuote(id);
+  return `<button class="wlr${id === wlSel ? ' on' : ''}" data-sel="${esc(id)}" aria-pressed="${id === wlSel}">${wlBadge(x)}${wlName(x)}<span class="num">${q ? esc(wlNum(id, q.last)) : '–'}</span><span class="num ${q ? cls(q.chp) : ''}">${q ? pct(q.chp) : '–'}</span></button>`; }).join('');
 function watchView() {
-  const E = D.earnings||{}, us = todayUS(), n = watch.length;
-  $('wlSub').textContent = n ? `${count(n,'stock','stocks')} · saved in this browser` : 'Saved in this browser';
-  const days = k => Math.round((Date.parse(k) - Date.parse(us)) / 864e5);
-  const when = {pre:'before the open', post:'after the close', mid:'time not known'};
-  const rows = watch.map(tk => ({tk, c:E[tk]})).filter(x => x.c).sort((a,b) => (a.c.next?.date||'9').localeCompare(b.c.next?.date||'9'));
-  $('wlList').innerHTML = !n
-    ? `<p style="margin:4px 0 0">Pick the stocks you want to follow: type a name above, tap a star in the Calendar or on a company page, or start with one of these.</p>
-       <div class="wlpop">${POPULAR.filter(t=>E[t]).map(t=>`<button data-add="${t}"><span class="tk">${t}</span>${esc(E[t].name)}</button>`).join('')}</div>`
-    : `<div class="wr h"><span></span><span>Company</span><span style="text-align:right">Next earnings</span><span style="text-align:right">Last EPS</span><span></span></div>`
-      + rows.map(({tk, c}) => {
-        const l = c.past.at(-1), x = c.next, d = x && days(x.date);
-        const nx = !x ? '<span class="mute">No date yet</span>'
-          : `<a href="#calendar-earnings-${esc(x.date<us?us:x.date)}"><b>${x.date<us ? 'Any day now' : '≈ '+esc(dateF(x.date,{day:'numeric',month:'short'}))}</b></a><span class="small mute">${x.date<us?'expected earlier':d===0?'today':d===1?'tomorrow':`in ${d} days`}, ${when[x.when]||when.mid}</span>`;
-        const ep = !l || l.eps==null ? '<span class="mute">–</span>'
-          : `<b class="num ${l.eps_ya==null?'':cls(l.eps-l.eps_ya)}">${usd(l.eps)}</b>${l.eps_ya==null?'':`<span class="small mute">${usd(l.eps_ya)} a year ago</span>`}`;
-        return `<div class="wr"><span>${ticker({tk, name:c.name, done:true, eps:l?.eps, eps_ya:l?.eps_ya})}</span>
-          <span><a href="${coHref(tk, x?.date||l?.date||us)}"><b>${esc(c.name)}</b></a><span class="small mute">${l?`Last report ${esc(dateF(l.date,{day:'numeric',month:'short',year:'numeric'}))}${l.url?` · <a href="${esc(l.url)}" target="_blank" rel="noopener">Report</a>`:''}`:''}</span></span>
-          <span class="nx"><span class="lb">Next earnings </span>${nx}</span><span class="ep"><span class="lb">Last EPS </span>${ep}</span>${star(tk, c.name)}</div>`;
-      }).join('');
-  $('wlNote').textContent = n ? 'EPS is profit per share, from each company\'s own SEC filing; next dates are our estimate from last year\'s. Share prices aren\'t shown: no free source allows a public website to show them.' : '';
-  watchSug();
+  const n = wl.length, box = $('wlList'), live = LIVE_OK && !wlTvFail;
+  $('wlSub').textContent = n ? count(n, 'symbol', 'symbols') : '';
+  $('wlEdit').hidden = !n; $('wlEdit').setAttribute('aria-pressed', wlEditing); $('wlEdit').textContent = wlEditing ? 'Done' : 'Edit';
+  if (!wl.includes(wlSel)) wlSel = wl.includes(S.chart) ? S.chart : wl[0] ?? null;
+  if (!n) {
+    box.dataset.k = '';
+    box.innerHTML = `<div class="wlempty"><p>Your watchlist is empty. Add the stocks, indexes, currencies, commodities and coins you follow.</p>
+      <button class="wlbtn" data-wl="add">+ Add symbol</button> <button class="wlbtn" data-wl="start">Use the starting list</button></div>`;
+  } else if (wlEditing) {
+    box.dataset.k = '';
+    box.innerHTML = `<p class="small mute wlhint">Drag a symbol to change the order (on a phone, drag its <b>⋮⋮</b>; with the keyboard, the arrow keys on it). <b>×</b> removes it.</p>`
+      + wl.map(id => { const x = WL[id]; return `<div class="wle" data-id="${esc(id)}"><button class="grip" aria-label="Move ${esc(x.code)} with the arrow keys" title="Drag to move">⋮⋮</button>${wlBadge(x)}${wlName(x)}<button class="wlx" data-rm="${esc(id)}" aria-label="Remove ${esc(x.code)}" title="Remove">×</button></div>`; }).join('')
+      + `<div class="wlfoot"><button class="lnk" data-wl="start">Go back to the starting list</button></div>`;
+  } else if (live) {
+    // TradingView's ticker list, in the site's font and up and down colours (set on #wlCard). Kept when nothing
+    // changed, so its prices don't reload; a new list or a light/dark switch draws it again.
+    const tvIds = wl.filter(id => WL[id].tv), own = wl.filter(id => !WL[id].tv), theme = lum(css('--bg')) > .5 ? 'light' : 'dark';
+    const key = [tvIds.join(','), own.join(','), theme].join('|');
+    if (box.dataset.k !== key) {
+      box.dataset.k = key;
+      box.innerHTML = (tvIds.length ? `<tv-tickers symbols="${esc(tvIds.map(id => WL[id].tv).join(','))}" direction="vertical" item-size="compact" hide-chart theme="${theme}" transparent></tv-tickers>` : '') + (own.length ? wlRows(own) : '');
+      tvLoad('tv-tickers').then(ok => { if (!ok && !wlTvFail) { wlTvFail = true; watchView(); } });
+    } else box.querySelectorAll('[data-sel]').forEach(b => { b.classList.toggle('on', b.dataset.sel === wlSel); b.setAttribute('aria-pressed', b.dataset.sel === wlSel); });
+  } else { box.dataset.k = ''; box.innerHTML = wlRows(wl); }
+  $('wlNote').textContent = !n || wlEditing ? '' : live
+    ? 'Prices and the day\'s change by TradingView. Share prices are delayed (marked D). Click a symbol to see it on the chart. Your list is saved in this browser.'
+    : `${LIVE_OK ? 'TradingView\'s prices did not load, so these' : 'TradingView\'s live prices show on the hosted Owlstreet website. These'} are our own daily prices; shares and indexes have none. Your list is saved in this browser.`;
+  wlInfo();
 }
-$('wlQ').oninput = watchSug;
-$('wlQ').onkeydown = e => { if (e.key==='Enter') { e.preventDefault(); $('wlSug').querySelector('[data-add]:not([disabled])')?.click(); } };
-$('wlCard').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (!b) return;
-  const typed = !!$('wlQ').value; toggleWatch(b.dataset.add, true); if (typed) { $('wlQ').value = ''; watchSug(); $('wlQ').focus(); } });
+// Under the list, like TradingView's symbol details: our own facts about the chosen symbol.
+function wlInfo() {
+  const box = $('wlInfo'), x = WL[wlSel];
+  if (!x || wlEditing || !wl.length) { box.innerHTML = ''; return; }
+  const row = (l, v) => `<div class="wli-r"><span>${l}</span><span>${v}</span></div>`;
+  const tvUrl = x.tv && `https://www.tradingview.com/symbols/${x.tv.replace(':', '-')}/`;
+  let body = '', links = [];
+  if (x.kind === 'Stocks') {
+    const c = (D.earnings||{})[x.id], l = c?.past?.at(-1), nx = c?.next, us = todayUS(), co = (D.companies||{})[x.id];
+    const when = {pre:'before the open', post:'after the close'}, d = nx && Math.round((Date.parse(nx.date) - Date.parse(us)) / 864e5);
+    body = row('Next earnings', !nx ? '<span class="mute">No date yet</span>'
+        : `<a href="#calendar-earnings-${esc(nx.date < us ? us : nx.date)}">${nx.date < us ? 'Any day now' : '≈ ' + esc(dateF(nx.date, {day:'numeric', month:'short'}))}</a><br><span class="small mute">${nx.date < us ? 'expected earlier' : d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`}${when[nx.when] ? ', ' + when[nx.when] : ''}</span>`)
+      + row('Last EPS', !l || l.eps == null ? '–' : `<b class="num ${l.eps_ya == null ? '' : cls(l.eps - l.eps_ya)}">${usd(l.eps)}</b>${l.eps_ya == null ? '' : `<br><span class="small mute">${usd(l.eps_ya)} a year ago</span>`}`)
+      + (co?.exchange ? row('Exchange', esc(co.exchange)) : '');
+    links.push(`<a href="${coHref(x.id, nx?.date || us)}">Company page</a>`);
+  } else if (markets[x.id]) {
+    const m = markets[x.id], s = m.s, last = s.at(-1);
+    const back = days => { const k = since(days); for (let i = s.length - 1; i >= 0; i--) if (s[i][0] <= k) return (last[1] / s[i][1] - 1) * 100; return null; };
+    const per = (m.monthly ? [['3M',92],['6M',183],['1Y',365]] : [['1W',7],['1M',31],['3M',92],['6M',183],['1Y',365]]).map(([l, dd]) => [l, back(dd)]).filter(([, v]) => v != null);
+    body = row('Last', `<b class="num">${esc(wlNum(x.id, last[1]))}</b><br><span class="small mute">${esc(dateF(last[0], {day:'numeric', month:'short', year:'numeric'}))}</span>`)
+      + `<div class="perf">${per.map(([l, v]) => `<div><span class="small mute">${l}</span><b class="num ${cls(v)}">${pct(v)}</b></div>`).join('')}</div>`
+      + `<p class="small mute wli-s">Our own data: ${esc(m.src)}.</p>`;
+    links.push(`<button data-mk="${esc(x.id)}">Open in Charts</button>`);
+  } else if (tvOnly[x.id]) {
+    const t = tvOnly[x.id];
+    body = `<p class="small mute wli-s">${t.tv.startsWith('NASDAQ:') ? 'The ONEQ fund, whose price follows the index' : esc(t.by) + "'s price that follows the index"}, by TradingView. The index's own values can only be shown on TradingView's site.</p>`;
+    links.push(`<button data-mk="${esc(x.id)}">Open in Charts</button>`);
+  }
+  if (tvUrl) links.push(`<a href="${esc(tvUrl)}" target="_blank" rel="noopener">See ${esc(x.code)} on TradingView</a>`);
+  box.innerHTML = `<div class="wli-h">${wlBadge(x)}<div><b>${esc(x.code)}</b> <span class="small mute">${WL_ONE[x.kind]}</span><div class="small mute">${esc(x.name)}</div></div></div>${body}<div class="wli-l">${links.join('')}</div>`;
+}
+// A click on a symbol picks it, like TradingView: its details show under the list and the featured chart switches to it.
+function wlPick(id) {
+  wlSel = id;
+  if (home.pick && (markets[id] || (LIVE_OK && (tvOnly[id] || WL[id]?.tv)))) home.pick(id);
+  watchView();
+}
+$('wlList').addEventListener('tv-link-open', e => {   // a row in TradingView's list: pick it here instead of opening TradingView
+  const s = String(e.detail?.context?.symbol || ''), id = wl.find(i => WL[i].tv === s) || wl.find(i => WL[i].tv && WL[i].tv.split(':')[1] === s.split(':').pop());
+  if (id) { e.preventDefault(); wlPick(id); }
+}, true);
+$('wlCard').addEventListener('click', e => {
+  const b = e.target.closest('[data-sel],[data-rm],[data-wl],[data-mk]'); if (!b) return;
+  if (b.dataset.sel) wlPick(b.dataset.sel);
+  else if (b.dataset.rm) { const i = wl.indexOf(b.dataset.rm); toggleWatch(b.dataset.rm, false); $('wlList').querySelectorAll('.wlx')[Math.min(i, wl.length - 1)]?.focus(); }
+  else if (b.dataset.mk) { mk.sel = b.dataset.mk; mk.mode = 'own'; location.hash = 'markets'; }
+  else if (b.dataset.wl === 'add') wlOpen();
+  else if (b.dataset.wl === 'start' && (!wl.length || confirm('Replace your watchlist with the starting list?'))) { wl = wlStart(); wlEditing = false; wlChanged(); }
+});
+$('wlEdit').onclick = () => { wlEditing = !wlEditing; watchView(); };
+$('wlAdd').onclick = () => wlOpen();
+// Moving a symbol: drag its handle (with a mouse, anywhere on its row), or press the arrow keys on the handle.
+$('wlList').addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip') || (e.pointerType === 'mouse' && e.button === 0 && !e.target.closest('button') && e.target.closest('.wle')); if (!g) return;
+  const row = g.closest('.wle'), list = $('wlList'); e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch {} row.classList.add('drag');
+  const move = ev => { const rows = [...list.querySelectorAll('.wle')].filter(r => r !== row);
+    const next = rows.find(r => ev.clientY < r.getBoundingClientRect().top + r.offsetHeight / 2);
+    if (next) { if (row.nextElementSibling !== next) next.before(row); } else if (rows.length && rows.at(-1).nextElementSibling !== row) rows.at(-1).after(row); };
+  const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+    row.classList.remove('drag'); wl = [...list.querySelectorAll('.wle')].map(r => r.dataset.id); wlChanged(); };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+});
+$('wlList').addEventListener('keydown', e => {
+  const g = e.target.closest('.grip'); if (!g || !['ArrowUp','ArrowDown'].includes(e.key)) return; e.preventDefault();
+  const id = g.closest('.wle').dataset.id, i = wl.indexOf(id), j = i + (e.key === 'ArrowUp' ? -1 : 1); if (j < 0 || j >= wl.length) return;
+  [wl[i], wl[j]] = [wl[j], wl[i]]; wlChanged(); $('wlList').querySelector(`.wle[data-id="${CSS.escape(id)}"] .grip`)?.focus();
+});
+// "Add symbol", like TradingView's: search, a tab for each kind, and a click adds a symbol (or takes it off again).
+let wlTab = 'All';
+function wlFind() {
+  const q = $('wlQ').value.trim().toLowerCase();
+  $('wlTabs').innerHTML = ['All', ...WL_KINDS].map(k => `<button data-k="${k}" aria-pressed="${wlTab === k}">${k}</button>`).join('');
+  let xs = Object.values(WL).filter(x => wlTab === 'All' || x.kind === wlTab);
+  if (q) { const hit = x => x.code.toLowerCase().startsWith(q) || x.id.toLowerCase().startsWith(q);
+    xs = [...xs.filter(hit), ...xs.filter(x => !hit(x) && `${x.name} ${x.code}`.toLowerCase().includes(q))]; }
+  else if (wlTab === 'All') xs = WL_KINDS.flatMap(k => xs.filter(x => x.kind === k).slice(0, 12));
+  $('wlRes').innerHTML = xs.slice(0, 100).map(x => { const on = wl.includes(x.id);
+    return `<button role="listitem" data-add="${esc(x.id)}" aria-pressed="${on}" title="${on ? 'On your watchlist. Click to remove' : 'Add to your watchlist'}">${wlBadge(x)}${wlName(x)}<span class="small mute">${WL_ONE[x.kind]}</span><span class="wla" aria-hidden="true">${on ? '✓' : '+'}</span></button>`; }).join('')
+    || `<p class="note wlnone">Nothing matches "${esc($('wlQ').value.trim())}". You can add the ${Object.values(WL).filter(x => x.kind === 'Stocks').length} US companies on our earnings calendar, the indexes, currencies, commodities and coins on the Charts page.</p>`;
+}
+function wlOpen() { $('wlQ').value = ''; wlFind(); const d = $('wlDlg'); d.showModal ? d.showModal() : d.setAttribute('open', ''); $('wlQ').focus(); }
+const wlClose = () => { const d = $('wlDlg'); d.close ? d.close() : d.removeAttribute('open'); };
+$('wlQ').oninput = wlFind;
+$('wlQ').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('wlRes').querySelector('[aria-pressed=false]')?.click(); $('wlQ').select(); } };
+$('wlTabs').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { wlTab = b.dataset.k; wlFind(); } };
+$('wlRes').onclick = e => { const b = e.target.closest('[data-add]'); if (!b) return; const id = b.dataset.add; toggleWatch(id);
+  $('wlRes').querySelector(`[data-add="${CSS.escape(id)}"]`)?.focus(); };
+$('wlX').onclick = wlClose;
+$('wlDlg').addEventListener('click', e => { if (e.target === $('wlDlg')) wlClose(); });
 
 // One month grid for economic events and company earnings. A day is a 'YYYY-MM-DD' string.
 // Economic events sit on their day in the visitor's time zone, earnings on their US date.
@@ -1545,7 +1843,8 @@ function route() {
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v));
   document.querySelectorAll('#nav a').forEach(a=>{a.getAttribute('href').slice(1).split('-')[0]===v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current');});
   ({home, calendar, markets:marketsView, company, news:newsView})[v]();
-  window.scrollTo(0,0);
+  // Back to the top only when the page changes, not when a setting or filter redraws it.
+  if (location.hash !== route.last) { route.last = location.hash; window.scrollTo(0,0); }
 }
 addEventListener('hashchange', () => { calLink(); route(); });
 new MutationObserver(route).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
@@ -1554,7 +1853,7 @@ const dlg = $('setDlg');
 const allCur = [...new Set(events.map(e=>e.cur))].filter(c=>c!=='All').sort();
 function applyDisplay(){ $('tape').style.display = S.tape?'':'none'; document.documentElement.classList.toggle('calm', !S.motion); }
 function drawSettings(){
-  const zl = [...new Set([AUTO, ...ZONES])];
+  const zl = ZONES.filter(z => okTz(z) && canon(z) !== canon(AUTO));  // the local zone is the first option, not repeated
   $('sTz').innerHTML = `<option value="">Local · ${esc(tzName(AUTO))} (${esc(tzOff(AUTO))})</option>` + zl.map(z=>`<option value="${esc(z)}">${esc(tzName(z))} (${esc(tzOff(z))})</option>`).join('');
   $('sTz').value = S.tz && okTz(S.tz) ? S.tz : '';
   $('sClock').innerHTML = [[false,'24 hour'],[true,'12 hour']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${S.h12===v}">${l}</button>`).join('');
@@ -1574,8 +1873,12 @@ $('setX').onclick = closeDlg; $('sDone').onclick = closeDlg;
 dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
 $('sTz').onchange = e => { S.tz = e.target.value; changed(); };
 $('sClock').onclick = e => { const b=e.target.closest('button'); if(b){ S.h12 = b.dataset.v==='true'; changed(); } };
-$('qImp').onclick = e => { const b=e.target.closest('button'); if(!b) return; const i=b.dataset.i; S.qImp = S.qImp.includes(i) ? S.qImp.filter(x=>x!==i) : [...S.qImp, i]; if(!S.qImp.length) S.qImp=['High']; changed(); };
-$('qCur').onclick = e => { const b=e.target.closest('button'); if(!b) return; const c=b.dataset.c; if(!c){ S.cur=[]; changed(); return; } S.cur = S.cur.includes(c) ? S.cur.filter(x=>x!==c) : [...S.cur, c]; changed(); };
+// The Home filters only change the events part, so they redraw just that and leave the page where it is.
+const qRedo = (id, sel) => { saveS(); renderQueue(); $(id).querySelector(sel)?.focus({preventScroll:true}); };
+$('qImp').onclick = e => { const b=e.target.closest('button'); if(!b) return; const i=b.dataset.i; S.wkImp = S.wkImp.includes(i) ? S.wkImp.filter(x=>x!==i) : [...S.wkImp, i]; if(!S.wkImp.length) S.wkImp=['High']; qRedo('qImp', `[data-i="${i}"]`); };
+$('wkP').onclick = () => { wkOff--; renderQueue(); };
+$('wkN').onclick = () => { wkOff++; renderQueue(); };
+$('qCur').onclick = e => { const b=e.target.closest('button'); if(!b) return; const c=b.dataset.c; S.cur = !c ? [] : S.cur.includes(c) ? S.cur.filter(x=>x!==c) : [...S.cur, c]; qRedo('qCur', `[data-c="${CSS.escape(c)}"]`); };
 $('sTheme').onclick = e => { const b=e.target.closest('button'); if(!b) return;
   if (b.dataset.t) S.theme = b.dataset.t;
   else { const cur = THEMES.find(t=>t[0]===(OLD[S.theme]||S.theme)) || THEMES[0]; const acc = cur[0].split('-')[0];
