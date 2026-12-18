@@ -362,7 +362,11 @@ function applyTheme(){
 applyTheme();
 const okTz = z => { try { new Intl.DateTimeFormat('en', {timeZone:z}); return true; } catch { return false; } };
 const AUTO = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-let TZ = S.tz && okTz(S.tz) ? S.tz : AUTO;
+// "Local time" is the visitor's own device zone; a saved zone that is the same place counts as local too.
+const canon = z => { try { return new Intl.DateTimeFormat('en', {timeZone:z}).resolvedOptions().timeZone; } catch { return z; } };
+const LOCAL = canon(AUTO), isLocal = z => !z || canon(z) === LOCAL;
+const pickTz = () => { if (S.tz && (!okTz(S.tz) || isLocal(S.tz))) S.tz = ''; return S.tz || AUTO; };
+let TZ = pickTz();
 const dayKey = d => new Intl.DateTimeFormat('en-CA', {timeZone:TZ}).format(d);          // YYYY-MM-DD in the chosen zone
 const kDate = k => new Date(k + 'T12:00:00Z');
 const kFmt = (k, o) => new Intl.DateTimeFormat('en-US', {timeZone:'UTC', ...o}).format(kDate(k));
@@ -370,7 +374,7 @@ const addDays = (k, n) => new Date(Date.parse(k + 'T12:00:00Z') + n * 864e5).toI
 const sunOf = k => addDays(k, -kDate(k).getUTCDay());                                     // weeks run Sunday to Saturday
 const tFmt = d => { const s = new Intl.DateTimeFormat('en-US', {timeZone:TZ, hour:'numeric', minute:'2-digit', hourCycle: S.h12 ? 'h12' : 'h23'}).format(d);
   return S.h12 ? s.replace(' AM', 'am').replace(' PM', 'pm') : s; };
-const zName = z => z.replace(/_/g, ' ').split('/').pop();
+const zName = z => isLocal(z) ? 'Local time' : z.replace(/_/g, ' ').split('/').pop();
 const zOff = z => { const p = new Intl.DateTimeFormat('en-US', {timeZone:z, timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x => x.type === 'timeZoneName'); return p ? p.value.replace('GMT', 'UTC') : ''; };
 const ZONES = ['Pacific/Honolulu','America/Los_Angeles','America/Chicago','America/New_York','America/Toronto','America/Sao_Paulo','UTC','Europe/London','Europe/Berlin','Europe/Paris','Europe/Zurich','Europe/Sofia','Europe/Kyiv','Europe/Istanbul','Europe/Moscow','Asia/Dubai','Asia/Kolkata','Asia/Singapore','Asia/Hong_Kong','Asia/Shanghai','Asia/Tokyo','Australia/Sydney','Pacific/Auckland'];
 const SRC = D.calendar_src?.sources || {};
@@ -423,7 +427,7 @@ function calendar() {
   }
   if (!rows.length) html += `<div class="empty">No events match your filters ${V.u === 'day' ? 'on this day' : V.u === 'week' ? 'this week' : 'this month'}.${ST.q || ST.cur.length || ST.imp.length < 4 ? ' <button class="lnk" id="clr">Clear the filters</button>' : ''}</div>`;
   $('cal').innerHTML = html;
-  $('calNote').innerHTML = `Times are ${esc(zName(TZ))} time (${esc(zOff(TZ))}). Release dates come from each central bank's and statistics agency's own published calendar, and Actual and Previous are the figures they published.
+  $('calNote').innerHTML = `Times are ${isLocal(TZ) ? 'your local time' : `${esc(zName(TZ))} time`} (${esc(zOff(TZ))}). Release dates come from each central bank's and statistics agency's own published calendar, and Actual and Previous are the figures they published.
     There is no Forecast column: official sources don't publish forecasts. Bank holidays are the days banks close in each currency's country.`;
   tick();
 }
@@ -485,8 +489,8 @@ $('fQ').oninput = () => { ST.q = $('fQ').value.trim(); save(); calendar(); };
 // Settings: the same time zone, clock and style choices as the main site's Settings.
 const dlg = $('setDlg');
 function drawSettings() {
-  $('sTz').innerHTML = `<option value="">Local · ${esc(zName(AUTO))} (${esc(zOff(AUTO))})</option>` + [...new Set([AUTO, ...ZONES])].map(z => `<option value="${esc(z)}">${esc(zName(z))} (${esc(zOff(z))})</option>`).join('');
-  $('sTz').value = S.tz && okTz(S.tz) ? S.tz : '';
+  $('sTz').innerHTML = `<option value="">Local time (${esc(zOff(AUTO))})</option>` + ZONES.filter(z => okTz(z) && !isLocal(z)).map(z => `<option value="${esc(z)}">${esc(zName(z))} (${esc(zOff(z))})</option>`).join('');
+  $('sTz').value = S.tz;
   $('sClock').innerHTML = [[false, '24 hour'], [true, '12 hour']].map(([v, l]) => `<button data-v="${v}" aria-pressed="${S.h12 === v}">${l}</button>`).join('');
   const cur = OLD[S.theme] || S.theme, ct = THEMES.find(t => t[0] === cur) || THEMES[0];
   const owlSw = (id, g) => `<svg viewBox="0 0 1024 1024"><defs><linearGradient id="sw-${id}" x1="0" y1="0" x2="1" y2="1">${g.map((c, i) => `<stop offset="${[0, .45, .55, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient></defs><use href="#owl" fill="url(#sw-${id})"/></svg>`;
@@ -495,7 +499,7 @@ function drawSettings() {
     <div class="mute" style="margin-top:8px;font-size:13px">Current: ${esc(ct[1])}</div>`;
   $('sCount').textContent = `${THEMES.length} styles`;
 }
-function changed() { saveS(); applyTheme(); TZ = S.tz && okTz(S.tz) ? S.tz : AUTO; drawSettings(); route(); }
+function changed() { TZ = pickTz(); saveS(); applyTheme(); drawSettings(); route(); }
 const openSet = () => { drawSettings(); dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''); };
 const closeDlg = () => dlg.close ? dlg.close() : dlg.removeAttribute('open');
 $('gear').onclick = openSet; $('clock').onclick = openSet;
@@ -510,7 +514,7 @@ $('sTheme').onclick = e => { const b = e.target.closest('button'); if (!b) retur
   changed(); };
 $('sReset').onclick = () => { S = {...S, ...DEF}; changed(); };
 // A style picked on the main site in another tab shows here too.
-addEventListener('storage', e => { if (e.key === 'owl.set') { try { S = {...DEF, ...JSON.parse(e.newValue || '{}')}; } catch {} applyTheme(); TZ = S.tz && okTz(S.tz) ? S.tz : AUTO; route(); } });
+addEventListener('storage', e => { if (e.key === 'owl.set') { try { S = {...DEF, ...JSON.parse(e.newValue || '{}')}; } catch {} applyTheme(); TZ = pickTz(); route(); } });
 
 // ---------- news ----------
 const ITEMS = {'2.02':'Earnings results','5.07':'Shareholder vote results','5.02':'Executive or board change','1.01':'Major agreement signed','7.01':'Investor update','8.01':'Company announcement','2.03':'New debt issued','5.03':'Bylaw changes','2.05':'Restructuring costs','1.02':'Agreement ended','3.02':'Share sale'};
