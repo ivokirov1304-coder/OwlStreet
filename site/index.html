@@ -67,7 +67,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
 .dh button,.df button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer}
-.df{display:flex;justify-content:space-between;gap:10px;padding:16px 22px;border-top:1px solid var(--line)}
+.df{display:flex;justify-content:space-between;gap:10px;padding:16px 22px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--panel);z-index:1}
 .df .pri{background:var(--silver);color:var(--on);border-color:var(--amber);font-weight:600}
 .sg{padding:18px 22px;border-bottom:1px solid var(--line)}
 .sg:last-of-type{border-bottom:0}
@@ -482,7 +482,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
 </main>
 
 <dialog id="setDlg" aria-labelledby="setT">
-  <div class="dh"><h2 id="setT">Settings</h2><button id="setX">Close</button></div>
+  <div class="dh"><h2 id="setT">Settings</h2></div>
   <div class="sg"><h3>Time</h3><p>All times on the site use this time zone.</p>
     <select id="sTz" aria-label="Time zone"></select>
     <div class="sr" style="margin-top:10px"><span>Clock</span><div class="pill" id="sClock"></div></div></div>
@@ -491,7 +491,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
   <div class="sg"><h3>Display</h3>
     <label class="sr"><span>Price ticker under the menu</span><input type="checkbox" class="sw" id="sTape"></label>
     <label class="sr"><span>Animations (pulsing dots, blinking badge)</span><input type="checkbox" class="sw" id="sMotion"></label></div>
-  <div class="df"><button id="sReset">Reset to defaults</button><button class="pri" id="sDone">Done</button></div>
+  <div class="df"><button id="sReset">Reset to defaults</button><button class="pri" id="sDone">Save</button></div>
 </dialog>
 
 <footer>
@@ -1625,7 +1625,7 @@ function drawSettings(){
 function changed(){ saveS(); applyTheme(); TZ = S.tz && okTz(S.tz) ? S.tz : AUTO; applyDisplay(); drawSettings(); footer(); route(); }
 $('gear').onclick = () => { drawSettings(); dlg.showModal ? dlg.showModal() : dlg.setAttribute('open',''); };
 const closeDlg = () => dlg.close ? dlg.close() : dlg.removeAttribute('open');
-$('setX').onclick = closeDlg; $('sDone').onclick = closeDlg;
+$('sDone').onclick = closeDlg;
 dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
 $('sTz').onchange = e => { S.tz = e.target.value; changed(); };
 $('sClock').onclick = e => { const b=e.target.closest('button'); if(b){ S.h12 = b.dataset.v==='true'; changed(); } };
