@@ -100,7 +100,7 @@ html{accent-color:var(--amber);scrollbar-color:var(--line) transparent}
 .dd-btn[aria-expanded=true] .dd-c{transform:rotate(180deg)}
 .dd-pop{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:6px;padding:6px;background:var(--panel);color:var(--ink);border:1px solid color-mix(in srgb,var(--amber) 35%,var(--line));border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.45);max-width:min(400px,calc(100vw - 16px))}
 @media(prefers-reduced-motion:no-preference){.dd-pop{animation:ddin .12s ease-out}@keyframes ddin{from{opacity:0;translate:0 -4px}}}
-.dd-pop.up{animation-name:ddup}@keyframes ddup{from{opacity:0;translate:0 4px}}
+.dd-pop.flip{animation-name:ddup}@keyframes ddup{from{opacity:0;translate:0 4px}}
 .dd-q{width:100%;min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;flex:none}
 .dd-q::placeholder{color:var(--mute)}
 .dd-q:focus{outline:none;border-color:var(--amber)}
@@ -289,27 +289,59 @@ th:first-child,td:first-child{text-align:left}
 .fil a:hover span:last-child{color:var(--amber)}
 .form{font:600 12px "JetBrains Mono",monospace;background:var(--chip);border-radius:6px;padding:3px 6px;text-align:center;align-self:start}
 
-.sc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 170px minmax(0,1.1fr);gap:18px 64px;align-items:center}
-.sc h3,.sc2 h3{font:600 13px/1.2 inherit;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px}
-.sc ul,.sc2 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.sc-l li,.who li,.sc-r li{position:relative;z-index:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
-.sc-l li{border-right:3px solid var(--up)}.who li,.sc-r li{border-left:3px solid var(--amber)}
-.sc-l b,.who b,.sc-r b{font-size:15px}
-.sc .d,.who .d{display:block;color:var(--mute)}
+.sc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 220px minmax(0,1.05fr);gap:18px 56px;align-items:center;padding:6px 0}
+.sc h3,.sc2 h3{font:600 12px/1.5 inherit;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 12px}
+.sc h3 .cnt,.sc2 h3 .cnt{font:600 11px "JetBrains Mono",monospace;letter-spacing:0;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:6px;display:inline-block;vertical-align:1px}
+.sc ul,.sc2 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.sc li,.who li{position:relative;z-index:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px;transition:border-color .15s,box-shadow .15s}
+.sc li:hover,.who li:hover{border-color:color-mix(in srgb,var(--amber) 55%,var(--line));box-shadow:0 6px 22px rgba(0,0,0,.22)}
+.sc-l li,.who li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--chip);border:1px solid var(--line);font:700 14px "Space Grotesk",sans-serif;color:var(--ink)}
+.nm b{font-size:15px}
+.sc .d,.who .d{display:block;color:var(--mute);font-size:13.5px;line-height:1.45;margin:3px 0 4px}
+.sc-l li::after,.who li::after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-5.5px;border-radius:50%;background:var(--panel);border:2px solid var(--amber)}
+.sc-l li::after{right:-6.5px}
+.who ul{position:relative;padding-left:22px}
+.who ul::before{content:"";position:absolute;left:5px;top:20px;bottom:20px;width:2px;border-radius:2px;background:linear-gradient(color-mix(in srgb,var(--amber) 70%,transparent),color-mix(in srgb,var(--amber) 12%,transparent))}
+.who li::after{left:-23px}
 .tkl{display:inline-block;font-size:12px;line-height:18px;margin-left:6px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px;text-decoration:none;vertical-align:1px}
 a.tkl:hover{color:var(--ink);border-color:var(--amber)}
 .src{font-size:12px;color:var(--mute)}a.src{text-decoration:underline dotted;text-underline-offset:3px}a.src:hover{color:var(--ink)}
-.sc-c{position:relative;z-index:1;text-align:center}
-.sc-c .c{background:var(--silver);color:var(--on);border-radius:50%;width:150px;aspect-ratio:1;margin:0 auto 10px;display:grid;place-items:center;font:700 22px "Space Grotesk",sans-serif}
-.sc-c .num{font:700 22px "Space Grotesk",sans-serif}
-.sc-r li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline}
-.sc-r .sbar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--chip);overflow:hidden}.sc-r .sbar i{display:block;height:100%;background:var(--amber)}
-.sc-flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}.sc-flow path{fill:none}
-.sc2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px 64px;margin-top:26px}
-.stack{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;margin-bottom:12px}.stack i{display:block;height:100%;min-width:2px}
-.leg li{display:grid;grid-template-columns:10px minmax(0,1fr) auto 56px;gap:10px;align-items:center;font-size:14px}.leg li>i{width:10px;height:10px;border-radius:3px}.leg li>span:last-child{text-align:right}
+.sc-c{position:relative;z-index:1;display:grid;place-items:center}
+.hub{width:220px;aspect-ratio:1;border-radius:50%;padding:3px;background:var(--silver);box-shadow:0 0 0 10px color-mix(in srgb,var(--amber) 7%,transparent),0 0 60px color-mix(in srgb,var(--amber) 22%,transparent)}
+.hub-in{height:100%;border-radius:50%;background:radial-gradient(circle at 50% 30%,var(--chip),var(--panel) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:18px}
+.hub-tk{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;background:var(--silver);color:var(--on);border-radius:999px;padding:3px 10px}
+.hub-v{font:700 30px/1.05 "Space Grotesk",sans-serif;color:var(--ink)}
+.hub-k{font-size:12px;line-height:1.35;color:var(--mute);max-width:150px}
+.chg{display:inline-block;font:600 12px/1.6 "JetBrains Mono",monospace;padding:0 7px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);white-space:nowrap}
+.sc-r li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;align-items:center}
+.sc-r li b{font-size:15px}
+.sc-r .num{font:600 15px "Space Grotesk",sans-serif}
+.sc-r .sbar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--chip);overflow:hidden}.sc-r .sbar i{display:block;height:100%;border-radius:3px;background:var(--silver)}
+.sc-r .pc{font:600 13px "Space Grotesk",sans-serif;color:var(--ink)}
+.sc-r .shr{font-size:13px;color:var(--mute)}
+.sc-flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+.sc-flow .ln{fill:none;stroke:url(#scgL);stroke-width:1.6;transition:opacity .15s}
+.sc-flow .fl{fill:none;stroke:var(--amber);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:.1 16;opacity:.85;transition:opacity .15s}
+.sc-flow .rb{fill:url(#scgR);transition:opacity .15s,fill-opacity .15s}
+.sc-flow.hl .ln,.sc-flow.hl .fl,.sc-flow.hl .rb{opacity:.15}
+.sc-flow.hl .on{opacity:1}.sc-flow .rb.on{fill:url(#scgR2)}
+@media(prefers-reduced-motion:no-preference){.sc-flow .fl{animation:scf 1.3s linear infinite}@keyframes scf{to{stroke-dashoffset:-16.1}}}
+.calm .sc-flow .fl{display:none}
+.sc2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px 56px;margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+.stack{display:flex;gap:3px;height:14px;border-radius:7px;overflow:hidden;margin-bottom:14px}.stack i{display:block;height:100%;min-width:3px}
+.leg{gap:6px!important}
+.leg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 64px;gap:10px;align-items:center;font-size:14px;padding:6px 8px;border-radius:8px}
+.leg li:hover{background:var(--chip)}
+.leg li>i{width:12px;height:12px;border-radius:4px}.leg li>span:last-child{text-align:right}
 .sc-warn{color:var(--md)}
-@media(max-width:860px){.sc{grid-template-columns:minmax(0,1fr)}.sc-flow{display:none}.sc-c{order:-1}.sc-l{order:1}.sc-c .c{width:120px}}
+@media(max-width:860px){
+  .sc{grid-template-columns:minmax(0,1fr);gap:22px}.sc-flow{display:none}.sc-c{order:-1}.sc-l{order:1}
+  .hub{width:190px}.hub-v{font-size:26px}
+  .sc-l ul,.sc-r ul{position:relative;padding-left:22px}
+  .sc-l ul::before,.sc-r ul::before{content:"";position:absolute;left:5px;top:20px;bottom:20px;width:2px;border-radius:2px;background:linear-gradient(color-mix(in srgb,var(--amber) 70%,transparent),color-mix(in srgb,var(--amber) 12%,transparent))}
+  .sc-l li::after,.sc-r li::after{content:"";position:absolute;top:50%;margin-top:-5.5px;left:-23px;right:auto;width:9px;height:9px;border-radius:50%;background:var(--panel);border:2px solid var(--amber)}
+}
 
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:13px}
 footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
@@ -1417,40 +1449,63 @@ function chainView() {
     : E[t]?.next ? `<a class="tkl" href="#calendar-earnings-${esc(E[t].next.date)}" title="Next earnings report around ${esc(dateF(E[t].next.date,{day:'numeric',month:'long'}))}">${t} · reports ${esc(dateF(E[t].next.date,{day:'numeric',month:'short'}))}</a>`
     : `<span class="tkl">${t}</span>`;
   const src = s => `<a class="src" href="${esc(k.docs[s][1])}" target="_blank" rel="noopener">${esc(k.docs[s][0])}</a>`;
-  const card = x => `<li><b>${esc(x.n)}</b>${tkl(x.tk)}<span class="d">${esc(x.d)}</span>${src(x.s)}</li>`;
+  const ini = n => { const w = n.replace(/\(.*?\)/g,'').split(/[\s,&/-]+/).filter(x => /^[A-Za-z0-9]/.test(x) && !/^(and|of|the|for)$/i.test(x)); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?')[0]).toUpperCase(); };
+  const card = (x,f) => `<li${f?` data-f="${f}"`:''}><span class="av" aria-hidden="true">${esc(ini(x.n))}</span><div><div class="nm"><b>${esc(x.n)}</b>${tkl(x.tk)}</div><span class="d">${esc(x.d)}</span>${src(x.s)}</div></li>`;
+  const chg = (v,p) => `<span class="chg ${cls(v-p)}" title="Change on the year before">${p1((v/p-1)*100)}</span>`;
   const shade = i => `color-mix(in srgb,var(--amber) ${[100,68,46,30,18][i]??12}%,transparent)`;
   const rows = [...k.rev].sort((a,b)=>b[1]-a[1]), reg = [...k.reg].sort((a,b)=>b[1]-a[1]);
   const k10 = (C[co.tk]?.filings||[]).find(f=>f.form==='10-K'), stale = k10 && k10.date > k.filed;
   el.innerHTML = `<div class="sc">
-    <div class="sc-l"><h3>Buys from</h3><ul>${k.buy.map(card).join('')}</ul></div>
-    <div class="sc-c"><div class="c">${esc(co.tk)}</div><div class="num">${usd(T)}</div><div class="small mute">revenue, ${esc(k.fy)}</div>
-      <div class="small ${cls(T-k.total[1])}">${p1((T/k.total[1]-1)*100)} on the year before</div></div>
-    <div class="sc-r"><h3>Where the money comes from</h3><ul>${rows.map(([n,v,p])=>`<li data-s="${(v/T).toFixed(4)}"><b>${esc(n)}</b><span class="num">${usd(v)}</span>
-      <span class="sbar"><i style="width:${(v/T*100).toFixed(1)}%"></i></span><span class="small mute">${sh(v)} of revenue</span><span class="small ${cls(v-p)}">${p1((v/p-1)*100)}</span></li>`).join('')}</ul></div>
+    <div class="sc-l"><h3>Buys from <span class="cnt">${k.buy.length}</span></h3><ul>${k.buy.map((x,i)=>card(x,'l'+i)).join('')}</ul></div>
+    <div class="sc-c"><div class="hub"><div class="hub-in"><span class="hub-tk">${esc(co.tk)}</span><b class="hub-v">${usd(T)}</b>
+      <span class="hub-k">revenue, ${esc(k.fy)}</span>${chg(T,k.total[1])}</div></div></div>
+    <div class="sc-r"><h3>Where the money comes from <span class="cnt">${rows.length}</span></h3><ul>${rows.map(([n,v,p],i)=>`<li data-f="r${i}" data-s="${(v/T).toFixed(4)}"><b>${esc(n)}</b><span class="num">${usd(v)}</span>
+      <span class="sbar"><i style="width:${(v/T*100).toFixed(1)}%"></i></span><span class="shr"><span class="pc">${sh(v)}</span> of revenue</span>${chg(v,p)}</li>`).join('')}</ul></div>
     <svg class="sc-flow" aria-hidden="true"></svg></div>
   <div class="sc2">
-    ${reg.length?`<div><h3>By region</h3><div class="stack">${reg.map(([n,v],i)=>`<i style="flex:${v} 1 0;background:${shade(i)}" title="${esc(n)}"></i>`).join('')}</div>
-      <ul class="leg">${reg.map(([n,v,p],i)=>`<li><i style="background:${shade(i)}"></i><span>${esc(n)}</span><span class="num">${usd(v)} · ${sh(v)}</span><span class="small ${cls(v-p)}">${p1((v/p-1)*100)}</span></li>`).join('')}</ul>
+    ${reg.length?`<div><h3>By region <span class="cnt">${reg.length}</span></h3><div class="stack">${reg.map(([n,v],i)=>`<i style="flex:${v} 1 0;background:${shade(i)}" title="${esc(n)}"></i>`).join('')}</div>
+      <ul class="leg">${reg.map(([n,v,p],i)=>`<li><i style="background:${shade(i)}"></i><span>${esc(n)}</span><span class="num">${usd(v)} · ${sh(v)}</span>${chg(v,p)}</li>`).join('')}</ul>
       ${k.regNote?`<p class="note">${esc(k.regNote)}</p>`:''}</div>`:''}
-    ${k.sell?.length?`<div class="who"><h3>Who buys</h3><ul>${k.sell.map(card).join('')}</ul></div>`:''}
+    ${k.sell?.length?`<div class="who"><h3>Who buys <span class="cnt">${k.sell.length}</span></h3><ul>${k.sell.map(x=>card(x)).join('')}</ul></div>`:''}
   </div>
   <p class="note">Revenue figures: ${src('k')}, for the ${esc(k.fy)}, with the change on the year before. Suppliers and customers are the ones the company names in its filings or news releases, which rarely name all of them.${stale?` <span class="sc-warn">A newer annual report came out on ${esc(dateF(k10.date,{day:'numeric',month:'long',year:'numeric'}))}; these figures are from the one before.</span>`:''}</p>`;
   requestAnimationFrame(drawFlow);
 }
-// Lines from each supplier into the company, and bands out to each revenue line, as thick as its share.
+// Lines from each supplier into the company, and ribbons out to each revenue line, as thick as its share.
 function drawFlow() {
   const box = document.querySelector('#coChain .sc'), svg = box?.querySelector('.sc-flow');
   if (!svg || getComputedStyle(svg).display==='none') return;
   const B = box.getBoundingClientRect(); if (!B.width) return;
-  const c = box.querySelector('.sc-c .c').getBoundingClientRect(), mx = c.left-B.left+c.width/2, my = c.top-B.top+c.height/2, d = c.height;
-  const path = (x0,y0,x1,y1,st) => { const m=(x0+x1)/2; return `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} C${m.toFixed(1)},${y0.toFixed(1)} ${m.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}" style="${st}"/>`; };
-  const mid = r => r.top-B.top+r.height/2;
+  const h = box.querySelector('.sc-c .hub').getBoundingClientRect(), mx = h.left-B.left+h.width/2, my = h.top-B.top+h.height/2, d = h.height;
+  const f = v => v.toFixed(1), mid = r => r.top-B.top+r.height/2;
   const L = [...box.querySelectorAll('.sc-l li')], R = [...box.querySelectorAll('.sc-r li')];
-  let out = L.map((li,i) => { const r = li.getBoundingClientRect(); return path(r.right-B.left, mid(r), mx, my+(L.length>1?(i/(L.length-1)-.5)*d*.5:0), 'stroke:var(--up);stroke-opacity:.45;stroke-width:1.5'); }).join('');
-  const H = d*.72; let y = my-H/2;
-  out += R.map(li => { const r = li.getBoundingClientRect(), w = Math.max(1.5, +li.dataset.s*H), y0 = y+w/2; y += w; return path(mx, y0, r.left-B.left+2, mid(r), `stroke:var(--amber);stroke-opacity:.2;stroke-width:${w.toFixed(1)}`); }).join('');
-  svg.setAttribute('viewBox', `0 0 ${B.width.toFixed(0)} ${B.height.toFixed(0)}`); svg.innerHTML = out;
+  let lx = mx, rx = mx;
+  let out = L.map((li,i) => {
+    const r = li.getBoundingClientRect(), x0 = r.right-B.left, y0 = mid(r), y1 = my+(L.length>1?(i/(L.length-1)-.5)*d*.4:0), m = (x0+mx)/2;
+    lx = Math.min(lx, x0);
+    const p = `M${f(x0)},${f(y0)} C${f(m)},${f(y0)} ${f(m)},${f(y1)} ${f(mx)},${f(y1)}`;
+    return `<path class="ln" data-f="l${i}" d="${p}"/><path class="fl" data-f="l${i}" d="${p}"/>`;
+  }).join('');
+  const gap = 2, H = d*.62 - gap*Math.max(0, R.length-1); let y = my - d*.31;
+  out += R.map((li,i) => {
+    const r = li.getBoundingClientRect(), w = Math.max(2, +li.dataset.s*H), x1 = r.left-B.left, c = mid(r), m = (mx+x1)/2;
+    const t0 = y, b0 = y+w, t1 = c-w/2, b1 = c+w/2; y += w+gap; rx = Math.max(rx, x1);
+    return `<path class="rb" data-f="r${i}" d="M${f(mx)},${f(t0)} C${f(m)},${f(t0)} ${f(m)},${f(t1)} ${f(x1)},${f(t1)} L${f(x1)},${f(b1)} C${f(m)},${f(b1)} ${f(m)},${f(b0)} ${f(mx)},${f(b0)} Z"/>`;
+  }).join('');
+  const defs = `<defs><linearGradient id="scgL" gradientUnits="userSpaceOnUse" x1="${f(lx)}" y1="0" x2="${f(mx)}" y2="0"><stop offset="0" style="stop-color:var(--mute);stop-opacity:.35"/><stop offset=".75" style="stop-color:var(--amber);stop-opacity:.8"/></linearGradient>
+    <linearGradient id="scgR" gradientUnits="userSpaceOnUse" x1="${f(mx)}" y1="0" x2="${f(rx)}" y2="0"><stop offset=".3" style="stop-color:var(--amber);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--amber);stop-opacity:.14"/></linearGradient>
+    <linearGradient id="scgR2" gradientUnits="userSpaceOnUse" x1="${f(mx)}" y1="0" x2="${f(rx)}" y2="0"><stop offset=".3" style="stop-color:var(--amber);stop-opacity:.85"/><stop offset="1" style="stop-color:var(--amber);stop-opacity:.4"/></linearGradient></defs>`;
+  svg.setAttribute('viewBox', `0 0 ${B.width.toFixed(0)} ${B.height.toFixed(0)}`); svg.innerHTML = defs + out;
 }
+// Point at a supplier or a revenue line to light up its path.
+function scHi(k) {
+  const svg = document.querySelector('#coChain .sc-flow'); if (!svg) return;
+  svg.classList.toggle('hl', !!k);
+  svg.querySelectorAll('.on').forEach(p => p.classList.remove('on'));
+  if (k) svg.querySelectorAll(`[data-f="${k}"]`).forEach(p => p.classList.add('on'));
+}
+$('coChain').addEventListener('pointerover', e => scHi(e.target.closest('li[data-f]')?.dataset.f));
+$('coChain').addEventListener('pointerleave', () => scHi(null));
 new ResizeObserver(() => drawFlow()).observe($('coChain'));
 const co = {tk:'AAPL', metric:'rev'};
 function company() {
@@ -1639,7 +1694,7 @@ function enhance(sel){
     const w = pop.offsetWidth, h = pop.offsetHeight;
     pop.style.left = Math.max(m, Math.min(r.left, vw - w - m)) + 'px';
     pop.style.top = (up ? Math.max(m, r.top - 6 - h) : r.bottom + 6) + 'px';
-    pop.classList.toggle('up', up);
+    pop.classList.toggle('flip', up);
   };
   const open = () => {
     if (ddOpen && ddOpen !== close) ddOpen();
